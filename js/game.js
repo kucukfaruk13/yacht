@@ -24,7 +24,7 @@ const TUT_EN=[
  ()=>V.mode==='marina'?'Tap an empty <b>Small</b> berth, then press <b>Place</b> in the window that opens. Don\'t like it? Go back and pick another cheap marina.':'Your first earnings are in! Now find Martı a home. <b>Tap a cheap 1-2 star marina on the map, then tap an empty small-boat berth and press Place.</b> The Black Sea is rich in fish: income ×1.5.',
  ()=>'Great, Martı is in the marina and earns even while you\'re away. Now upgrade your boat: <b>Fishing gear</b> raises trip earnings by 8% per level.',
  ()=>'Every day there are <b>3 daily tasks</b>. Finish them to earn <b>gems and money</b>; completing all three gives a bonus (max 20 gems a day). Claim rewards here.',
- ()=>'<b>Gems</b> finish trips instantly: deep-sea fishing costs only <b>15 gems for the first 3 times</b>, then 1 gem per minute. You start with <b>100 gems</b>; daily tasks give up to 20 a day.',
+ ()=>'<b>Gems</b> finish trips instantly: deep-sea fishing costs only <b>14 gems for the first 5 times</b>, then 1 gem per minute. You start with <b>100 gems</b>; daily tasks give up to 20 a day.',
  ()=>'You\'re ready, captain! Next up: second-hand boats, your own yacht at the shipyard, shares, friends and the Luxury Boutique. Fair winds!'];
 /* ================= AYARLAR & ORTAM SESİ ================= */
 let SET={};try{SET=JSON.parse(localStorage.getItem('yacht.set')||'{}')}catch(e){}
@@ -806,8 +806,8 @@ function animBoat(b,dir){if(V.mode!=='marina')return;let path=null;if(b.loc&&b.l
 function collect(id,quiet){const b=boatById(id);if(!b||!b.trip||now()<b.trip.end)return 0;const r=b.trip.reward;S.cash+=r;S.stats.earned+=r;b.trip=null;task('collect');if(S.tut===1)S.tut=2;animBoat(b,'in');syncSlot(b);if(!quiet){floatTxt('+'+money(r));toast(`${b.name} döndü: ${money(r)} kazandın`)}mark();refreshSheet();return r}
 function collectAll(){let t=0;for(const b of S.boats)t+=collect(b.id,true)||0;if(t){floatTxt('+'+money(t));toast(`Toplam ${money(t)} toplandı`)}}
 function collectAt(mid){let t=0;for(const b of S.boats)if((b.loc?b.loc.mid:b.home)===mid)t+=collect(b.id,true)||0;if(t){floatTxt('+'+money(t));toast(`${MARINA[mid].short}: ${money(t)} toplandı`)}}
-function rushCost(b){if(!b.trip)return 0;const g=Math.max(1,Math.ceil((b.trip.end-now())/60000));if(b.trip.id==='acik'){if(!S.freeRush)return 0;if((S.rushN||0)<3)return Math.min(g,5)}return g}
-function rush(id){const b=boatById(id);if(!b||!b.trip)return;const g=rushCost(b);if(S.gems<g)return gemShort(g);S.gems-=g;if(b.trip.id==='acik'&&!S.freeRush){S.freeRush=1;toast('İlk açık deniz avın bizden hediye!')}else if(b.trip.id==='acik'&&g<=5&&(S.rushN||0)<3){S.rushN=(S.rushN||0)+1;toast(S.rushN<3?`İndirimli açık deniz hızlandırma · ${3-S.rushN} hakkın kaldı`:'İndirimli hızlandırma hakların bitti; artık dakika başına 1 elmas')}b.trip.end=now();mark();collect(id)}
+function rushCost(b){if(!b.trip)return 0;const g=Math.max(1,Math.ceil((b.trip.end-now())/60000));if(b.trip.id==='acik'){if(!S.freeRush)return 0;if((S.rushN||0)<5)return Math.min(g,14)}return g}
+function rush(id){const b=boatById(id);if(!b||!b.trip)return;const g=rushCost(b);if(S.gems<g)return gemShort(g);S.gems-=g;if(b.trip.id==='acik'&&!S.freeRush){S.freeRush=1;toast('İlk açık deniz avın bizden hediye!')}else if(b.trip.id==='acik'&&g<=14&&(S.rushN||0)<5){S.rushN=(S.rushN||0)+1;toast(S.rushN<5?`İndirimli açık deniz hızlandırma · ${5-S.rushN} hakkın kaldı`:'İndirimli hızlandırma hakların bitti; artık dakika başına 1 elmas')}b.trip.end=now();mark();collect(id)}
 function spend(n,what){if(S.cash<n){toast(`Yetersiz bakiye: ${what} için ${money(n-S.cash)} daha lazım`);return false}S.cash-=n;return true}
 function gemShort(g){toast(`${g} elmas gerekiyor`);openSheet(sShop,[],{push:true,size:'full'})}
 function startMoor(id){const b=boatById(id);if(!b)return;openSheet(sMoorList,[id],{push:true})}
@@ -1354,7 +1354,7 @@ const TUT=[
  {t:()=>V.mode==='marina'?`<b>Küçük</b> tekne yerlerinden boş birine dokun, açılan pencerede <b>Yerleştir</b>'e bas. Beğenmezsen geri çık, başka ucuz marina seç.`:`İlk kazancın kasada! Şimdi Martı'ya bir yuva bul. <b>Haritada 1-2 yıldızlı ucuz bir marinaya dokun, sonra küçük tekne yerlerinden boş birine dokunup Yerleştir'e bas.</b> Karadeniz'de balık bol, gelir ×1,5.`,dyn:()=>V.mode,free:1,on:()=>closeSheet(),btn:()=>V.mode==='marina'?'':'Yakındaki marinayı göster',go:()=>{closeSheet();enterMarina(tutMid())},wait:()=>!!S.boats[0].loc},
  {t:()=>`Harika, Martı artık marinada ve sen yokken de kazanıyor. Şimdi tekneni geliştir: <b>Av ekipmanı</b> her seviyede sefer kazancını %8 artırır.`,on:()=>{closeSheet();openBoat(S.boats[0].id,'genel')},sel:()=>'#shBody [data-a=up][data-k=gear]',wait:()=>(S.boats[0].up.gear||0)>=1,btn:'Sonra',go:()=>tutNext()},
  {t:()=>`Her gün <b>3 günlük görev</b> çıkar. Bitirdiğinde <b>elmas ve para</b> kazanırsın; üçü birden bitince bonus da var (günde en fazla 20 elmas). Ödülünü buradan alırsın.`,on:()=>openSheet(sShop,[],{size:'full'}),sel:()=>'#tutTasks',btn:'Anladım'},
- {t:()=>'<b>Elmaslar</b> seferleri anında bitirir: açık deniz avı ilk <b>3 seferde sadece 5 elmas</b>, sonra her dakika 1 elmas. Başlangıçta <b>100 elmasın</b> var; görevlerden günde 20 elmasa kadar kazanırsın.',sel:()=>'#gemBtn',btn:'Devam'},
+ {t:()=>'<b>Elmaslar</b> seferleri anında bitirir: açık deniz avı ilk <b>5 seferde sadece 14 elmas</b>, sonra her dakika 1 elmas. Başlangıçta <b>100 elmasın</b> var; görevlerden günde 20 elmasa kadar kazanırsın.',sel:()=>'#gemBtn',btn:'Devam'},
  {t:()=>'Hazırsın kaptan! Sırada pazardaki ikinci el tekneler, tersanede kendi yatın, hisseler, arkadaşlar ve Lüks Butik var. İyi rüzgârlar!',btn:'Oyuna başla',go:()=>{closeSheet()}}];
 let TU={on:false,iv:0,miss:0};
 function tutActive(){return!!(S&&S.tutG!=null&&S.tutG<99)}
