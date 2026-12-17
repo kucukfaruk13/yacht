@@ -58,6 +58,26 @@ h1,h2,h3,.num{font-family:'Baloo 2',Nunito,sans-serif}
 .spl-set{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:3;display:flex;gap:8px}.spl-set button{width:42px;height:42px;border-radius:21px;border:0;background:rgba(0,40,80,.45);color:#fff;font:800 14px Nunito,sans-serif;cursor:pointer;backdrop-filter:blur(4px)}
 #menuBtn{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 120px);z-index:4;width:38px;height:38px;border-radius:12px;border:0;background:rgba(0,40,80,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;backdrop-filter:blur(4px)}#menuBtn i{display:block;width:17px;height:2.4px;border-radius:2px;background:#fff}
 .spk{width:22px;height:22px;display:block}.spl-set button{display:flex;align-items:center;justify-content:center}.menu{display:flex;flex-direction:column;gap:10px;margin-top:10px}.mbtn{display:flex;align-items:center;justify-content:center;gap:10px;background:#123a5a!important;color:#fff!important}
+/* öğretici v2 */
+.tut-blk{background:transparent!important}
+#tut.dim::before{content:'';position:fixed;inset:0;background:rgba(0,14,30,.6);animation:tutFade .35s ease both}
+.tut-ring{border-radius:16px;box-shadow:0 0 0 3px #ffc83d,0 0 0 150vmax rgba(0,14,30,.6)!important;animation:none!important;transition:left .4s cubic-bezier(.2,.8,.2,1),top .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1),height .4s cubic-bezier(.2,.8,.2,1)}
+.tut-ring::after{content:'';position:absolute;inset:-3px;border-radius:18px;border:3px solid #ffc83d;animation:tutPulse 1.5s ease-out infinite}
+@keyframes tutPulse{0%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.22)}}
+@keyframes tutFade{from{opacity:0}}
+.tut-hand{position:fixed;z-index:2;font-size:34px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));animation:tutHand 1.1s ease-in-out infinite;transition:left .4s cubic-bezier(.2,.8,.2,1),top .4s cubic-bezier(.2,.8,.2,1)}
+.tut-hand[hidden]{display:none}
+@keyframes tutHand{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(-4px,-10px) rotate(-8deg) scale(.92)}}
+.tut-card{transition:top .35s ease,bottom .35s ease;z-index:3}
+.tut-card.enter{animation:tutIn .5s cubic-bezier(.2,.9,.3,1.15) both}
+.tut-card.enter .tut-body p{animation:tutTxt .5s .08s ease both}
+@keyframes tutIn{from{opacity:0;transform:translateY(26px) scale(.95)}}
+@keyframes tutTxt{from{opacity:0;transform:translateX(-8px)}}
+.tut-av{animation:tutBob 2.4s ease-in-out infinite;box-shadow:0 0 0 3px #ffc83d}
+@keyframes tutBob{50%{transform:translateY(-3px) rotate(-6deg)}}
+.tut-prog{height:5px;border-radius:3px;background:#e3eef3;overflow:hidden;margin:2px 0 6px}
+.tut-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffc83d,#ff8a3d);border-radius:3px;transition:width .5s ease}
+.shake{animation:shk .4s}@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 </style>
 </head>
 <body>
@@ -331,7 +351,7 @@ textarea:focus{border-color:var(--sea)}
 .float{position:fixed;z-index:25;font:800 20px 'Baloo 2',Nunito,system-ui,sans-serif;color:#ffd54f;text-shadow:0 2px 0 rgba(0,0,0,.3);pointer-events:none;animation:up 1.1s ease forwards;white-space:nowrap}
 @keyframes up{to{transform:translateY(-50px);opacity:0}}
 claude-share{flex:none}
-#splash{position:fixed;inset:0;z-index:30;background:url(img/splash.jpg) top center/100% auto no-repeat,linear-gradient(180deg,#0067c6 0%,#13a9d6 60%,#0a8cc0 100%);color:#fff;transition:opacity .5s}@media(min-aspect-ratio:1000/890){#splash{background-size:auto 100%,auto}}#splash #splCv,#splash .spl-top{display:none}
+#splash{position:fixed;inset:0;z-index:30;background:url(img/splash.jpg) center 42%/112% auto no-repeat,linear-gradient(180deg,#0266c6 0%,#0266c6 50%,#0298c7 50%,#0298c7 100%);color:#fff;transition:opacity .5s}@media(min-aspect-ratio:1214/1088){#splash{background-size:auto 100%,auto;background-position:center center,0 0}}#splash #splCv,#splash .spl-top{display:none}
 #splash.out{opacity:0;pointer-events:none}
 #splCv{position:absolute;inset:0;width:100%;height:100%;display:block}
 .spl-ui{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;align-items:start;padding:calc(env(safe-area-inset-top) + 26px) 20px calc(env(safe-area-inset-bottom) + 26px);text-align:center;pointer-events:none}
