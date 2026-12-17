@@ -402,12 +402,12 @@ function genSection(m,sec){
  const n=9,gap=8,y0=-70,th=(g.Hb+28-y0-gap*(n+1))/n,biz=[];
  for(let i=0;i<n;i++){
   const y=y0+gap+i*(th+gap);
-  if(i<7){const t=types[i];biz.push({id:sec+'-'+i,i,type:t,name:pick(R,BIZ_PRE)+' '+BIZ[t].short,x:14,y,w:70,h:th,v:Math.round(BIZ[t].v*(.5+m.tier*.22)*(.85+R()*.3)/1e5)*1e5,npc:30+Math.floor(R()*35)})}
+  if(i<7){const t=types[i];biz.push({id:sec+'-'+i,i,type:t,name:pick(R,BIZ_PRE)+' '+BIZ[t].short,x:14,y,w:70,h:th,v:Math.round(BIZ[t].v*(.5+m.tier*.22)*(.85+R()*.3)/1e5)*1e5,npc:(R(),0)})}
   else biz.push({id:sec+'-'+i,i,lot:true,name:'Boş arsa',x:14,y,w:70,h:th,v:0,npc:0});
  }
  // marina ofisi ve otopark: ikisi de işletme, hissesi alınabilir
- {const i=biz.length;biz.push({id:sec+'-'+i,i,type:'marinaofis',name:m.short+' Marina İşletmesi',x:170,y:-60,w:70,h:40,v:Math.round(BIZ.marinaofis.v*(.4+m.tier*.3)/1e5)*1e5,npc:45,fixed:'ofis'})}
- {const i=biz.length;biz.push({id:sec+'-'+i,i,type:'otopark',name:m.short+' Marina Otoparkı',x:262,y:-74,w:116,h:56,v:Math.round(BIZ.otopark.v*(1+m.tier*.4)/1e5)*1e5,npc:35,fixed:'park'})}
+ {const i=biz.length;biz.push({id:sec+'-'+i,i,type:'marinaofis',name:m.short+' Marina İşletmesi',x:170,y:-60,w:70,h:40,v:Math.round(BIZ.marinaofis.v*(.4+m.tier*.3)/1e5)*1e5,npc:0,fixed:'ofis'})}
+ {const i=biz.length;biz.push({id:sec+'-'+i,i,type:'otopark',name:m.short+' Marina Otoparkı',x:262,y:-74,w:116,h:56,v:Math.round(BIZ.otopark.v*(1+m.tier*.4)/1e5)*1e5,npc:0,fixed:'park'})}
  // yolun içindeki kasaba alanı: arsalar (oyuncular tesis kurar)
  {const cols=[-58,-114,-170,-226],pw=50,yA=-62,yB=g.Hb+24,rows=Math.max(3,Math.floor((yB-yA)/56)),ph=(yB-yA)/rows-8;
   for(const cx of cols)for(let r=0;r<rows;r++){const i=biz.length;biz.push({id:sec+'-'+i,i,lot:true,plot:1,name:'Boş arsa',x:cx-pw/2,y:yA+r*(ph+8),w:pw,h:ph,v:0,npc:0})}}

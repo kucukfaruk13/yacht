@@ -197,6 +197,7 @@ async function netInit(){
  }catch(e){clearTimeout(timer);if(Net.state==='connecting'){Net.state='offline';netChanged()}}
 }
 function adopt(srv){
+ if(srv&&srv.reset){try{localStorage.removeItem('yacht.v2')}catch(e){}S=null;Net.db.doc('data/users/'+Net.uid+'/save').delete().catch(()=>{}).finally(()=>setTimeout(()=>location.reload(),300));return}
  let sv=null;try{sv=srv&&srv.s?fixSave(JSON.parse(srv.s)):null}catch(e){}
  if(sv){if(S&&S.uid===Net.uid&&S.t>sv.t){saveServer()}else{const was=!!S;S=sv;S.uid=Net.uid;afterLoad(was,true)}}
  else if(S){S.uid=Net.uid;saveServer();publish();for(const b of S.boats)if(b.loc)syncSlot(b)}
@@ -805,8 +806,8 @@ function animBoat(b,dir){if(V.mode!=='marina')return;let path=null;if(b.loc&&b.l
 function collect(id,quiet){const b=boatById(id);if(!b||!b.trip||now()<b.trip.end)return 0;const r=b.trip.reward;S.cash+=r;S.stats.earned+=r;b.trip=null;task('collect');if(S.tut===1)S.tut=2;animBoat(b,'in');syncSlot(b);if(!quiet){floatTxt('+'+money(r));toast(`${b.name} döndü: ${money(r)} kazandın`)}mark();refreshSheet();return r}
 function collectAll(){let t=0;for(const b of S.boats)t+=collect(b.id,true)||0;if(t){floatTxt('+'+money(t));toast(`Toplam ${money(t)} toplandı`)}}
 function collectAt(mid){let t=0;for(const b of S.boats)if((b.loc?b.loc.mid:b.home)===mid)t+=collect(b.id,true)||0;if(t){floatTxt('+'+money(t));toast(`${MARINA[mid].short}: ${money(t)} toplandı`)}}
-function rushCost(b){if(!b.trip)return 0;const g=Math.max(1,Math.ceil((b.trip.end-now())/60000));if(b.trip.id==='acik'){if(!S.freeRush)return 0;if((S.rushN||0)<3)return Math.min(g,15)}return g}
-function rush(id){const b=boatById(id);if(!b||!b.trip)return;const g=rushCost(b);if(S.gems<g)return gemShort(g);S.gems-=g;if(b.trip.id==='acik'&&!S.freeRush){S.freeRush=1;toast('İlk açık deniz avın bizden hediye!')}else if(b.trip.id==='acik'&&g<=15&&(S.rushN||0)<3){S.rushN=(S.rushN||0)+1;toast(S.rushN<3?`İndirimli açık deniz hızlandırma · ${3-S.rushN} hakkın kaldı`:'İndirimli hızlandırma hakların bitti; artık dakika başına 1 elmas')}b.trip.end=now();mark();collect(id)}
+function rushCost(b){if(!b.trip)return 0;const g=Math.max(1,Math.ceil((b.trip.end-now())/60000));if(b.trip.id==='acik'){if(!S.freeRush)return 0;if((S.rushN||0)<3)return Math.min(g,5)}return g}
+function rush(id){const b=boatById(id);if(!b||!b.trip)return;const g=rushCost(b);if(S.gems<g)return gemShort(g);S.gems-=g;if(b.trip.id==='acik'&&!S.freeRush){S.freeRush=1;toast('İlk açık deniz avın bizden hediye!')}else if(b.trip.id==='acik'&&g<=5&&(S.rushN||0)<3){S.rushN=(S.rushN||0)+1;toast(S.rushN<3?`İndirimli açık deniz hızlandırma · ${3-S.rushN} hakkın kaldı`:'İndirimli hızlandırma hakların bitti; artık dakika başına 1 elmas')}b.trip.end=now();mark();collect(id)}
 function spend(n,what){if(S.cash<n){toast(`Yetersiz bakiye: ${what} için ${money(n-S.cash)} daha lazım`);return false}S.cash-=n;return true}
 function gemShort(g){toast(`${g} elmas gerekiyor`);openSheet(sShop,[],{push:true,size:'full'})}
 function startMoor(id){const b=boatById(id);if(!b)return;openSheet(sMoorList,[id],{push:true})}
@@ -1213,7 +1214,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   case'goslot2':{const sl=lay(V.mid,V.sec).byId[d.sl],o=occupant(V.mid,V.sec,sl);if(sl&&o){const[x,y]=boatCenter(sl,o.boat);flyTo(x,y,clamp(55/o.boat.len,2.2,7))}break}
   case'up':upgrade(d.b,d.k);break;
   case'amen':addAmen(d.b,d.x);break;case'ramen':remAmen(d.b,d.x);break;
-  case'hire':hire(d.b,d.x);break;case'fire':fire(d.b,d.x);break;
+  case'hire':hire(d.b,d.x);break;case'fire':{const fb=boatById(d.b),st=STAFF[d.x];confirmBox(`${st?st.name:'Personel'} işten çıkarılsın mı? İşe alırken ödediğin ${fb&&st?money(staffCost(fb,d.x)):'para'} geri gelmez.`,'Evet, çıkar',()=>fire(d.b,d.x))}break;
   case'repair':repair(d.b);break;case'rrepair':rushRepair(d.b);break;case'sell':sellBoat(d.b);break;
   case'yt':YT=d.t;renderSheet(true);break;
   case'dk':D.kind=d.k;D.len=Math.round((DESIGN[d.k].min+DESIGN[d.k].max)/2);if(d.k==='superyat')D.decks=4;else if(d.k==='motoryat')D.decks=2;fixDesign();renderSheet();break;
@@ -1353,7 +1354,7 @@ const TUT=[
  {t:()=>V.mode==='marina'?`<b>Küçük</b> tekne yerlerinden boş birine dokun, açılan pencerede <b>Yerleştir</b>'e bas. Beğenmezsen geri çık, başka ucuz marina seç.`:`İlk kazancın kasada! Şimdi Martı'ya bir yuva bul. <b>Haritada 1-2 yıldızlı ucuz bir marinaya dokun, sonra küçük tekne yerlerinden boş birine dokunup Yerleştir'e bas.</b> Karadeniz'de balık bol, gelir ×1,5.`,dyn:()=>V.mode,free:1,on:()=>closeSheet(),btn:()=>V.mode==='marina'?'':'Yakındaki marinayı göster',go:()=>{closeSheet();enterMarina(tutMid())},wait:()=>!!S.boats[0].loc},
  {t:()=>`Harika, Martı artık marinada ve sen yokken de kazanıyor. Şimdi tekneni geliştir: <b>Av ekipmanı</b> her seviyede sefer kazancını %8 artırır.`,on:()=>{closeSheet();openBoat(S.boats[0].id,'genel')},sel:()=>'#shBody [data-a=up][data-k=gear]',wait:()=>(S.boats[0].up.gear||0)>=1,btn:'Sonra',go:()=>tutNext()},
  {t:()=>`Her gün <b>3 günlük görev</b> çıkar. Bitirdiğinde <b>elmas ve para</b> kazanırsın; üçü birden bitince bonus da var (günde en fazla 20 elmas). Ödülünü buradan alırsın.`,on:()=>openSheet(sShop,[],{size:'full'}),sel:()=>'#tutTasks',btn:'Anladım'},
- {t:()=>'<b>Elmaslar</b> seferleri anında bitirir: açık deniz avı ilk <b>3 seferde sadece 15 elmas</b>, sonra her dakika 1 elmas. Başlangıçta <b>100 elmasın</b> var; görevlerden günde 20 elmasa kadar kazanırsın.',sel:()=>'#gemBtn',btn:'Devam'},
+ {t:()=>'<b>Elmaslar</b> seferleri anında bitirir: açık deniz avı ilk <b>3 seferde sadece 5 elmas</b>, sonra her dakika 1 elmas. Başlangıçta <b>100 elmasın</b> var; görevlerden günde 20 elmasa kadar kazanırsın.',sel:()=>'#gemBtn',btn:'Devam'},
  {t:()=>'Hazırsın kaptan! Sırada pazardaki ikinci el tekneler, tersanede kendi yatın, hisseler, arkadaşlar ve Lüks Butik var. İyi rüzgârlar!',btn:'Oyuna başla',go:()=>{closeSheet()}}];
 let TU={on:false,iv:0,miss:0};
 function tutActive(){return!!(S&&S.tutG!=null&&S.tutG<99)}
