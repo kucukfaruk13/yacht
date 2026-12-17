@@ -793,7 +793,7 @@ function goBoat(id){closeFind();const b=boatById(id);if(!b)return;
 
 /* ================= AKSİYONLAR ================= */
 let OB={},NICKP='',YAW=-.42,YAWH=true,YDRAG=false,YLAST=0,YTT=0;
-const dvOf=b=>DV==='auto'?(b&&AMEN_KINDS.has(b.kind)?'3d':'top'):DV;let DT={},DV='auto',YT='tasarla',LBT='servet',showNpc=true;
+const dvOf=b=>DV==='auto'?(b&&AMEN_KINDS.has(b.kind)?'3d':'top'):DV;let DT={},DV='auto',YT='tasarla',LBT='servet',showNpc=false;
 const D={kind:'motoryat',len:18,decks:2,color:'#ffffff',eng:'std',amen:['havuz','bar'],name:''};
 function openBoat(id,tab){DV='auto';if(tab)DT[id]=tab;openSheet(sBoat,[{id}],{push:!!topSheet()&&topSheet()!=='boat',size:'full'})}
 function sendTrip(id,tid,quiet){const b=boatById(id);if(!b||b.trip)return;if(needCap(b)){DT[b.id]='pers';refreshSheet();return toast(crewMissing(b)==='makinist'?'30 m ve üstü yatlar makinist olmadan kullanılamaz. Önce makinist işe al.':'Kaptan olmadan yat kullanılamaz. Önce kaptan işe al.')}if(needHeli(b)){DT[b.id]='akt';refreshSheet();return toast('Helikopter pistli yatlar helikoptersiz sefere çıkamaz.')}const tr=tripsOf(b).find(t=>t.id===tid);if(!tr)return;if(condOf(b)<15)return toast('Kondisyon çok düşük, önce bakım yaptır');const d=tripDur(b,tr),pay=tripPay(b,tr);wearBoat(b,tr.wear);b.trip={id:tr.id,name:tr.name,start:now(),end:now()+d*1000,reward:pay};S.stats.trips++;if(S.tut===0)S.tut=1;task('trip');
@@ -1106,7 +1106,7 @@ const sBoard=shKey(function(){const players=Net.state==='online'?Net.board.lengt
    if(box){Net.chat.forEach((m,i)=>{const pp=box.children[i]&&box.children[i].querySelector('p');if(pp)pp.textContent=m.m});box.scrollTop=box.scrollHeight}
    const i=body.querySelector('#chatI');if(i)i.addEventListener('keydown',e=>{if(e.key==='Enter')sendChat(i.value)})}}}
  const a=boardList();
- h+=`<div class="row between"><label class="tog"><input type="checkbox" id="npcT" ${showNpc?'checked':''}> NPC rakipleri göster</label><claude-share></claude-share></div>`;
+ h+=`<div class="row between"><span></span><claude-share></claude-share></div>`;
  h+=`<div class="list board">${a.slice(0,100).map((x,i)=>`<button class="li${x.me?' meRow':''}" data-a="prof" ${x.me?'data-me="1"':x.npc?`data-npc="${esc(x.nick)}"`:`data-u="${esc(x.uid)}"`}><span class="rk r${i+1}">${i+1}</span><span class="av sm2" style="background:${avCol(x.nick)}">${esc(String(x.nick).slice(0,1).toUpperCase())}</span><span class="t"><b>${esc(x.nick)} ${x.me?'<span class="chip me">Sen</span>':x.npc?'<span class="chip npc">NPC</span>':''}${(x.me?vipOn():x.vip)?' <span class="chip vipc">VIP</span>':''}</b><small>${LBT==='un'?fameTitle(x.fm||0)+' · '+money(x.wealth):(x.n||0)+' tekne · ★'+num(x.fm||0)}</small></span><b class="num">${LBT==='filo'?(x.n||0)+' tekne':LBT==='un'?'★ '+num(x.fm||0):money(x.wealth)}</b></button>`).join('')}</div>`;
  h+=`<div class="note">${Net.state==='online'?'Canlı: '+players+' kaptan kayıtlı. Sıralama her işlemde ve dakikada bir güncellenir. Arkadaşlarını davet etmek için paylaş düğmesini kullan.':'Çevrim dışısın: yalnızca sen ve NPC rakipler görünüyor. Oyunu claude.ai üzerinde açınca canlı sıralamaya katılırsın.'}</div>`;
  if(LBT==='un'&&Net.state==='online')loadFameBoard();
@@ -1157,7 +1157,7 @@ function doSearch(qs){const out=$('#results');qs=qs.trim().toLocaleLowerCase('tr
  for(const m of MARINAS)if(m.name.toLocaleLowerCase('tr').includes(qs)||m.city.toLocaleLowerCase('tr').includes(qs))r.push(`<button class="li" data-a="marina" data-m="${m.id}"><span class="dot" style="background:${TIER_COLOR[m.tier]}"></span><span class="t"><b>${m.name}</b><small>${m.city} · ${stars(m.tier)}</small></span></button>`);
  for(const b of S.boats)if(b.name.toLocaleLowerCase('tr').includes(qs))r.push(`<button class="li" data-a="show" data-b="${b.id}">${ic('boat')}<span class="t"><b>★ ${esc(b.name)}</b><small>Senin · ${esc(statusOf(b).t)}</small></span></button>`);
  for(const d of(Net.board||[]))if(d.uid!==Net.uid&&String(d.nick||'').toLocaleLowerCase('tr').includes(qs))r.push(`<button class="li" data-a="prof" data-u="${esc(d.uid)}">${ic('user')}<span class="t"><b>${esc(d.nick)}</b><small>Oyuncu · ${money(d.wealth)}</small></span></button>`);
- for(const n of RIVALS)if(n.toLocaleLowerCase('tr').includes(qs))r.push(`<button class="li" data-a="prof" data-npc="${esc(n)}">${ic('user')}<span class="t"><b>${esc(n)}</b><small>NPC rakip</small></span></button>`);
+ if(false)for(const n of RIVALS)if(n.toLocaleLowerCase('tr').includes(qs))r.push(`<button class="li" data-a="prof" data-npc="${esc(n)}">${ic('user')}<span class="t"><b>${esc(n)}</b><small>NPC rakip</small></span></button>`);
  out.innerHTML=r.slice(0,24).join('')||'<p class="muted pad">Sonuç yok</p>';out.hidden=false}
 
 /* ================= HUD, İPUCU, BİLDİRİM ================= */

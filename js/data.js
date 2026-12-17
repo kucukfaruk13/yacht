@@ -394,7 +394,7 @@ function genSection(m,sec){
  for(let k=0;k<g.qn;k++)slots.push({id:'R'+(k+1),pier:'R',num:k+1,cls:'XL',x:g.Wb-2,y:28+(SLOT.XL.w+2)*(k+.5),dir:Math.PI,w:SLOT.XL.w,len:SLOT.XL.len});
  for(let k=0;k<g.xn;k++)slots.push({id:'M'+(k+1),pier:'M',num:k+1,cls:'XXL',x:g.Wb+14+SLOT.XXL.w/2+1,y:-4+k*(SLOT.XXL.len+12),dir:Math.PI/2,w:SLOT.XXL.w,len:SLOT.XXL.len});
  const occ=.16+m.tier*.035+(sec>3?-.04:0);
- for(const s of slots){byId[s.id]=s;if(R()<occ)s.npc=npcBoat(R,s.cls,m,sec,s.id)}
+ for(const s of slots){byId[s.id]=s;if(R()<occ)npcBoat(R,s.cls,m,sec,s.id)} // sahte tekneler kaldırıldı; R sırası bozulmasın diye üretilip atılıyor
  const must=['avm','dondurma','kafe','lunapark','wc','eglence'];
  let types=shuffle(R,Object.keys(BIZ).filter(t=>!BIZ[t].special&&!BIZ[t].town));
  if(sec===1)types=must.concat(types.filter(t=>!must.includes(t))).slice(0,7);else types=types.slice(0,7);
