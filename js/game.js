@@ -160,9 +160,10 @@ function boatValue(b){return(b.paid||0)*(.55+.3*condOf(b)/100)}
 function wealth(){if(!S)return 0;let w=S.cash;for(const b of S.boats){w+=boatValue(b);if(b.loc)w+=(b.loc.price||0)*.5}for(const k in S.shares){const n=S.shares[k];if(!n)continue;const[mid,zid]=k.split('|');const z=bizOf(mid,zid);if(z&&!z.empty)w+=n*z.price}for(const p of S.prod)w+=(p.price||0)*.85;w+=luxValue();return Math.round(w)}
 const tripsOf=b=>TRIPS[KINDS[b.kind].trips];
 function tripPay(b,tr){const sb=clamp(Math.pow(Math.max(1,b.paid||2e6)/2e6,-.5),1,3.5);let p=boatGross(b)*(tr.dur/TSCALE)*tr.mult*sb*(b.pm||1);p*=ECO*nbMul()*fishMul(b)*(1+.08*(b.up.gear||0));for(const st of b.staff)if(STAFF[st].trip&&staffOn(b,st))p*=1+STAFF[st].trip;p*=fameMul()*tUp('tahrik');return Math.round(p*(boostOn()?2:1))}
-const FAST_S=20*60;function fastOn(){return!!(S&&S.created&&(S.playS||0)<FAST_S)}
+const FAST_S=20*60,SPEED_K=.7,SPEED_PACKS=[[3,'₺59,99'],[7,'₺119,99'],[30,'₺299,99']];function speedOn(){return!!(S&&S.speedUntil&&S.speedUntil>now())}
+function fastOn(){return!!(S&&S.created&&(S.playS||0)<FAST_S)}
 function tripGems(b,tr){const g=Math.max(1,Math.ceil(tripDur(b,tr)/60));if(tr.id==='acik'){if(!S.freeRush)return 0;if((S.rushN||0)<5)return Math.min(g,14)}return g}
-function tripDur(b,tr){let d=tr.dur*60/(1+.12*(b.up.motor||0))/Math.pow(b.eng.mult||1,.5);for(const st of b.staff)if(STAFF[st].tdur)d*=STAFF[st].tdur;d*=tDn('govde');if(fastOn())d*=.35;return Math.max(8,Math.round(d/TSCALE))}
+function tripDur(b,tr){let d=tr.dur*60/(1+.12*(b.up.motor||0))/Math.pow(b.eng.mult||1,.5);for(const st of b.staff)if(STAFF[st].tdur)d*=STAFF[st].tdur;d*=tDn('govde');if(fastOn())d*=.35;else if(speedOn())d*=SPEED_K;return Math.max(8,Math.round(d/TSCALE))}
 const TSCALE=3,ECO=.056,NB_K=8,NB_W=4e5,NB_E=.62,NB_END=Math.round(NB_W*Math.pow(NB_K,1/NB_E)/1e5)*1e5;
 let NBC={t:0,v:1};
 function nbAt(w){return clamp(NB_K*Math.pow(Math.max(1,w)/NB_W,-NB_E),1,NB_K)}
@@ -699,7 +700,7 @@ function drawMarinaStatic(T){
  return{labels,mine:mineList,moored};
 }
 function drawMarinaDyn(T,ox,oy){
- const c=cx,s=V.cam.s,L=lay(V.mid,V.sec),lw=1/s,pk=V.pick?boatById(V.pick):null;
+ const c=cx,s=V.cam.s,L=lay(V.mid,V.sec),lw=1/s,pk=V.pick?boatById(V.pick):tutPick();
  const st=LC.st||{labels:[],mine:[],moored:[]};
  c.save();c.translate(W/2,H/2);c.scale(s,s);c.translate(-V.cam.x,-V.cam.y);
  const[vx0,vy0]=toW(0,0),[vx1,vy1]=toW(W,H);
@@ -712,7 +713,7 @@ function drawMarinaDyn(T,ox,oy){
  drawPeds(c,L,T,s,vx0,vy0,vx1,vy1);
  const e0=L.pierEnd+4,e1=L.pierEnd+40,bw=14;
  const blink=Math.sin(T*3)>0;c.fillStyle=blink?'#ff3b30':'#7a1d18';c.beginPath();c.arc(e0,L.Hb+7,3,0,7);c.fill();c.fillStyle=blink?'#7a1d18':'#34c759';c.fillStyle=!blink?'#34c759':'#1b5e20';c.beginPath();c.arc(e1,L.Hb+7,3,0,7);c.fill();
- if(pk)for(const sl of L.slots){const cxw=sl.x+Math.cos(sl.dir)*sl.len/2,cyw=sl.y+Math.sin(sl.dir)*sl.len/2,r=sl.len*.6;if(cxw+r<vx0||cxw-r>vx1||cyw+r<vy0||cyw-r>vy1)continue;if(occupant(V.mid,V.sec,sl)||!slotFits(sl.cls,pk.len))continue;c.save();c.translate(sl.x,sl.y);c.rotate(sl.dir);c.fillStyle=`rgba(40,230,150,${.35+.25*Math.sin(T*4)})`;rr(c,.8,-sl.w/2+.4,sl.len-1.2,sl.w-.8,sl.w*.25);c.fill();c.restore()}
+ if(pk)for(const sl of L.slots){const cxw=sl.x+Math.cos(sl.dir)*sl.len/2,cyw=sl.y+Math.sin(sl.dir)*sl.len/2,r=sl.len*.6;if(cxw+r<vx0||cxw-r>vx1||cyw+r<vy0||cyw-r>vy1)continue;if(occupant(V.mid,V.sec,sl)||!slotFits(sl.cls,pk.len))continue;c.save();c.translate(sl.x,sl.y);c.rotate(sl.dir);const tg=!V.pick,pa=.5+.5*Math.sin(T*5);c.fillStyle=`rgba(40,230,150,${tg?.3+.45*pa:.35+.25*Math.sin(T*4)})`;rr(c,.8,-sl.w/2+.4,sl.len-1.2,sl.w-.8,sl.w*.25);c.fill();if(tg){c.strokeStyle=`rgba(0,200,110,${.6+.4*pa})`;c.lineWidth=Math.max(lw*2.2,.35);c.stroke()}c.restore()}
  for(const m of st.moored){if(m.x<vx0-80||m.x>vx1+80||m.y<vy0-80||m.y>vy1+80)continue;c.save();c.translate(m.x,m.y);c.rotate(m.dir);mineBox(c,m.b,s,T);c.restore()}
  const labels=st.labels.map(l=>Object.assign({},l,{sx:l.sx+ox,sy:l.sy+oy})),mineList=st.mine.map(l=>Object.assign({},l,{sx:l.sx+ox,sy:l.sy+oy})),animIds=new Set(V.anims.map(a=>a.id));
  const cr=cruisers(V.mid),lanes=laneLayout(L,cr);
@@ -967,7 +968,7 @@ const sBoat=shKey(function(ref){
  else if(tab==='sefer'){
   h+=`<div class="card"><div class="row between"><span class="t"><b>Otomatik sefer</b><small class="muted">${hasCap(b)?'Kaptan tekne dönünce kazancı toplar ve aynı rotaya tekrar çıkar (oyun açıkken).':'Önce kaptan işe al.'}</small></span><label class="tog"><input type="checkbox" data-a="auto" data-b="${b.id}" ${b.auto?'checked':''} ${hasCap(b)?'':'disabled'}> ${b.auto?'Açık':'Kapalı'}</label></div></div>`;
   if(b.trip){const ready=now()>=b.trip.end;h+=`<div class="card"><b>${esc(b.trip.name)}</b><small class="muted"> · kazanç ${money(b.trip.reward)}</small>${ready?`<p>Teknen döndü!</p><button class="btn gold wide" data-a="collect" data-b="${b.id}">Topla · ${money(b.trip.reward)}</button>`:`<div class="pg big" data-end="${b.trip.end}" data-st="${b.trip.start}"><i style="width:${clamp(100*(now()-b.trip.start)/(b.trip.end-b.trip.start),0,100)}%"></i></div><div class="row between"><span class="muted">Dönüşe <b data-end="${b.trip.end}">${cd((b.trip.end-now())/1000)}</b></span><button class="btn gemb sm" data-a="rush" data-b="${b.id}">${ic('bolt')}Hemen bitir · ${rushCost(b)?'<i class="gem s"></i>'+rushCost(b):'Ücretsiz'}</button></div>`}</div>`}
-  else h+=`${fastOn()?`<div class="note" style="background:#fff6dc">⚡ <b>Hızlı başlangıç</b>: oyunun ilk 20 dakikasında bütün seferler %65 daha kısa · ${Math.ceil((FAST_S-(S.playS||0))/60)} dk kaldı</div>`:''}<p class="muted">Bir rota seç, tekneni gönder. Dönünce altın simgesine dokunup kazancı topla.</p><div class="list">${tripsOf(b).map(tr=>`<div class="li"><span class="t"><b>${tr.name}</b><small>${tr.d} · ${dl(tripDur(b,tr))} · hemen bitirme ${tripGems(b,tr)?tripGems(b,tr)+' 💎':'ücretsiz'} · yıpranma %${(tr.wear*wearMul(b)).toFixed(1)}</small></span><button class="btn mint sm" data-a="trip" data-b="${b.id}" data-tr="${tr.id}">${money(tripPay(b,tr))}</button></div>`).join('')}</div>`;
+  else h+=`${!fastOn()&&speedOn()?`<div class="note" style="background:#e6fff3">⚡ <b>Hızlı Kaptan</b> aktif: seferler %30 daha kısa</div>`:''}${fastOn()?`<div class="note" style="background:#fff6dc">⚡ <b>Hızlı başlangıç</b>: oyunun ilk 20 dakikasında bütün seferler %65 daha kısa · ${Math.ceil((FAST_S-(S.playS||0))/60)} dk kaldı</div>`:''}<p class="muted">Bir rota seç, tekneni gönder. Dönünce altın simgesine dokunup kazancı topla.</p><div class="list">${tripsOf(b).map(tr=>`<div class="li"><span class="t"><b>${tr.name}</b><small>${tr.d} · ${dl(tripDur(b,tr))} · hemen bitirme ${tripGems(b,tr)?tripGems(b,tr)+' 💎':'ücretsiz'} · yıpranma %${(tr.wear*wearMul(b)).toFixed(1)}</small></span><button class="btn mint sm" data-a="trip" data-b="${b.id}" data-tr="${tr.id}">${money(tripPay(b,tr))}</button></div>`).join('')}</div>`;
   if(b.loc)h+=`<div class="note">Seferdeyken iskele yeri boş görünür ve pasif gelir durur; dönünce kaldığı yerden devam eder.</div>`;
  }
  else if(tab==='akt'){
@@ -1152,6 +1153,7 @@ const sShop=shKey(function(){const q=dailyTasks(),sf=spinFree(),W=wealth(),lt=LU
  h+=`<div class="card vipcard"><div class="row between"><span class="t"><b>YACHT VIP · 30 gün</b><small>${vo?'Aktif · bitiş '+new Date(S.vip).toLocaleDateString('tr-TR'):'Aylık üyelik'}</small></span><span class="chip vipc">VIP</span></div>
  <ul class="vipl"><li>Sohbette mesajların renkli ve canlı görünür</li><li>Otomatik para toplama (çevrim dışı kazanç) <b>12 saat</b></li><li>Bağladığın iskele yerleri renkli parlar</li><li>Tekne bakım ve onarımı <b>%50 indirimli</b></li><li>Tersanede yat üretimi <b>2 kat hızlı</b></li><li>Günlük çarkta <b>günde 2 ücretsiz</b> çevirme</li><li>Sıralamada ve profilde VIP rozeti</li></ul>
  <div class="row"><button class="btn alt" disabled>Yakında · ₺199,99</button></div><small class="muted">Test sürümünde gerçek parayla satın alma kapalı. VIP, App Store sürümüyle açılacak.</small></div>`;
+ h+=`<div class="card" style="border:2px solid #2ee69a"><div class="row between"><span class="t"><b>⚡ Hızlı Kaptan</b><small class="muted">${speedOn()?'Aktif · bitiş '+new Date(S.speedUntil).toLocaleDateString('tr-TR'):'Bütün seferler %30 daha kısa sürer'}</small></span></div><ul class="vipl"><li>Bütün teknelerinin seferleri <b>%30 daha kısa</b></li><li>Hemen bitirme de aynı oranda daha az elmas tutar</li><li>Marinadaki pasif gelir değişmez</li></ul><div class="row">${SPEED_PACKS.map(([g,p])=>`<button class="btn alt sm" disabled>${g} gün · ${p}</button>`).join('')}</div><small class="muted">Yakında · test sürümünde gerçek parayla satın alma kapalı.</small></div>`;
  h+=`<h3>Çevrim dışı kazanç</h3><div class="list"><div class="li"><span class="t"><b>Şu anki limit: ${oc} saat</b><small>Sen oyunda yokken bağlı teknelerin bu süre boyunca kazanır</small></span></div><div class="li"><span class="t"><b>12 saat · 7 gün</b><small>Çevrim dışı kazanç limiti iki katına çıkar</small></span><button class="btn gemb sm" data-a="offbuy" data-h="12"><i class="gem s"></i>120</button></div><div class="li"><span class="t"><b>24 saat · 7 gün</b><small>Bir gün boyunca kazanç birikir</small></span><button class="btn gemb sm" data-a="offbuy" data-h="24"><i class="gem s"></i>280</button></div></div>`;
  h+=`<h3>Güçlendirmeler</h3><div class="list"><div class="li"><span class="t"><b>2× gelir · 15 dk</b><small>Pasif gelir ve sefer kazançları ikiye katlanır</small></span><button class="btn gemb sm" data-a="boost" data-m="15" data-g="20"><i class="gem s"></i>20</button></div><div class="li"><span class="t"><b>2× gelir · 1 saat</b><small>${boostOn()?'Aktif: '+cd((S.boost-now())/1000)+' kaldı':'En avantajlı paket'}</small></span><button class="btn gemb sm" data-a="boost" data-m="60" data-g="60"><i class="gem s"></i>60</button></div></div>`;
  h+=`<h3>Elmas paketleri</h3><div class="packs">${PACKS.map(([n,p],i)=>`<button class="pack" disabled style="opacity:.55"><i class="gem l"></i><b>${num(n)}</b><small>${p}</small>${i===2?'<em>Popüler</em>':''}</button>`).join('')}</div>`;
@@ -1374,6 +1376,14 @@ function tutStart(){if(!tutActive())return;const b=S.boats[0];if(b&&b.loc){if(S.
  el.hidden=false;TU.on=true;TU.miss=0;tutRender();clearInterval(TU.iv);TU.iv=setInterval(tutTick,200)}
 function tutMid(){const b=S.boats[0],f=totalFame(),h=MARINA[S.home];if(!marinaLocked(S.home,b.len,f)&&h.tier<=2)return S.home;let best=null,bd=1e18;for(const m of MARINAS){if(marinaLocked(m.id,b.len,f)||m.tier>2)continue;const d=Math.hypot(m.pos[0]-h.pos[0],m.pos[1]-h.pos[1])+berthPrice(m.id,b.len)/2e4;if(d<bd){bd=d;best=m.id}}return best||S.home}
 async function tutMoor(){if(TU.busy)return;TU.busy=true;const b=S.boats[0],mid=tutMid();closeSheet();try{const tried=new Set();for(let k=0;k<6&&!b.loc;k++){let sl=null,sec=1;for(let q2=1;q2<=secCount(mid)&&!sl;q2++){const L=lay(mid,q2);sl=L.slots.find(x=>!tried.has(q2+'-'+x.id)&&slotFits(x.cls,b.len)&&!occupant(mid,q2,x));if(sl)sec=q2}if(!sl)break;tried.add(sec+'-'+sl.id);await doMoor(b.id,mid,sec,sl.id)}}catch(e){console.error(e)}TU.busy=false;if(!b.loc)toast('Bağlanamadı, tekrar dene');else if(mid!==S.home)toast(`${b.name} · ${MARINA[mid].short} marinasına bağlandı`)}
+function tutPick(){if(!S||!tutActive()||S.tutG!==7||V.mode!=='marina')return null;const b=S.boats[0];return b&&!b.loc&&!tutLock(V.mid)?b:null}
+function tutFree(mid,sec,b){return lay(mid,sec).slots.filter(x=>slotFits(x.cls,b.len)&&!occupant(mid,sec,x))}
+function tutGuide(){const b=tutPick();document.querySelectorAll('#secs .sc').forEach(e=>e.classList.remove('tutglow'));if(!b)return;
+ for(let i=1;i<=secCount(V.mid);i++){const e=document.querySelector(`#secs .sc[data-n="${i}"]`);if(e&&tutFree(V.mid,i,b).length)e.classList.add('tutglow')}
+ const key=V.mid+'|'+V.sec;if(TU.gk===key)return;TU.gk=key;
+ let fr=tutFree(V.mid,V.sec,b);if(!fr.length){for(let i=1;i<=secCount(V.mid);i++){if(tutFree(V.mid,i,b).length){TU.gk=null;setSection(i);return}}return}
+ fr=fr.slice(0,12);let x=0,y=0;for(const sl of fr){x+=sl.x+Math.cos(sl.dir)*sl.len/2;y+=sl.y+Math.sin(sl.dir)*sl.len/2}x/=fr.length;y/=fr.length;
+ if(topSheet()==='marina')closeSheet();const ts=Math.min(limits().max,Math.max(limits().fit||1,2.6));flyTo(x,y+H*.1/ts,ts,800)}
 function tutMoorRect(){const b=S.boats[0];if(!b||b.loc)return null;
  if(V.mode==='map'){const m=MARINA[tutMid()];const[x,y]=toS(m.pos[0],m.pos[1]);if(x<0||y<0||x>W||y>H){if(!V.anim)flyTo(m.pos[0],m.pos[1],Math.max(V.cam.s,3),700);return null}const cv0=cv.getBoundingClientRect();return[cv0.left+x-24,cv0.top+y-24,cv0.left+x+24,cv0.top+y+24]}
  if(topSheet()==='marina')closeSheet();if(topSheet())return null;
@@ -1385,7 +1395,7 @@ function tutMoorRect(){const b=S.boats[0];if(!b||b.loc)return null;
 function tutNext(){S.tutG++;TU.miss=0;if(S.tutG>=TUT.length){S.tutG=99;tutEnd();mark();return}saveLocal();tutRender()}
 function tutEnd(){TU.on=false;clearInterval(TU.iv);const el=$('#tut');if(el)el.hidden=true;showHint()}
 function tutRender(){const st=TUT[S.tutG];if(!st)return;const tf=(LANG==='en'&&TUT_EN[S.tutG])||st.t;if(st.on&&TU.onG!==S.tutG){TU.onG=S.tutG;try{st.on()}catch(e){console.error(e)}}const nm=esc((S.boats[0]&&S.boats[0].name)||'Martı');$('#tutTxt').innerHTML=tf().replace(/Martı/g,nm);$('#tutStep').textContent=`Öğretici · ${S.tutG+1}/${TUT.length}`;{const pg=$('#tutProg');if(pg)pg.style.width=(100*(S.tutG+1)/TUT.length)+'%';const cd=$('#tutCard');if(cd&&TU.anG!==S.tutG){TU.anG=S.tutG;cd.classList.remove('enter');void cd.offsetWidth;cd.classList.add('enter')}}const b=$('#tutBtn'),bt=typeof st.btn==='function'?st.btn():st.btn;b.hidden=!bt;b.textContent=bt||'';TU.dk=st.dyn?st.dyn():null;$('#hint').hidden=true;tutTick()}
-function tutTick(){if(!tutActive()){tutEnd();return}const st=TUT[S.tutG];if(!st)return;
+function tutTick(){if(!tutActive()){tutEnd();return}const st=TUT[S.tutG];if(!st)return;try{tutGuide()}catch(e){}
  if(st.wait&&st.wait()){tutNext();return}
  if(st.dyn&&st.dyn()!==TU.dk){tutRender();return}
  const ring=$('#tutRing'),card=$('#tutCard'),B=[0,1,2,3].map(i=>$('#tutB'+i)),W=innerWidth,H=innerHeight;
