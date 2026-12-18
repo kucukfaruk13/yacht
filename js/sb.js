@@ -9,7 +9,7 @@ const KEY='sb_publishable_VtofXQnF4oKJGsEb1CGJpg_K58kd-GN';
 let sb=null,uid=null,ready=null,chN=0;
 
 function client(){
-  if(!sb)sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'yacht.sb'}});
+  if(!sb)sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'yacht.sb',lock:async(name,timeout,fn)=>await fn()}});
   return sb;
 }
 function fail(e){
@@ -17,6 +17,15 @@ function fail(e){
   const c=e&&e.code;
   x.code=(c==='42501'||c==='PGRST301'||/row-level security/i.test(x.message))?'permission_denied':'unavailable';
   return x;
+}
+/* iPhone Safari: istek bazen oturum anahtarı olmadan gidiyor. Reddedilirse oturumu tazeleyip bir kez daha dene. */
+async function run(mk){
+  let r=await mk();
+  if(r&&r.error&&(r.status===401||r.status===403||r.error.code==='42501'||r.error.code==='PGRST301')){
+    try{const{data}=await client().auth.refreshSession();if(data&&data.session){try{client().realtime.setAuth(data.session.access_token)}catch(e){}}}catch(e){}
+    r=await mk();
+  }
+  return r;
 }
 function split(path){const p=String(path).split('/');return{col:p.slice(0,-1).join('/'),id:p[p.length-1]}}
 const snapDoc=row=>({exists:!!row,id:row?row.id:null,data:()=>row?row.data:undefined,metadata:{fromCache:false}});
@@ -39,16 +48,16 @@ function watch(col,refetch){
 class Doc{
   constructor(path){const s=split(path);this.col=s.col;this.id=s.id;this.path=path}
   async get(){
-    const{data,error}=await client().from('docs').select('id,data').eq('col',this.col).eq('id',this.id).maybeSingle();
+    const{data,error}=await run(()=>client().from('docs').select('id,data').eq('col',this.col).eq('id',this.id).maybeSingle());
     if(error)throw fail(error);return snapDoc(data);
   }
   async set(d){
     const t=d&&typeof d.t==='number'&&isFinite(d.t)?Math.round(d.t):Date.now();
-    const{error}=await client().from('docs').upsert({col:this.col,id:this.id,data:d,owner:uid,t},{onConflict:'col,id'});
+    const{error}=await run(()=>client().from('docs').upsert({col:this.col,id:this.id,data:d,owner:uid,t},{onConflict:'col,id'}));
     if(error)throw fail(error);
   }
   async delete(){
-    const{error}=await client().from('docs').delete().eq('col',this.col).eq('id',this.id);
+    const{error}=await run(()=>client().from('docs').delete().eq('col',this.col).eq('id',this.id));
     if(error)throw fail(error);
   }
   onSnapshot(cb,ecb){return watch(this.col,()=>this.get().then(cb,e=>ecb&&ecb(e)))}
@@ -62,15 +71,15 @@ class Query{
   orderBy(f,dir){return new Query(this.col,Object.assign({},this.o,{ord:[f,dir||'asc']}))}
   limit(n){return new Query(this.col,Object.assign({},this.o,{lim:n}))}
   async get(){
-    let q=client().from('docs').select('id,data').eq('col',this.col);
+    const build=()=>{let q=client().from('docs').select('id,data').eq('col',this.col);
     for(const[f,op,v]of this.o.w){
       const m=OPS[op];if(!m)continue;
       const c=f==='t'?'t':(typeof v==='number'?'data->'+f:'data->>'+f);
       q=q[m](c,v);
     }
     if(this.o.ord){const[f,dir]=this.o.ord;q=q.order(f==='t'?'t':'data->'+f,{ascending:dir!=='desc',nullsFirst:false})}
-    if(this.o.lim)q=q.limit(this.o.lim);
-    const{data,error}=await q;if(error)throw fail(error);return snapCol(data);
+    if(this.o.lim)q=q.limit(this.o.lim);return q};
+    const{data,error}=await run(build);if(error)throw fail(error);return snapCol(data);
   }
   onSnapshot(cb,ecb){return watch(this.col,()=>this.get().then(cb,e=>ecb&&ecb(e)))}
 }
