@@ -71,7 +71,7 @@ function musTick(){if(!MUS.on||!SND.ctx)return;const c=SND.ctx,beat=60/68;
   MUS.nx+=beat;MUS.step++}
  MUS.tm=setTimeout(musTick,300)}
 function musicStop(){if(!MUS.on)return;MUS.on=false;clearTimeout(MUS.tm);if(MUS.g&&SND.ctx)MUS.g.gain.setTargetAtTime(0,SND.ctx.currentTime,.4)}
-function openMenu(){modal(`<h2>Menü</h2><div class="menu"><div class="row2"><button class="btn alt" data-a="album">🐟 Balık albümü</button><button class="btn alt" data-a="streak">📅 Giriş serisi</button></div><button class="btn alt wide" data-a="ach">🏅 Başarımlar${(()=>{const n=achReady().length;return n?` · <b>${n} ödül hazır</b>`:""})()}</button><button class="btn alt wide" data-a="race">🏁 Saatlik yarış · ${(()=>{const t=rNow(),w=rWin(t);return t<w.end?"şimdi açık":Math.ceil((w.hs+36e5-t)/60000)+" dk sonra"})()}</button>
+function openMenu(){modal(`<h2>Menü</h2><div class="menu"><div class="row2"><button class="btn alt" data-a="album">🐟 Balık albümü</button><button class="btn alt" data-a="streak">📅 Giriş serisi</button></div><button class="btn alt wide" data-a="ach">🏅 Başarımlar${(()=>{const n=achReady().length;return n?` · <b>${n} ödül hazır</b>`:""})()}</button><button class="btn alt wide" data-a="race">🏁 Saatlik yarış · ${(()=>{const t=rNow(),w=curWin(t);return t<w.end?"şimdi açık":Math.ceil((w.hs+36e5-t)/60000)+" dk sonra"})()}</button>
  <button class="btn alt wide mbtn" data-a="snd">${sndOn()?SPK_ON:SPK_OFF}<span>${sndOn()?'Sesi kapat':'Sesi aç'}</span></button>
  <div class="row2"><button class="btn ${LANG==='tr'?'':'alt'}" data-a="lang" data-l="tr">🇹🇷 Türkçe</button><button class="btn ${LANG==='en'?'':'alt'}" data-a="lang" data-l="en">🇬🇧 English</button></div>
  <button class="btn gold wide" data-a="mclose">▶ Devam et</button></div>`)}
@@ -208,7 +208,7 @@ function adopt(srv){
  else if(S){S.uid=Net.uid;saveServer();publish();for(const b of S.boats)if(b.loc)syncSlot(b)}
  setTimeout(netExtras,1500);
 }
-function netExtras(){if(!online()||!Net.db||!Net.db.rpc)return;Net.visited=1;Net.db.rpc('log_visit').catch(()=>{Net.visited=0});claimGifts();setTimeout(()=>{try{claimRaces()}catch(e){}},2500)}
+function netExtras(){if(!online()||!Net.db||!Net.db.rpc)return;Net.visited=1;Net.db.rpc('log_visit').catch(()=>{Net.visited=0});claimGifts();pollRace();setTimeout(()=>{try{claimRaces()}catch(e){}},2500)}
 setInterval(()=>{if(!document.hidden&&!Net.visited)netExtras()},15000);
 async function claimGifts(){if(!online()||!Net.db||!Net.db.rpc||Net.gBusy)return;Net.gBusy=1;try{const r=await Net.db.rpc('claim_gifts');if(Array.isArray(r)&&r.length&&S){let c=0,g=0;const notes=[];for(const x of r){c+=Math.max(0,Math.round(+x.cash||0));g+=Math.max(0,Math.round(+x.gems||0));if(x.note)notes.push(String(x.note).slice(0,80))}
  S.cash+=c;S.gems+=g;mark();saveServer();hud();const parts=[c?money(c):'',g?`${g} elmas`:''].filter(Boolean).join(' ve ');
@@ -1668,14 +1668,17 @@ const RGOAL=80;const RACE={h:'',joined:false,p:0,fin:false,rank:0,start:0,end:0,
 const hourKey=t=>{const d=new Date(t);return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+String(d.getUTCHours()).padStart(2,'0')};
 const rNow=()=>Date.now()+RACE.off;
 function rWin(t){const hs=Math.floor(t/36e5)*36e5;return{h:hourKey(hs),hs,start:hs+30000,end:hs+180000}}
+let CUST=null;function curWin(t){if(CUST&&t<CUST.hs+180000)return{h:CUST.id,hs:CUST.hs,start:CUST.hs+30000,end:CUST.hs+180000,c:1};return rWin(t)}
+async function pollRace(){if(!raceOk())return;try{const r=await Net.db.rpc('race_current');CUST=r&&r.c?r.c:null;if(r&&r.now&&!RACE.joined)RACE.off=r.now-Date.now()}catch(e){}}
+setInterval(()=>{if(!document.hidden)pollRace()},10000);
 const raceOk=()=>!!(S&&S.tutG>=99&&online()&&Net.db&&Net.db.rpc&&Net.db.channel);
-function raceTick(){const bar=$('#raceBar');if(!bar)return;if(!raceOk()){bar.hidden=true;return}const t=rNow(),w=rWin(t);
- if(RACE.h&&RACE.h!==w.h){raceReset()}
- if(t<w.end&&!RACE.fin){const s=Math.ceil((w.start-t)/1000);bar.hidden=false;bar.innerHTML=t<w.start?`🏁 Saatlik yarış · başlıyor <b>${s}</b>`:`🏁 Yarış başladı! <b>Katıl</b>`}else bar.hidden=true;
- if(RACE.open)raceRender();
- if(RACE.joined&&t>RACE.end+1500&&!RACE.claimed){RACE.claimed=1;claimRaces()}}
+function raceTick(){const bar=$('#raceBar');if(!bar)return;if(!raceOk()){bar.hidden=true;return}const t=rNow(),w=curWin(t);
+ if(RACE.joined&&t>RACE.end+1500&&!RACE.claimed){RACE.claimed=1;claimRaces()}
+ if(RACE.h&&RACE.h!==w.h&&(!RACE.joined||t>RACE.end+8000)){raceReset()}
+ if(t<w.end&&!RACE.fin){const s=Math.ceil((w.start-t)/1000);bar.hidden=false;bar.innerHTML=t<w.start?`🏁 ${w.c?'Özel yarış':'Saatlik yarış'} · başlıyor <b>${s}</b>`:`🏁 Yarış başladı! <b>Katıl</b>`}else bar.hidden=true;
+ if(RACE.open)raceRender()}
 function raceReset(){if(RACE.ch)try{Net.db.unchannel(RACE.ch)}catch(e){}Object.assign(RACE,{h:'',joined:false,p:0,fin:false,rank:0,others:{},ch:null,board:null,claimed:0,open:false});const o=$('#raceOv');if(o)o.remove()}
-async function openRace(){if(!raceOk())return toast('Yarış için çevrim içi olmalısın');const w=rWin(rNow());if(rNow()>=w.end)return toast('Bu saatin yarışı bitti. Bir sonraki saat başında yeniden açılır.');
+async function openRace(){if(!raceOk())return toast('Yarış için çevrim içi olmalısın');await pollRace();const w=curWin(rNow());if(rNow()>=w.end)return toast('Bu saatin yarışı bitti. Bir sonraki saat başında yeniden açılır.');
  if(!RACE.joined){try{const r=await Net.db.rpc('race_join',{hr:w.h,nick:S.nick});if(!r||r.err)return toast('Yarış kapandı');RACE.off=r.now-Date.now();Object.assign(RACE,{h:w.h,joined:true,start:r.start,end:r.end,p:0,fin:false});S.races=S.races||{};S.races[w.h]=1;mark();
    const ch=Net.db.channel('race-'+w.h);ch.on('broadcast',{event:'p'},({payload:x})=>{if(x&&x.u&&x.u!==Net.uid){RACE.others[x.u]={n:String(x.n||'Kaptan').slice(0,18),p:clamp(+x.p||0,0,RGOAL),f:!!x.f,t:Date.now()}}});ch.subscribe(st=>{if(st==='SUBSCRIBED')raceSend(true)});RACE.ch=ch}catch(e){return toast('Yarışa bağlanılamadı')}}
  RACE.open=true;let o=$('#raceOv');if(!o){o=document.createElement('div');o.id='raceOv';o.setAttribute('role','dialog');o.setAttribute('aria-label','Saatlik yarış');document.body.appendChild(o)}
@@ -1693,7 +1696,7 @@ function raceRender(){const o=$('#raceOv');if(!o||!RACE.open)return;const t=rNow
  else if(RACE.fin&&t<=RACE.end){info.innerHTML=`Bitirdin${RACE.rank?` · şu an <b>${RACE.rank}.</b>`:''}! Sonuç ${Math.ceil((RACE.end-t)/1000)} sn sonra.`;tap.disabled=true;tap.textContent='Bitirdin 🏆'}
  else{info.innerHTML=RACE.board?`Yarış bitti · ${RACE.board.n} kaptan katıldı`:'Yarış bitti, sonuçlar geliyor…';tap.disabled=true;tap.textContent='Yarış bitti';if(RACE.board)$('#rvLanes').innerHTML=(RACE.board.top||[]).map((x,i)=>`<div class="rv-res${x.me?' me':''}"><b>${i+1}.</b> ${esc(x.nick||'Kaptan')}<small>${(x.ms/1000).toFixed(1).replace('.',',')} sn</small></div>`).join('')||'<p class="muted">Kimse bitiremedi.</p>'}}
 function bestTripPay(){let m=0;for(const b of S.boats)for(const tr of tripsOf(b))m=Math.max(m,tripPay(b,tr));return m}
-async function claimRaces(){if(!raceOk()||!S.races)return;const t=rNow();for(const h of Object.keys(S.races)){const hs=Date.UTC(+h.slice(0,4),+h.slice(4,6)-1,+h.slice(6,8),+h.slice(8,10));if(t<hs+182000)continue;
+async function claimRaces(){if(!raceOk()||!S.races)return;const t=rNow();for(const h of Object.keys(S.races)){const hs=h[0]==='c'?+h.slice(1):Date.UTC(+h.slice(0,4),+h.slice(4,6)-1,+h.slice(6,8),+h.slice(8,10));if(t<hs+182000)continue;
   try{if(RACE.h===h){try{RACE.board=await Net.db.rpc('race_board',{hr:h})}catch(e){}raceRender()}const r=await Net.db.rpc('race_claim',{hr:h});delete S.races[h];mark();if(!r||r.err)continue;
    let g=0,f=0,msg;if(r.fin){rstat().fin++;if(r.rank===1&&r.n>=2)rstat().win++}if(!r.fin){msg='Yarışı bitiremedin. Bir sonraki saat başında tekrar dene!';}else if(r.n<2){g=3;f=.2;msg='Rakip çıkmadı ama yarışı bitirdin.'}else{const k=r.rank;g=k===1?25:k===2?15:k===3?10:3;f=k===1?1:k===2?.6:k===3?.4:.2;msg=`Saatlik yarışta ${k}. oldun! (${r.n} kaptan)`}
    const cash=Math.round(bestTripPay()*f/1000)*1000;S.gems+=g;S.cash+=cash;mark();hud();if(g||cash)floatTxt('+'+g+' 💎');toast(`🏁 ${msg}${g?` · ${g} elmas`:''}${cash?' + '+money(cash):''}`)}catch(e){}}}
