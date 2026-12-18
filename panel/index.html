@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" style="color-scheme:dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -15,6 +15,9 @@
 html,body{background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 body{min-height:100vh;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 button,input{font:inherit;color:inherit}
+button,a,input,label{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+body{font-variant-numeric:tabular-nums}
 .hide{display:none!important}
 /* giriş */
 .auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at 50% 0%,#1b3d66 0,var(--bg) 70%)}
@@ -28,6 +31,7 @@ button,input{font:inherit;color:inherit}
 .f input:focus{border-color:var(--acc)}
 .btn{width:100%;border:0;border-radius:12px;padding:13px;background:var(--acc);color:#04203a;font-weight:700;cursor:pointer}
 .btn:disabled{opacity:.5}
+@media(hover:hover){.btn:not(:disabled):hover{filter:brightness(1.1)}.btn.ghost:hover{background:#ffffff0a}.ib:hover,.x:hover{border-color:var(--acc)}.tab:hover{color:var(--tx)}.row.tap:hover{background:#ffffff08}}
 .btn.ghost{background:transparent;color:var(--acc);border:1px solid var(--line);margin-top:10px}
 .msg{font-size:13px;margin-top:12px;min-height:18px;color:var(--bad)}
 .msg.ok{color:var(--ok)}
@@ -40,10 +44,10 @@ button,input{font:inherit;color:inherit}
 .live{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
 .dot.off{background:#56708f;box-shadow:none}
-.ib{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;cursor:pointer}
+.ib{background:var(--card);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;font-size:16px;cursor:pointer}
 .tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;background:none;border:0;padding:9px 12px;color:var(--mut);font-weight:600;font-size:14px;border-bottom:2px solid transparent;cursor:pointer}
+.tab{flex:none;background:none;border:0;padding:12px 12px;min-height:44px;color:var(--mut);font-weight:600;font-size:14px;border-bottom:2px solid transparent;cursor:pointer}
 .tab.on{color:var(--tx);border-color:var(--acc)}
 main{padding:14px;max-width:1100px;margin:0 auto}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -58,7 +62,8 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 .card h3 small{font-weight:400;color:var(--mut);font-size:12px}
 .row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid #ffffff10}
 .row:first-of-type{border-top:0}
-.row.tap{cursor:pointer}
+.row.tap{cursor:pointer;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;font:inherit;color:inherit}
+.row{content-visibility:auto;contain-intrinsic-size:auto 58px}
 .row.tap:active{background:#ffffff08}
 .rk{width:24px;text-align:center;color:var(--mut);font-size:13px;font-weight:700}
 .rk.g1{color:var(--gold)}
@@ -81,12 +86,12 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 .chat .nm b{white-space:normal;font-weight:400}
 .chat .nm b em{font-style:normal;font-weight:700;color:var(--acc);margin-right:6px}
 /* modal */
-.mod{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.mod{position:fixed;inset:0;overscroll-behavior:contain;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
 @media(min-width:700px){.mod{align-items:center}}
-.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet{overscroll-behavior:contain;background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:88vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.sheet{border-radius:20px}}
 .sheet h2{font-size:19px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-.x{background:var(--card);border:1px solid var(--line);border-radius:50%;width:34px;height:34px;cursor:pointer;flex:none}
+.x{background:var(--card);border:1px solid var(--line);border-radius:50%;width:44px;height:44px;cursor:pointer;flex:none}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .kv div{background:var(--card);border-radius:12px;padding:9px 11px}
 .kv span{display:block;font-size:11px;color:var(--mut)}
@@ -94,6 +99,8 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 .err{background:#ff6b6b22;border:1px solid #ff6b6b55;color:#ffb3b3;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #ffffff33;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.nm b,.logo{text-wrap:balance}
 </style>
 </head>
 <body>
@@ -103,10 +110,10 @@ main{padding:14px;max-width:1100px;margin:0 auto}
  <form class="box" id="fLogin" autocomplete="on">
   <div class="logo">YACHT<small>YÖNETİM PANELİ</small></div>
   <h2>Giriş yap</h2>
-  <label class="f"><span>E-posta</span><input id="lEm" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
-  <label class="f"><span>Şifre</span><input id="lPw" type="password" autocomplete="current-password" required></label>
+  <label class="f"><span>E-posta</span><input id="lEm" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ornek@yacht.panel…" required></label>
+  <label class="f"><span>Şifre</span><input id="lPw" name="password" type="password" autocomplete="current-password" required></label>
   <button class="btn" id="lBtn">Giriş</button>
-  <div class="msg" id="lMsg"></div>
+  <div class="msg" id="lMsg" role="status" aria-live="polite"></div>
   <button type="button" class="hide" id="toSetup"></button>
  </form>
 </section>
@@ -121,7 +128,7 @@ main{padding:14px;max-width:1100px;margin:0 auto}
   <label class="f"><span>Şifre (en az 8 karakter)</span><input id="sPw" type="password" autocomplete="new-password" minlength="8" required></label>
   <label class="f"><span>Şifre tekrar</span><input id="sPw2" type="password" autocomplete="new-password" minlength="8" required></label>
   <button class="btn" id="sBtn">Hesabı oluştur</button>
-  <div class="msg" id="sMsg"></div>
+  <div class="msg" id="sMsg" role="status" aria-live="polite"></div>
   <button type="button" class="btn ghost" id="toLogin">Girişe dön</button>
   <p class="note">Kod tek kullanımlıktır. Hesap oluşunca kod geçersiz olur ve panele başka kimse hesap açamaz.</p>
  </form>
@@ -138,12 +145,12 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 <section id="vApp" class="hide">
  <header class="top">
   <div class="tbar">
-   <div class="logo">YACHT<small>PANEL</small></div>
-   <div class="live"><span class="dot" id="liveDot"></span><span id="liveTx">—</span></div>
-   <button class="ib" id="btnRef" title="Yenile">↻</button>
-   <button class="ib" id="btnMe" title="Hesap">⚙︎</button>
+   <h1 class="logo" style="font-size:17px">YACHT<small>PANEL</small></h1>
+   <div class="live"><span class="dot" id="liveDot" aria-hidden="true"></span><span id="liveTx" aria-live="polite">—</span></div>
+   <button class="ib" id="btnRef" title="Yenile" aria-label="Verileri yenile">↻</button>
+   <button class="ib" id="btnMe" title="Hesap" aria-label="Hesap ayarları">⚙︎</button>
   </div>
-  <nav class="tabs" id="tabs">
+  <nav class="tabs" id="tabs" aria-label="Bölümler">
    <button class="tab on" data-t="genel">Genel</button>
    <button class="tab" data-t="oyuncu">Oyuncular</button>
    <button class="tab" data-t="eko">Ekonomi</button>
@@ -155,7 +162,7 @@ main{padding:14px;max-width:1100px;margin:0 auto}
  <main id="main"><div class="empty"><span class="spin"></span> Yükleniyor…</div></main>
 </section>
 
-<div id="mod" class="mod hide"><div class="sheet" id="sheet"></div></div>
+<div id="mod" class="mod hide"><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/data.js"></script>
@@ -164,7 +171,7 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 (()=>{
 const URL='https://vlmdgshlkovdhlntyuyl.supabase.co',KEY='sb_publishable_VtofXQnF4oKJGsEb1CGJpg_K58kd-GN';
 // Oyunun oturumuyla karışmasın diye ayrı anahtar
-let PK=null;try{const m=(location.hash||'').match(/^#k?=?([A-Za-z0-9]{16,})$/);if(m){localStorage.setItem('yacht-panel-key',m[1]);history.replaceState(null,'',location.pathname)}PK=localStorage.getItem('yacht-panel-key')}catch(e){}
+let PK=null;try{const m=(location.hash||'').match(/^#k?=?([A-Za-z0-9]{16,})$/);if(m){localStorage.setItem('yacht-panel-key',m[1]);history.replaceState(null,'',location.pathname+location.search)}PK=localStorage.getItem('yacht-panel-key')}catch(e){}
 const sb=supabase.createClient(URL,KEY,{global:{headers:PK?{'x-panel-key':PK}:{}},auth:{storageKey:'yacht-panel-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,lock:async(n,t,fn)=>await fn()}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -188,8 +195,8 @@ $('toSetup').onclick=()=>{show('vSetup');$('sMsg').textContent=''};
 $('toLogin').onclick=()=>show('vLogin');
 $('fLogin').onsubmit=async e=>{e.preventDefault();const m=$('lMsg');m.className='msg';m.textContent='';$('lBtn').disabled=true;
  try{const{error}=await sb.auth.signInWithPassword({email:toEm($('lEm').value),password:$('lPw').value});
-  if(error){m.textContent=/invalid/i.test(error.message)?'E-posta veya şifre yanlış.':'Giriş olmadı: '+error.message;return}
-  $('lPw').value='';await enter()}catch(err){m.textContent='Bağlantı hatası, tekrar dene.'}finally{$('lBtn').disabled=false}};
+  if(error){m.textContent=/invalid/i.test(error.message)?'E-posta veya şifre yanlış. Tekrar dene.':'Giriş olmadı: '+error.message;return}
+  $('lPw').value='';await enter()}catch(err){m.textContent='Bağlantı kurulamadı. İnterneti kontrol edip tekrar dene.'}finally{$('lBtn').disabled=false}};
 $('fSetup').onsubmit=async e=>{e.preventDefault();const m=$('sMsg');m.className='msg';m.textContent='';
  const em=toEm($('sEm').value),pw=$('sPw').value;
  if(pw!==$('sPw2').value){m.textContent='Şifreler aynı değil.';return}
@@ -214,7 +221,9 @@ async function load(first){if(loading)return;loading=true;$('liveTx').innerHTML=
  finally{loading=false;const on=lastOk&&Date.now()-lastOk<70000;$('liveDot').classList.toggle('off',!on);$('liveTx').textContent=on?'canlı · '+new Date(lastOk).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'bağlantı yok'}}
 $('btnRef').onclick=()=>load();
 
-$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;TAB=b.dataset.t;for(const x of $('tabs').children)x.classList.toggle('on',x===b);render();scrollTo(0,0)};
+function setTab(t,push){const b=[...$('tabs').children].find(x=>x.dataset.t===t);if(!b)return;TAB=t;for(const x of $('tabs').children){x.classList.toggle('on',x===b);x.setAttribute('aria-current',x===b?'page':'false')}if(push){const u=new URLSearchParams(location.search);u.set('tab',t);history.replaceState(null,'',location.pathname+'?'+u)}render()}
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;setTab(b.dataset.t,1);scrollTo(0,0)};
+try{const t0=new URLSearchParams(location.search).get('tab');if(t0)setTab(t0)}catch(e){}
 
 // ---------- çizim ----------
 const kpi=(l,v,sub,hl)=>`<div class="kpi${hl?' hl':''}"><span>${l}</span><b>${v}</b>${sub?`<i>${sub}</i>`:''}</div>`;
@@ -226,7 +235,7 @@ function barChart(arr){if(!arr||!arr.length)return'';const W=600,H=150,p=22,mx=M
   if(i%2===arr.length%2||arr.length<9)s+=`<text x="${x+(bw-6)/2}" y="${H-5}" fill="#8ea6c4" font-size="11" text-anchor="middle">${a.d}</text>`});
  return s+'</svg>'}
 const online=p=>p.t&&Date.now()-p.t<300000;
-function pRow(p,i){return`<div class="row tap" data-u="${esc(p.uid)}"><div class="rk${i===0?' g1':''}">${i+1}</div><div class="nm"><b>${esc(p.nick||'Kaptan')}${online(p)?'<span class="pill on">çevrimiçi</span>':''}${p.vip&&p.vip>Date.now()?'<span class="pill vip">VIP</span>':''}</b><small>${p.n||0} tekne${p.club?' · '+esc(p.club):''} · ${ago(p.t)}</small></div><div class="val">${tl(p.wealth)}<small>⭐ ${num(p.fm)}</small></div></div>`}
+function pRow(p,i){return`<button type="button" class="row tap" data-u="${esc(p.uid)}"><div class="rk${i===0?' g1':''}">${i+1}</div><div class="nm"><b>${esc(p.nick||'Kaptan')}${online(p)?'<span class="pill on">çevrimiçi</span>':''}${p.vip&&p.vip>Date.now()?'<span class="pill vip">VIP</span>':''}</b><small>${p.n||0} tekne${p.club?' · '+esc(p.club):''} · ${ago(p.t)}</small></div><div class="val">${tl(p.wealth)}<small>⭐ ${num(p.fm)}</small></div></button>`}
 
 function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active||{},e=D.economy||{};let h='';
  if(TAB==='genel'){
@@ -240,7 +249,7 @@ function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active|
  }
  else if(TAB==='oyuncu'){
   const L=(D.players||[]).map((p,i)=>Object.assign({i},p)).filter(p=>!Q||(p.nick||'').toLocaleLowerCase('tr').includes(Q));
-  h+=`<input class="srch" id="srch" placeholder="Oyuncu ara (isim)…" value="${esc(Q)}">`;
+  h+=`<input class="srch" id="srch" type="search" aria-label="Oyuncu ara" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Oyuncu ara (ör. Kaptan)…" value="${esc(Q)}">`;
   h+=`<div class="card"><h3>Oyuncular <small>${L.length} / ${(D.players||[]).length} · servete göre</small></h3>${L.length?L.slice(0,300).map(p=>pRow(p,p.i)).join(''):'<div class="empty">Oyuncu bulunamadı.</div>'}</div>`;
  }
  else if(TAB==='eko'){
@@ -269,16 +278,18 @@ function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active|
 $('main').onclick=e=>{const r=e.target.closest('[data-u]');if(r)openPlayer(r.dataset.u)};
 
 // ---------- oyuncu detayı ----------
-function modal(h){$('sheet').innerHTML=h;$('mod').classList.remove('hide')}
-function closeM(){$('mod').classList.add('hide')}
+let lastF=null;
+function modal(h){if($('mod').classList.contains('hide'))lastF=document.activeElement;$('sheet').innerHTML=h;$('mod').classList.remove('hide');$('sheet').focus()}
+function closeM(){$('mod').classList.add('hide');if(lastF&&lastF.focus){try{lastF.focus()}catch(e){}}}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mod').classList.contains('hide'))closeM()});
 $('mod').onclick=e=>{if(e.target.id==='mod'||e.target.closest('.x'))closeM()};
 async function openPlayer(uid){const p=(D.players||[]).find(x=>x.uid===uid)||{};
- modal(`<h2>${esc(p.nick||'Oyuncu')}<button class="x">✕</button></h2><div class="empty"><span class="spin"></span></div>`);
+ modal(`<h2>${esc(p.nick||'Oyuncu')}<button class="x" aria-label="Kapat">✕</button></h2><div class="empty"><span class="spin"></span></div>`);
  const{data,error}=await sb.rpc('panel_player',{p:uid});
- if(error){modal(`<h2>${esc(p.nick||'Oyuncu')}<button class="x">✕</button></h2><div class="err">${esc(error.message)}</div>`);return}
+ if(error){modal(`<h2>${esc(p.nick||'Oyuncu')}<button class="x" aria-label="Kapat">✕</button></h2><div class="err">${esc(error.message)}</div>`);return}
  const s=data.save||{},au=data.auth||{},st=s.stats||{},pub=data.pub||{};
  const boats=s.boats||[];
- let h=`<h2><span>${esc(p.nick||pub.nick||'Oyuncu')}${online(p)?'<span class="pill on">çevrimiçi</span>':''}</span><button class="x">✕</button></h2>`;
+ let h=`<h2><span>${esc(p.nick||pub.nick||'Oyuncu')}${online(p)?'<span class="pill on">çevrimiçi</span>':''}</span><button class="x" aria-label="Kapat">✕</button></h2>`;
  h+=`<div class="kv"><div><span>Servet</span><b>${tl(p.wealth||pub.wealth)}</b></div><div><span>Nakit</span><b>${tl(s.cash)}</b></div>
   <div><span>Elmas</span><b>💎 ${num(s.gems)}</b></div><div><span>Ün</span><b>⭐ ${num(p.fm||pub.fm)}</b></div>
   <div><span>Sefer sayısı</span><b>${num(st.trips)}</b></div><div><span>Seferden kazanç</span><b>${tl(st.earned)}</b></div>
@@ -290,9 +301,9 @@ async function openPlayer(uid){const p=(D.players||[]).find(x=>x.uid===uid)||{};
 
 // ---------- hesap ----------
 $('btnMe').onclick=async()=>{const{data}=await sb.auth.getUser();
- modal(`<h2>Panel hesabı<button class="x">✕</button></h2><p class="note" style="margin-top:6px">${esc(String(data&&data.user&&data.user.email||'').replace('@yacht.panel',''))}</p>
-  <form id="fPw" style="margin-top:14px"><label class="f"><span>Yeni şifre (en az 8 karakter)</span><input id="nPw" type="password" autocomplete="new-password" minlength="8" required></label>
-  <button class="btn">Şifreyi değiştir</button><div class="msg" id="pMsg"></div></form>
+ modal(`<h2>Panel hesabı<button class="x" aria-label="Kapat">✕</button></h2><p class="note" style="margin-top:6px">${esc(String(data&&data.user&&data.user.email||'').replace('@yacht.panel',''))}</p>
+  <form id="fPw" style="margin-top:14px"><label class="f"><span>Yeni şifre (en az 8 karakter)</span><input id="nPw" name="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+  <button class="btn">Şifreyi değiştir</button><div class="msg" id="pMsg" role="status" aria-live="polite"></div></form>
   <button class="btn ghost" id="btnOut">Çıkış yap</button>`);
  $('fPw').onsubmit=async e=>{e.preventDefault();const m=$('pMsg');m.className='msg';const{data:r,error}=await sb.rpc('panel_setpw',{pw:$('nPw').value});
   if(error||r!=='ok'){m.textContent=error?error.message:'Şifre en az 8 karakter olmalı.';return}m.className='msg ok';m.textContent='Şifre değişti.';$('nPw').value=''};

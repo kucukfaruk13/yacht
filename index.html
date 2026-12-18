@@ -131,6 +131,15 @@ h1,h2,h3,.num{font-family:'Baloo 2',Nunito,sans-serif}
 .ildesc{margin-top:2px;padding:6px 10px;border-radius:10px;background:rgba(10,92,138,.07);border:1px solid rgba(10,92,138,.18);backdrop-filter:blur(6px);color:#2c4a5e;font-size:13px;font-style:italic;word-break:break-word}
 .ildesc.prev{margin-top:8px;color:#6a8090}
 .seg.sm button{font-size:12px;padding:6px 10px}
+
+/* Vercel arayüz kuralları uyarlaması */
+body{font-variant-numeric:tabular-nums}
+button,a,input,select,textarea,label{touch-action:manipulation}
+.search:focus-within{box-shadow:0 0 0 3px rgba(0,150,200,.45),0 4px 14px rgba(0,30,50,.2)}
+@media(hover:hover){.btn:hover,.opt:hover,.ib:hover{filter:brightness(1.07)}#menuBtn:hover{background:rgba(0,40,80,.72)}}
+#menuBtn{width:44px;height:44px}
+#rankBtn{width:44px;height:44px;top:calc(env(safe-area-inset-top) + 172px)}
+.search input[type=text]{border:0;height:100%;padding:0;background:none;width:auto}
 </style>
 </head>
 <body>
