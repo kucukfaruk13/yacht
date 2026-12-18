@@ -329,9 +329,9 @@ let G_ZF=-1;
 function boat3D(b){
  const k=KINDS[b.kind]||KINDS.motoryat,L=b.len,B=L*k.beam,cat=b.kind==='katamaran',F=[],LABS=[],cust=b.cust||{},kind=b.kind;
  const VREF={balikci:12,trol:20,gezi:18,yelkenli:17,katamaran:18,gulet:25,superyat:60,motoryat:20},Hs=VREF[b.kind]||L,FBR={balikci:.12,trol:.11,gezi:.103,yelkenli:.105,katamaran:.103,gulet:.094,superyat:.08},Fb=b.kind==='motoryat'?Math.min(7,Hs*.112):Hs*(FBR[b.kind]||.1),sharp=k.sharp||.33,LW=Hs/20;
- const hullC=hexRgb(b.color||k.hull),deckC=hexRgb(k.deck||'#e9d3ad'),stripe=cust.s?hexRgb(cust.s):null;
+ const hullC=hexRgb(b.color||k.hull),deckC=hexRgb(b.kind==='balikci'?'#dde2e6':(k.deck||'#e9d3ad')),stripe=cust.s?hexRgb(cust.s):null;
  let LY=1,OC=null;const add=(pts,col,ctr,o)=>{const f=Object.assign({pts,col,ctr,ly:LY,oc:OC},o||{});F.push(f);return f};let deckF=null,roofF=null;
- const zd=x=>Fb*(1+.2*Math.max(0,(x/L+.5-.6)/.4));
+ const zd=x=>Fb*(1+(kind==='balikci'?.42:.2)*Math.max(0,(x/L+.5-.6)/.4));
  // kuş bakışındaki hullPath ile aynı plan
  const outline=(Lh,Bh,cx,sh)=>{const s=cx-Lh/2,e=cx+Lh/2,h=Bh/2,P=[];
   for(let i=0;i<=3;i++){const t=i/3,x=s+Lh*.1*t*t,y=h*(.8+.2*Math.sin(t*Math.PI/2));P.push([x,y])}
@@ -343,11 +343,11 @@ function boat3D(b){
  hulls.forEach((H,hi)=>{const P=outline(L,H.B,0,H.sh),n=P.length;
   for(const sd of[-1,1])for(let i=0;i<n-1;i++){const a=P[i],c=P[i+1];
    const q=(f0,f1,col)=>add([[a[0],H.yc+sd*a[1]*(.84+.16*f0),zd(a[0])*f0],[c[0],H.yc+sd*c[1]*(.84+.16*f0),zd(c[0])*f0],[c[0],H.yc+sd*c[1]*(.84+.16*f1),zd(c[0])*f1],[a[0],H.yc+sd*a[1]*(.84+.16*f1),zd(a[0])*f1]],col,[(a[0]+c[0])/2,H.yc,zd(a[0])*.5],{sd,hi,hull:1,x0:a[0],x1:c[0]});
-   if(stripe){q(0,.6,hullC);q(.6,.76,stripe);q(.76,1,hullC)}else if(cat){q(0,.08,hexRgb('#1f2f5c'));q(.08,1,hullC)}else q(0,1,hullC)}
+   if(stripe){q(0,.6,hullC);q(.6,.76,stripe);q(.76,1,hullC)}else if(cat){q(0,.08,hexRgb('#1f2f5c'));q(.08,1,hullC)}else if(kind==='balikci'){const rr=hullC.map(v=>Math.round(v+(255-v)*.6));q(0,.6,hullC);q(.6,.67,rr);q(.67,1,hullC)}else q(0,1,hullC)}
   const p0=P[0];add([[p0[0],H.yc-p0[1]*.84,0],[p0[0],H.yc+p0[1]*.84,0],[p0[0],H.yc+p0[1],zd(p0[0])],[p0[0],H.yc-p0[1],zd(p0[0])]],hullC,[p0[0]+1,H.yc,zd(p0[0])/2]);
   const top=[];for(const p of P)top.push([p[0],H.yc-p[1],zd(p[0])]);for(let i=n-1;i>=0;i--)top.push([P[i][0],H.yc+P[i][1],zd(P[i][0])]);const tf=add(top,hullC,[0,H.yc,-10],{top:1,decals:[],bias:cat?0:1e4,ly:2});
   if(!cat){const D=outline(L*.92,H.B*.8,-L*.012,H.sh*.97),dk=[];for(const p of D)dk.push([p[0],-p[1],zd(p[0])+.02]);for(let i=D.length-1;i>=0;i--)dk.push([D[i][0],D[i][1],zd(D[i][0])+.02]);tf.inner={pts:dk,col:deckC};deckF=tf}
-  if(txt){const xa=-L*.36,xb=-L*.36+L*.34,zt=kind==='motoryat'?Fb*.27:cat?Fb*.38:Fb*.6,zb=kind==='motoryat'?Fb*.06:cat?Fb*.17:Fb*.14,hw=H.B/2*.985;
+  if(txt){const xa=-L*.36,xb=-L*.36+L*.34,zt=kind==='motoryat'?Fb*.27:cat?Fb*.38:kind==='balikci'?Fb*.52:Fb*.6,zb=kind==='motoryat'?Fb*.06:cat?Fb*.17:kind==='balikci'?Fb*.2:Fb*.14,hw=H.B/2*.985;
    if(!cat||H.yc<0)LABS.push({sd:-1,hi,x0:xa,x1:xb,o:[xa,H.yc-hw-.03,zt],ex:[1,0,0],ey:[0,.05,-1],w:xb-xa,h:zt-zb,text:txt,col:tcol});
    if(!cat||H.yc>0)LABS.push({sd:1,hi,x0:xa,x1:xb,o:[xb,H.yc+hw+.03,zt],ex:[-1,0,0],ey:[0,-.05,-1],w:xb-xa,h:zt-zb,text:txt,col:tcol})}});
 {LY=0;const ln=(p1,p2,col,w)=>F.push({line:[p1,p2],col,w:w*LW,ly:0});const Tm=Math.max(.5,draftOf({kind:b.kind,len:Hs})*(kind==='yelkenli'?.45:.85)),ac=hexRgb(cat?'#dfe4e8':kind==='motoryat'||hullC[0]+hullC[1]+hullC[2]<200?'#24313d':'#8f2727'),bt=hullC[0]+hullC[1]+hullC[2]>380?[29,43,58]:[245,245,240];
@@ -433,6 +433,39 @@ function boat3D(b){
    if(!cat){const hw=B/2,wz0=Fb*.36,wz1=Fb*.56,sl=Fb*.25;for(const sd of[-1,1])for(const[xa,xb]of[[-.3*L,-.07*L],[-.03*L,.15*L]]){const y=sd*(hw*(.84+.16*.46)+.05);add([[xa,y,wz0],[xb,y,wz0],[xb+sl,y,wz1],[xa+sl,y,wz1]],[28,42,56],[(xa+xb)/2,0,(wz0+wz1)/2],{ly:1.5})}
     LY=3;add([[-L/2-.035*L,-B*.34,Fb*.07],[-L/2+.01,-B*.34,Fb*.07],[-L/2+.01,B*.34,Fb*.07],[-L/2-.035*L,B*.34,Fb*.07]],hexRgb('#b5794a'),[-L/2,0,-5],{top:1,two:1});
     if(!b.amen.includes('helipad')){const fx0=sp[0].x1+.03*L,fx1=sp[0].x1+.15*L,fz=zd(sp[0].x1)+.05,cr=hexRgb('#efe6d6'),sh=Hs*.014;decal(fx0,fx1+.02*L,B*.5,fz,hexRgb('#b5794a'));prism(fx0,fx0+L*.022,-B*.22,B*.22,fz,sh,cr);prism(fx0,fx1,-B*.22,-B*.22+L*.01,fz,sh,cr);prism(fx0,fx1,B*.22-L*.01,B*.22,fz,sh,cr)}}
+  }
+ else if(kind==='balikci'){const white=[247,248,248],steel=[176,184,192],dark=[34,38,46],cap=[226,229,232],blue=hexRgb('#4f9fe3'),red=[214,40,40];
+  const zD=Fb,h=Hs*.14,w=B*.7,x0=-.04*L,x1=.2*L;LY=3;
+  // kıç güverte zemini
+  decal(-.47*L,x0-.01*L,B*.78,zd(-.3*L)+.03,[214,218,222]);
+  // kaptan köşkü: önde alçak blok, eğimli ön camlar, yan pencereler
+  box(x1-.01*L,x1+.07*L,w*.78,zD,h*.32,white,{slope:h*.12});
+  box(x0,x1,w,zD,h,white,{slope:h*.32});
+  {const gl=[34,52,72],sl=h*.32,tp=.92,hw=w/2,yA=z=>hw*(1-(1-tp)*(z-zD)/h)+.025,za=zD+h*.4,zb=zD+h*.84,n=4,xs0=x0+.025*L,xs1=x1-sl*.84-.012*L,pw=(xs1-xs0)/n;
+   for(const sd of[-1,1])for(let i=0;i<n;i++){const a=xs0+i*pw+pw*.1,c2=xs0+(i+1)*pw-pw*.1;add([[a,sd*yA(za),za],[c2,sd*yA(za),za],[c2,sd*yA(zb),zb],[a,sd*yA(zb),zb]],gl,[(a+c2)/2,0,(za+zb)/2],{ly:3.5})}
+   const fx=z=>x1-sl*(z-zD)/h+.02,m=3;for(let i=0;i<m;i++){const y0=-hw*.86+i*(hw*1.72/m)+hw*.05,y1=y0+hw*1.72/m-hw*.1;add([[fx(za),y0*(1-(1-tp)*.4),za],[fx(za),y1*(1-(1-tp)*.4),za],[fx(zb),y1*(1-(1-tp)*.84),zb],[fx(zb),y0*(1-(1-tp)*.84),zb]],gl,[x1-sl*.6,0,(za+zb)/2],{ly:3.5})}}
+  roofF=box(x0-.01*L,x1-h*.3+.012*L,w*1.04,zD+h,Hs*.012,white,{taper:1});roofZ=zD+h+Hs*.012;
+  prismX(x1-h*.36,x1-h*.3,-w*.09,w*.09,roofZ,Hs*.012,red);
+  // eğik direk kulesi + radar + ışıklar
+  {const bx=x0+.05*L,tw=w*.09,th=Hs*.17,lean=.045*L,z0=roofZ,z1=roofZ+th,v=[[bx,-tw,z0],[bx+.05*L,-tw,z0],[bx+.05*L,tw,z0],[bx,tw,z0],[bx-lean,-tw*.8,z1],[bx-lean+.022*L,-tw*.8,z1],[bx-lean+.022*L,tw*.8,z1],[bx-lean,tw*.8,z1]],ct=[bx,0,(z0+z1)/2],pOC=OC;OC=ct;
+   for(const ids of[[0,1,5,4],[3,2,6,7],[1,2,6,5],[0,3,7,4]])add(ids.map(i=>v[i]),white,ct);add([4,5,6,7].map(i=>v[i]),white,ct,{top:1});OC=pOC;
+   const tx=bx-lean+.011*L,dr=Hs*.014;prismX(tx-dr,tx+dr,-dr,dr,z1,dr*.8,cap);const o=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2;o.push([tx+Math.cos(a)*dr,Math.sin(a)*dr,z1+dr*1.25])}add(o,[240,242,244],[tx,0,z1],{top:1,two:1});
+   line([tx,0,z1+dr*1.2],[tx,0,z1+dr*3],dark,.1);
+   for(const t of[.45,.75]){const lx=bx+.05*L-(lean)*t+.006*L,lz=z0+th*t;prismX(lx,lx+.012*L,-tw*.5,tw*.5,lz,Hs*.012,cap)}}
+  // köşk arkasında iki ağ makarası (eksen yanlara doğru)
+  {const r=Hs*.034,cx=x0-r*1.15,yh=w*.36,cyl=(cz)=>{const n=12,ct=[cx,0,cz],pOC=OC;OC=ct;const P=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;P.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r])}
+    for(let i=0;i<n;i++){const a=P[i],c2=P[(i+1)%n];add([[a[0],-yh,a[1]],[c2[0],-yh,c2[1]],[c2[0],yh,c2[1]],[a[0],yh,a[1]]],dark,ct)}
+    for(const yy of[-yh-.02,yh+.02]){add(P.map(([x,z])=>[x,yy,z]),cap,ct,{two:1});const P2=P.map(([x,z])=>[cx+(x-cx)*.35,yy+(yy>0?.01:-.01),cz+(z-cz)*.35]);add(P2,[150,156,162],ct,{two:1})}OC=pOC};
+   prismX(cx-r*.5,cx+r*.5,-yh*.9,yh*.9,zD,r*.25,[120,126,134]);cyl(zD+r*1.25);cyl(zD+r*3.4)}
+  // kıçta mavi tente, ince direkler
+  {const tx0=-.47*L,tx1=x0-.1*L,tz=zD+Hs*.13,tw2=B*.4,n=5;
+   for(let i=0;i<n;i++){const X=tx0+.01*L+(tx1-tx0-.02*L)*i/(n-1);for(const Y of[-tw2,tw2])line([X,Y,zd(X)],[X,Y,tz],steel,.1)}
+   box(tx0-.01*L,tx1+.01*L,tw2*2.12,tz,Hs*.01,blue,{taper:1,roof:blue})}
+  // baş: ırgat, makara, tutamak
+  {const bz=zd(.38*L);prismX(.33*L,.39*L,-B*.09,B*.09,bz,Hs*.012,[150,156,162]);
+   const r=Hs*.018,cx=.36*L;for(const yy of[-B*.06,B*.06]){const P=[];for(let i=0;i<10;i++){const a=i/10*Math.PI*2;P.push([cx+Math.cos(a)*r,yy,bz+Hs*.012+r+Math.sin(a)*r])}add(P,[190,195,200],[cx,yy,bz],{two:1})}
+   const ez=zd(.49*L);prismX(.46*L,.535*L,-B*.03,B*.03,ez,Hs*.01,[160,166,172]);
+   const hx=.42*L,hz=zd(hx),hh=Hs*.05;for(const yy of[-B*.07,B*.07])line([hx,yy,hz],[hx,yy,hz+hh],steel,.12);line([hx,-B*.07,hz+hh],[hx,B*.07,hz+hh],steel,.12)}
   }
  else if(kind==='gulet'){const h=Hs*.05;sp.forEach((s,i)=>roofF=box(s.x0,s.x1,s.w,Fb+i*h,h,hexRgb(i?'#b98550':'#a8743f'),{win:1}));roofZ=Fb+sp.length*h;
   decal(-.44*L,-.24*L,B*.6,zd(-.34*L)+.05,hexRgb('#f4ecd8'));
