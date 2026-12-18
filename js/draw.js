@@ -343,14 +343,14 @@ function boat3D(b){
  hulls.forEach((H,hi)=>{const P=outline(L,H.B,0,H.sh),n=P.length;
   for(const sd of[-1,1])for(let i=0;i<n-1;i++){const a=P[i],c=P[i+1];
    const q=(f0,f1,col)=>add([[a[0],H.yc+sd*a[1]*(.84+.16*f0),zd(a[0])*f0],[c[0],H.yc+sd*c[1]*(.84+.16*f0),zd(c[0])*f0],[c[0],H.yc+sd*c[1]*(.84+.16*f1),zd(c[0])*f1],[a[0],H.yc+sd*a[1]*(.84+.16*f1),zd(a[0])*f1]],col,[(a[0]+c[0])/2,H.yc,zd(a[0])*.5],{sd,hi,hull:1,x0:a[0],x1:c[0]});
-   if(stripe){q(0,.6,hullC);q(.6,.76,stripe);q(.76,1,hullC)}else q(0,1,hullC)}
+   if(stripe){q(0,.6,hullC);q(.6,.76,stripe);q(.76,1,hullC)}else if(cat){q(0,.08,hexRgb('#1f2f5c'));q(.08,1,hullC)}else q(0,1,hullC)}
   const p0=P[0];add([[p0[0],H.yc-p0[1]*.84,0],[p0[0],H.yc+p0[1]*.84,0],[p0[0],H.yc+p0[1],zd(p0[0])],[p0[0],H.yc-p0[1],zd(p0[0])]],hullC,[p0[0]+1,H.yc,zd(p0[0])/2]);
   const top=[];for(const p of P)top.push([p[0],H.yc-p[1],zd(p[0])]);for(let i=n-1;i>=0;i--)top.push([P[i][0],H.yc+P[i][1],zd(P[i][0])]);const tf=add(top,hullC,[0,H.yc,-10],{top:1,decals:[],bias:cat?0:1e4,ly:2});
   if(!cat){const D=outline(L*.92,H.B*.8,-L*.012,H.sh*.97),dk=[];for(const p of D)dk.push([p[0],-p[1],zd(p[0])+.02]);for(let i=D.length-1;i>=0;i--)dk.push([D[i][0],D[i][1],zd(D[i][0])+.02]);tf.inner={pts:dk,col:deckC};deckF=tf}
-  if(txt){const xa=-L*.36,xb=-L*.36+L*.34,zt=kind==='motoryat'?Fb*.27:Fb*.6,zb=kind==='motoryat'?Fb*.06:Fb*.14,hw=H.B/2*.985;
+  if(txt){const xa=-L*.36,xb=-L*.36+L*.34,zt=kind==='motoryat'?Fb*.27:cat?Fb*.38:Fb*.6,zb=kind==='motoryat'?Fb*.06:cat?Fb*.17:Fb*.14,hw=H.B/2*.985;
    if(!cat||H.yc<0)LABS.push({sd:-1,hi,x0:xa,x1:xb,o:[xa,H.yc-hw-.03,zt],ex:[1,0,0],ey:[0,.05,-1],w:xb-xa,h:zt-zb,text:txt,col:tcol});
    if(!cat||H.yc>0)LABS.push({sd:1,hi,x0:xa,x1:xb,o:[xb,H.yc+hw+.03,zt],ex:[-1,0,0],ey:[0,-.05,-1],w:xb-xa,h:zt-zb,text:txt,col:tcol})}});
-{LY=0;const ln=(p1,p2,col,w)=>F.push({line:[p1,p2],col,w:w*LW,ly:0});const Tm=Math.max(.5,draftOf({kind:b.kind,len:Hs})*(kind==='yelkenli'?.45:.85)),ac=hexRgb(kind==='motoryat'||hullC[0]+hullC[1]+hullC[2]<200?'#24313d':'#8f2727'),bt=hullC[0]+hullC[1]+hullC[2]>380?[29,43,58]:[245,245,240];
+{LY=0;const ln=(p1,p2,col,w)=>F.push({line:[p1,p2],col,w:w*LW,ly:0});const Tm=Math.max(.5,draftOf({kind:b.kind,len:Hs})*(kind==='yelkenli'?.45:.85)),ac=hexRgb(cat?'#dfe4e8':kind==='motoryat'||hullC[0]+hullC[1]+hullC[2]<200?'#24313d':'#8f2727'),bt=hullC[0]+hullC[1]+hullC[2]>380?[29,43,58]:[245,245,240];
   hulls.forEach((H,hi)=>{const P=outline(L,H.B,0,H.sh),n=P.length,dep=u=>u<.15?.55+.45*u/.15:u>.72?Math.max(.12,1-(u-.72)/.28*.88):1;
    for(const sd of[-1,1])for(let i=0;i<n-1;i++){const a=P[i],c2=P[i+1],ua=(a[0]+L/2)/L,uc=(c2[0]+L/2)/L,za=-Tm*dep(ua),zc=-Tm*dep(uc),kf=cat?.25:.1;
     add([[a[0],H.yc+sd*a[1]*.84,-Hs*.007],[c2[0],H.yc+sd*c2[1]*.84,-Hs*.007],[c2[0],H.yc+sd*c2[1]*.84,0],[a[0],H.yc+sd*a[1]*.84,0]],bt,[(a[0]+c2[0])/2,H.yc,-Hs*.0035],{uw:1});
@@ -385,7 +385,45 @@ function boat3D(b){
   LY=5;{const dr=Hs*.013,ax=c0.x0+.035*L;for(const cy of[-c0.w*.2,c0.w*.2]){prismX(ax-dr*.6,ax+dr*.6,cy-dr*.6,cy+dr*.6,roofZ,dr*.9,[236,238,240]);const o=[];for(let i=0;i<12;i++){const a=i/12*Math.PI*2;o.push([ax+Math.cos(a)*dr,cy+Math.sin(a)*dr,roofZ+dr*1.35])}add(o,[248,249,249],[ax,cy,roofZ],{top:1,two:1})}line([ax+dr*2.4,0,roofZ],[ax+dr*2.4,0,roofZ+dr*5.5],[235,238,240],.12)}
   LY=3;if(!b.amen.includes('helipad')){const fx0=c0.x1+.06*L,fx1=c0.x1+.2*L,fz=zd(fx1)+.05,shh=Hs*.015;decal(c0.x1+.02*L,.42*L,B*.62,zd(.25*L)+.04,teak);
    prismX(fx1-L*.025,fx1,-B*.24,B*.24,fz,shh*1.3,cream);prismX(fx0,fx1,-B*.24,-B*.24+.7,fz,shh,cream);prismX(fx0,fx1,B*.24-.7,B*.24,fz,shh,cream);prismX(fx0+.02*L,fx1-.035*L,-B*.12,B*.12,fz,shh*.55,teak)}}
- else if(kind==='motoryat'||kind==='superyat'||cat){const h=Hs*(cat?.083:.045),z0=cat?Fb*.98:Fb;
+ else if(cat){const white=[248,249,249],glass=[30,44,60],navy=hexRgb('#1f2f5c'),steel=[184,192,200],teak=hexRgb('#b5794a'),grey=[146,154,164];
+  const zD=Fb*.98,h=Hs*.083,ib=B/2-B*.27,oc=B/2-B*.135;
+  const hy=(H,x)=>{const P=outline(L,H.B,0,H.sh);for(let i=0;i<P.length-1;i++){const a=P[i],c=P[i+1];if(x>=a[0]&&x<=c[0])return a[1]+(c[1]-a[1])*(x-a[0])/Math.max(1e-6,c[0]-a[0])}return H.B/2};
+  // gövde yan pencereleri (dış yüz)
+  for(const H of hulls){const sd=Math.sign(H.yc)||1,yy=(x,z)=>H.yc+sd*(hy(H,x)*(.84+.16*z/Fb)+.04);
+   const W=[[-.22*L,Fb*.45],[.27*L,Fb*.45],[.32*L,Fb*.7],[-.26*L,Fb*.7]];add(W.map(([x,z])=>[x,yy(x,z),z]),glass,[.03*L,H.yc,Fb*.57],{ly:1.5});
+   const G2=[[.02*L,Fb*.5],[.06*L,Fb*.5],[.1*L,Fb*.66],[.06*L,Fb*.66]];add(G2.map(([x,z])=>[x,yy(x,z)+sd*.01,z]),[70,98,124],[.06*L,H.yc,Fb*.58],{ly:1.6})}
+  // ön file ve çapraz boru
+  LY=2;add([[.28*L,-ib,zD-.03],[.45*L,-ib,zD-.03],[.45*L,ib,zD-.03],[.28*L,ib,zD-.03]],grey,[.36*L,0,-10],{top:1,two:1,bias:-.02});
+  LY=3;line([.45*L,-oc,zD+.05],[.45*L,oc,zD+.05],steel,.4);
+  // arka basamaklar (tik)
+  for(const H of hulls)for(let i=0;i<3;i++){const x0=-L/2-.03*L+i*.01*L;prismX(x0,-L/2+.004*L,H.yc-H.B*.3,H.yc+H.B*.3,Fb*(.12+.26*i),Fb*.07,teak)}
+  // korkuluklar
+  for(const H of hulls){const sd=Math.sign(H.yc)||1,y=H.yc+sd*H.B*.36,rh=Hs*.045;let prev=null;
+   for(let x=.2*L;x<=.43*L+1e-6;x+=.0575*L){const z=zd(x),t=[x,y,z+rh];line([x,y,z],t,steel,.07);if(prev)line(prev,t,steel,.08);prev=t}}
+  // kabin: beyaz taban, koyu cam bandı, çıkıntılı beyaz çatı
+  const cx0=-.2*L,cx1=.18*L,cwd=B*.6;
+  LY=3;box(cx0,cx1,cwd,zD,h*.22,white,{});
+  LY=4;box(cx0+.008*L,cx1-.004*L,cwd*.97,zD+h*.22,h*.58,glass,{taper:.97,slope:h*.28,roof:glass});
+  LY=5;const rz=zD+h*.8;roofF=box(cx0-.02*L,cx1+.012*L,cwd*1.06,rz,h*.16,white,{taper:1,slope:-.012*L});roofZ=rz+h*.16;
+  decal(cx0+.04*L,cx0+.075*L,cwd*.16,roofZ+.03,[74,88,104],{roof:1});decal(.1*L,.13*L,cwd*.16,roofZ+.03,[74,88,104],{roof:1});
+  // kabin yanı tutamak korkulukları
+  for(const sd of[-1,1]){const y=sd*cwd*.52,a=[cx0+.04*L,y,zD+h*.24],c2=[cx1-.06*L,y,zD+h*.24];line([a[0],y,zD],a,steel,.06);line([c2[0],y,zD],c2,steel,.06);line(a,c2,steel,.07)}
+  // arka gölgelik + dümen koltuğu
+  {const hx0=-.46*L,hx1=-.3*L,hw=B*.32,hz=zD+Hs*.125;LY=4;
+   for(const X of[hx0+.012*L,hx1-.006*L])for(const Y of[-hw,hw])line([X,Y,zD],[X,Y,hz],steel,.12);
+   prismX(-.41*L,-.37*L,-B*.07,B*.07,zD,Hs*.028,white);prismX(-.415*L,-.405*L,-B*.07,B*.07,zD+Hs*.028,Hs*.04,white);
+   LY=6;box(hx0,hx1+.012*L,hw*2.2,hz,Hs*.012,white,{taper:1})}
+  // direk ve yelkenler
+  {const mx=.07*L,m0=roofZ,m1=roofZ+Hs*.72,tk=[.45*L,0,zD+.05];LY=7;
+   line([mx,0,m0],[mx,0,m1],steel,.34);line([mx,0,m1-Hs*.1],tk,steel,.06);
+   const ft=[mx-.005*L,-B*.01,m0+Hs*.05],hd=[mx-.005*L,-B*.01,m1-Hs*.03],ck=[-.21*L,-B*.07,m0+Hs*.07];line([mx,0,m0+Hs*.05],[ck[0],ck[1],ck[2]-Hs*.012],steel,.14);
+   add([ft,hd,ck],[250,250,248],null,{two:1,alpha:.97});
+   const lp=(a,b2,t)=>[a[0]+(b2[0]-a[0])*t,a[1]+(b2[1]-a[1])*t,a[2]+(b2[2]-a[2])*t];
+   LY=8;add([ft,ck,lp(ck,hd,.12),lp(ft,hd,.08)],navy,null,{two:1});
+   LY=7;const jh=[mx+.004*L,B*.01,m1-Hs*.12],jc=[.13*L,B*.11,m0+Hs*.1];add([tk,jh,jc],[244,245,247],null,{two:1,alpha:.95});
+   LY=8;add([jh,jc,lp(jc,tk,.16),lp(jh,tk,.05)],navy,null,{two:1})}
+  }
+ else if(kind==='motoryat'||kind==='superyat'){const h=Hs*(cat?.083:.045),z0=cat?Fb*.98:Fb;
   if(!cat)decal(-.455*L,-.305*L,B*.72,zd(-.4*L)+.04,hexRgb('#c99a62'));
   const last=sp.length-1;sp.forEach((s,i)=>{LY=3+i;const top=i===last&&sp.length>1;roofF=box(s.x0,s.x1,s.w,z0+i*h,top?h*.8:h,hexRgb(top?'#f4f6f6':'#fbfcfc'),{win:1,front:i<2,slope:i<2?h*.5:h*.15})});
   roofZ=z0+sp.length*h-(sp.length>1?h*.2:0);const tp=sp[sp.length-1];
