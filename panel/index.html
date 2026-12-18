@@ -96,6 +96,9 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 .kv div{background:var(--card);border-radius:12px;padding:9px 11px}
 .kv span{display:block;font-size:11px;color:var(--mut)}
 .kv b{font-variant-numeric:tabular-nums}
+.ib.demo{font-size:11px;font-weight:800;letter-spacing:.06em;padding:0 9px;color:var(--mut)}
+.ib.demo[aria-pressed=true]{background:#f5c45133;border-color:var(--gold);color:var(--gold)}
+.demobar{background:#f5c4511f;border:1px solid #f5c45155;color:#ffe3a1;border-radius:12px;padding:9px 12px;font-size:13px;margin-bottom:10px}
 .err{background:#ff6b6b22;border:1px solid #ff6b6b55;color:#ffb3b3;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #ffffff33;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -147,6 +150,7 @@ main{padding:14px;max-width:1100px;margin:0 auto}
   <div class="tbar">
    <h1 class="logo" style="font-size:17px">YACHT<small>PANEL</small></h1>
    <div class="live"><span class="dot" id="liveDot" aria-hidden="true"></span><span id="liveTx" aria-live="polite">—</span></div>
+   <button class="ib demo" id="btnDemo" aria-pressed="false" aria-label="Örnek veri modunu aç veya kapat">ÖRNEK</button>
    <button class="ib" id="btnRef" title="Yenile" aria-label="Verileri yenile">↻</button>
    <button class="ib" id="btnMe" title="Hesap" aria-label="Hesap ayarları">⚙︎</button>
   </div>
@@ -213,7 +217,44 @@ $('fSetup').onsubmit=async e=>{e.preventDefault();const m=$('sMsg');m.className=
 async function enter(){show('vApp');await load(true);clearInterval(timer);timer=setInterval(()=>{if(!document.hidden)load()},30000)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('vApp').classList.contains('hide')&&Date.now()-lastOk>15000)load()});
 
+
+// ---------- örnek (sahte) veri: sadece bu ekranda, veritabanına yazılmaz ----------
+let DEMO=true;try{DEMO=localStorage.getItem('yacht-panel-demo')!=='0'}catch(e){}
+function setDemo(v){DEMO=v;try{localStorage.setItem('yacht-panel-demo',v?'1':'0')}catch(e){}$('btnDemo').setAttribute('aria-pressed',v?'true':'false');D=null;load(true)}
+$('btnDemo').onclick=()=>setDemo(!DEMO);$('btnDemo').setAttribute('aria-pressed',DEMO?'true':'false');
+let FK=null;
+function fakeStats(){if(FK){FK.now=Date.now();return FK}
+ const R=rng('yacht-demo-7'),now=Date.now(),pk=a=>a[Math.floor(R()*a.length)],ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+ const NAMES=['KaptanAli','DenizKurdu','Poyraz','Lodos','Yakamoz','MaviRüya','Rüzgar','Marti34','EgeKızı','Karayel','Fırtına','Mercan','Pupa','Orkinos','Kerem_35','Selin','AhmetReis','Barbaros','Gökçe','Deniz_Yıldızı','Kaşif','Ufuk','Liman','Pruva','Usta','Turgut','Yunus','Gelincik','Bodrumlu','Fethiyeli','Kalyon','Yelken','İskele','Hazal','Mert','Zeynep','Can_Kaptan','Ece','Batu','Arda','Defne','Ozan','Emre','Duru','Kuzey','Ada','Tuna','Elif','Ömer','Nehir'];
+ const mids=(typeof MARINAS!=='undefined'?MARINAS.map(m=>m.id):['sinop','ordu','bodrum']).slice(0,40);
+ const clubs=['Ege Kaptanları','Karadeniz Kurtları','Mavi Tur','Lodos Kulübü',''];
+ const kinds=Object.keys(typeof KINDS!=='undefined'?KINDS:{balikci:1});
+ const players=NAMES.map((n,i)=>{const lvl=Math.pow(R(),2.2),w=Math.round(3e5+lvl*2.4e10),nb=Math.max(1,Math.round(1+lvl*14)),k=lvl>.7?'superyat':lvl>.4?pk(['motoryat','gulet','katamaran']):pk(['balikci','balikci','yelkenli']);
+  const t=i<7?now-ri(10,280)*1000:now-Math.round(Math.pow(R(),1.6)*7*864e5);
+  return{uid:'demo-'+i,nick:n,wealth:w,n:nb,fm:Math.round(20+lvl*6000),club:pk(clubs),vip:R()<.12?now+864e5:0,ipm:Math.round(800+lvl*900000),t,top:{name:pk(['Yakamoz','Mavi Rüya','Poyraz','Mercan','Deniz']),kind:k,len:k==='superyat'?ri(40,120):k==='balikci'?ri(7,18):ri(12,32)},_k:k}}).sort((a,b)=>b.wealth-a.wealth);
+ const signups=[];for(let i=13;i>=0;i--){const d=new Date(now-i*864e5);signups.push({d:String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'),n:Math.round(4+(13-i)*1.1+R()*9)})}
+ const kc={};players.forEach(p=>{const n=p.n;for(let j=0;j<n;j++){const k=j===0?p._k:pk(kinds);kc[k]=(kc[k]||0)+1}});
+ const ks=Object.keys(kc).map(k=>({k,n:kc[k],len:Math.round((k==='superyat'?62:k==='balikci'?11:k==='motoryat'?21:18)*10+R()*40)/10})).sort((a,b)=>b.n-a.n);
+ const mar=mids.slice(0,14).map((m,i)=>({m,slots:Math.max(1,Math.round(38*Math.pow(.8,i)+R()*4)),shares:Math.round(14*Math.pow(.78,i)+R()*3)}));
+ const CH=['Selam kaptanlar!','Bodrum marinası çok pahalı ya','İlk süper yatımı aldım 🎉','Kim Ege Kaptanları kulübüne katılmak ister?','Balıkçı teknesiyle 2 saatte 1 Mn yaptım','Ordu marinasında yer var mı?','Jet ski garajı değer mi?','yachtımdan.com da gulet satıyorum','Hisse almak mantıklı mı?','Gece kulübü kurdum ün uçtu','Sinop çok güzel','Teşekkürler herkese'];
+ const chat=CH.map((m,i)=>({n:players[(i*7)%players.length].nick,m,t:now-i*ri(60,900)*1000}));
+ const FB=[['oneri','Gece modu olsun'],['hata','Marinada tekneyi bağlarken bazen ekran donuyor'],['oneri','Tekne yarışları gelsin'],['oneri','Kulüpler arası turnuva'],['diger','Oyun çok güzel olmuş'],['hata','Hisse satarken para geç geldi'],['oneri','Daha fazla marina ekleyin']];
+ const feedback=FB.map(([k,m],i)=>({nick:players[(i*5+3)%players.length].nick,k,m,t:now-i*ri(2,9)*3600e3}));
+ const il=[];for(let i=0;i<16;i++){const st=i<5?'open':i<13?'sold':'cancel',p=pk(players);il.push({nick:p.nick,st,price:ri(3,900)*1e5,desc:pk(['Bakımlı','Acil satılık','Az kullanılmış','Takas olur','Fırsat','']),buyer:st==='sold'?pk(players).nick:null,t:now-i*ri(1,8)*3600e3})}
+ const vol=il.filter(x=>x.st==='sold').reduce((a,x)=>a+x.price,0);
+ const total=players.length+ri(60,90),act=p=>players.filter(x=>now-x.t<p).length;
+ const wealth=players.reduce((a,p)=>a+p.wealth,0),saves=players.length;
+ FK={now,demo:1,users:{total,anon:total,email:0,new1d:signups[13].n,new7d:signups.slice(7).reduce((a,x)=>a+x.n,0)},signups,
+  active:{m5:act(3e5),h1:act(36e5)+ri(3,8),d1:act(864e5)+ri(10,20),d7:act(6048e5)+ri(20,40),all:players.length},
+  economy:{cash:Math.round(wealth*.18),gems:players.length*ri(60,140),trips:ri(4000,9000),earned:Math.round(wealth*.42),playmin:ri(38,74),saves,tutdone:Math.round(saves*.78)},
+  wealth,boats:{total:ks.reduce((a,x)=>a+x.n,0),kinds:ks},players,marinas:mar,ilan:{open:il.filter(x=>x.st==='open').length,sold:il.filter(x=>x.st==='sold').length,volume:vol,list:il},
+  clubs:4,chat,feedback};return FK}
+function fakePlayer(p){const R=rng(p.uid),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),kinds=['balikci','yelkenli','gulet','motoryat','katamaran','superyat'],nm=['Yakamoz','Mavi Rüya','Poyraz','Mercan','Deniz','Lodos','Ece','Rüzgar'];
+ const boats=[];for(let i=0;i<Math.min(p.n,8);i++){const k=i===0?p._k:kinds[ri(0,i>3?5:3)];boats.push({name:nm[(i+ri(0,7))%nm.length],kind:k,len:k==='superyat'?ri(40,110):k==='balikci'?ri(7,18):ri(12,30),cond:ri(55,100),up:{motor:ri(0,3),gear:ri(0,3)},staff:new Array(ri(1,5)).fill(0),loc:R()<.75?{mid:(typeof MARINAS!=='undefined'?MARINAS[ri(0,20)].id:'sinop')}:null,trip:R()<.3})}
+ return{pub:null,auth:{created:new Date(Date.now()-ri(1,40)*864e5).toISOString()},save:{cash:Math.round(p.wealth*.15),gems:ri(20,400),stats:{trips:ri(5,400),earned:Math.round(p.wealth*.4)},playS:ri(20,3000)*60,home:boats[0]&&boats[0].loc?boats[0].loc.mid:'sinop',boats}}}
+
 async function load(first){if(loading)return;loading=true;$('liveTx').innerHTML='<span class="spin"></span>';
+ if(DEMO){D=fakeStats();lastOk=Date.now();render();loading=false;$('liveDot').classList.remove('off');$('liveTx').textContent='örnek veri';return}
  try{const{data,error}=await sb.rpc('panel_stats');
   if(error){if(/not_admin|42501|JWT|401|403/i.test((error.code||'')+error.message)){clearInterval(timer);if(PK){try{localStorage.removeItem('yacht-panel-key')}catch(e){}}await sb.auth.signOut();show('vLogin');$('lMsg').textContent=PK?'Link geçersiz, e-posta ve şifreyle gir.':'Bu hesabın panele yetkisi yok.';PK=null;return}throw error}
   D=data;lastOk=Date.now();render()}
@@ -237,7 +278,7 @@ function barChart(arr){if(!arr||!arr.length)return'';const W=600,H=150,p=22,mx=M
 const online=p=>p.t&&Date.now()-p.t<300000;
 function pRow(p,i){return`<button type="button" class="row tap" data-u="${esc(p.uid)}"><div class="rk${i===0?' g1':''}">${i+1}</div><div class="nm"><b>${esc(p.nick||'Kaptan')}${online(p)?'<span class="pill on">çevrimiçi</span>':''}${p.vip&&p.vip>Date.now()?'<span class="pill vip">VIP</span>':''}</b><small>${p.n||0} tekne${p.club?' · '+esc(p.club):''} · ${ago(p.t)}</small></div><div class="val">${tl(p.wealth)}<small>⭐ ${num(p.fm)}</small></div></button>`}
 
-function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active||{},e=D.economy||{};let h='';
+function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active||{},e=D.economy||{};let h=D.demo?'<div class="demobar" role="status">Örnek veriler gösteriliyor. Bunlar sahte, oyuna yazılmaz. Gerçek veriler için üstteki ÖRNEK düğmesine bas.</div>':'';
  if(TAB==='genel'){
   const tr=e.saves?Math.round(100*e.tutdone/e.saves):0;
   h+=`<div class="grid">${kpi('Şu an çevrimiçi',num(a.m5),'son 5 dakika',1)}${kpi('Son 1 saat',num(a.h1),'aktif oyuncu')}${kpi('Bugün aktif',num(a.d1),'son 24 saat')}${kpi('7 gün aktif',num(a.d7),'haftalık')}
@@ -285,7 +326,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mod').classList.contains
 $('mod').onclick=e=>{if(e.target.id==='mod'||e.target.closest('.x'))closeM()};
 async function openPlayer(uid){const p=(D.players||[]).find(x=>x.uid===uid)||{};
  modal(`<h2>${esc(p.nick||'Oyuncu')}<button class="x" aria-label="Kapat">✕</button></h2><div class="empty"><span class="spin"></span></div>`);
- const{data,error}=await sb.rpc('panel_player',{p:uid});
+ const{data,error}=DEMO?{data:fakePlayer(p),error:null}:await sb.rpc('panel_player',{p:uid});
  if(error){modal(`<h2>${esc(p.nick||'Oyuncu')}<button class="x" aria-label="Kapat">✕</button></h2><div class="err">${esc(error.message)}</div>`);return}
  const s=data.save||{},au=data.auth||{},st=s.stats||{},pub=data.pub||{};
  const boats=s.boats||[];
