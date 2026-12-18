@@ -127,6 +127,13 @@ main{padding:14px;max-width:1100px;margin:0 auto}
  </form>
 </section>
 
+<!-- LİNK GEREKLİ -->
+<section id="vKey" class="auth hide">
+ <div class="box"><div class="logo">YACHT<small>YÖNETİM PANELİ</small></div>
+  <h2 id="kTitle">Bu panel özel linkle açılır</h2>
+  <p class="note" id="kTx">Sana verilen panel linkini aç. Link bir kez açılınca bu cihaz hatırlar.</p></div>
+</section>
+
 <!-- PANEL -->
 <section id="vApp" class="hide">
  <header class="top">
@@ -157,7 +164,8 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 (()=>{
 const URL='https://vlmdgshlkovdhlntyuyl.supabase.co',KEY='sb_publishable_VtofXQnF4oKJGsEb1CGJpg_K58kd-GN';
 // Oyunun oturumuyla karışmasın diye ayrı anahtar
-const sb=supabase.createClient(URL,KEY,{auth:{storageKey:'yacht-panel-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,lock:async(n,t,fn)=>await fn()}});
+let PK=null;try{const m=(location.hash||'').match(/^#k?=?([A-Za-z0-9]{16,})$/);if(m){localStorage.setItem('yacht-panel-key',m[1]);history.replaceState(null,'',location.pathname)}PK=localStorage.getItem('yacht-panel-key')}catch(e){}
+const sb=supabase.createClient(URL,KEY,{global:{headers:PK?{'x-panel-key':PK}:{}},auth:{storageKey:'yacht-panel-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,lock:async(n,t,fn)=>await fn()}});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('tr-TR');
@@ -173,7 +181,7 @@ const FBK={hata:'🐞 Hata',oneri:'💡 Öneri',diger:'💬 Diğer'};
 
 let D=null,TAB='genel',Q='',timer=null,loading=false,lastOk=0;
 
-function show(v){for(const x of['vLogin','vSetup','vApp'])$(x).classList.toggle('hide',x!==v)}
+function show(v){for(const x of['vLogin','vSetup','vApp','vKey'])$(x).classList.toggle('hide',x!==v)}
 
 // ---------- giriş ----------
 $('toSetup').onclick=()=>{show('vSetup');$('sMsg').textContent=''};
@@ -200,7 +208,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('vApp'
 
 async function load(first){if(loading)return;loading=true;$('liveTx').innerHTML='<span class="spin"></span>';
  try{const{data,error}=await sb.rpc('panel_stats');
-  if(error){if(/not_admin|42501|JWT|401|403/i.test((error.code||'')+error.message)){await sb.auth.signOut();show('vLogin');$('lMsg').textContent='Bu hesabın panele yetkisi yok.';return}throw error}
+  if(error){if(/not_admin|42501|JWT|401|403/i.test((error.code||'')+error.message)){clearInterval(timer);if(PK){try{localStorage.removeItem('yacht-panel-key')}catch(e){}}show('vKey');$('kTitle').textContent='Link geçersiz';$('kTx').textContent='Bu link artık çalışmıyor. Yeni link iste.';return}throw error}
   D=data;lastOk=Date.now();render()}
  catch(e){if(first&&!D)$('main').innerHTML='<div class="err">Veriler alınamadı: '+esc(e.message||e)+'</div>'}
  finally{loading=false;const on=lastOk&&Date.now()-lastOk<70000;$('liveDot').classList.toggle('off',!on);$('liveTx').textContent=on?'canlı · '+new Date(lastOk).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'bağlantı yok'}}
@@ -291,7 +299,9 @@ $('btnMe').onclick=async()=>{const{data}=await sb.auth.getUser();
  $('btnOut').onclick=async()=>{await sb.auth.signOut();clearInterval(timer);D=null;closeM();show('vLogin')}};
 
 // ---------- başlat ----------
-(async()=>{const{data}=await sb.auth.getSession();if(data&&data.session&&!data.session.user.is_anonymous)enter();else show('vLogin')})();
+if(PK)$('btnMe').classList.add('hide');
+addEventListener('hashchange',()=>{if(/^#k?=?[A-Za-z0-9]{16,}$/.test(location.hash))location.reload()});
+(async()=>{if(PK)return enter();const{data}=await sb.auth.getSession();if(data&&data.session&&!data.session.user.is_anonymous)enter();else show('vKey')})();
 })();
 </script>
 </body>
