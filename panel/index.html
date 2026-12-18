@@ -103,11 +103,11 @@ main{padding:14px;max-width:1100px;margin:0 auto}
  <form class="box" id="fLogin" autocomplete="on">
   <div class="logo">YACHT<small>YÖNETİM PANELİ</small></div>
   <h2>Giriş yap</h2>
-  <label class="f"><span>Kullanıcı adı veya e-posta</span><input id="lEm" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+  <label class="f"><span>E-posta</span><input id="lEm" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
   <label class="f"><span>Şifre</span><input id="lPw" type="password" autocomplete="current-password" required></label>
   <button class="btn" id="lBtn">Giriş</button>
   <div class="msg" id="lMsg"></div>
-  <button type="button" class="btn ghost" id="toSetup">İlk kurulum (kodum var)</button>
+  <button type="button" class="hide" id="toSetup"></button>
  </form>
 </section>
 
@@ -188,7 +188,7 @@ $('toSetup').onclick=()=>{show('vSetup');$('sMsg').textContent=''};
 $('toLogin').onclick=()=>show('vLogin');
 $('fLogin').onsubmit=async e=>{e.preventDefault();const m=$('lMsg');m.className='msg';m.textContent='';$('lBtn').disabled=true;
  try{const{error}=await sb.auth.signInWithPassword({email:toEm($('lEm').value),password:$('lPw').value});
-  if(error){m.textContent=/invalid/i.test(error.message)?'Kullanıcı adı veya şifre yanlış.':'Giriş olmadı: '+error.message;return}
+  if(error){m.textContent=/invalid/i.test(error.message)?'E-posta veya şifre yanlış.':'Giriş olmadı: '+error.message;return}
   $('lPw').value='';await enter()}catch(err){m.textContent='Bağlantı hatası, tekrar dene.'}finally{$('lBtn').disabled=false}};
 $('fSetup').onsubmit=async e=>{e.preventDefault();const m=$('sMsg');m.className='msg';m.textContent='';
  const em=toEm($('sEm').value),pw=$('sPw').value;
@@ -208,7 +208,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('vApp'
 
 async function load(first){if(loading)return;loading=true;$('liveTx').innerHTML='<span class="spin"></span>';
  try{const{data,error}=await sb.rpc('panel_stats');
-  if(error){if(/not_admin|42501|JWT|401|403/i.test((error.code||'')+error.message)){clearInterval(timer);if(PK){try{localStorage.removeItem('yacht-panel-key')}catch(e){}}show('vKey');$('kTitle').textContent='Link geçersiz';$('kTx').textContent='Bu link artık çalışmıyor. Yeni link iste.';return}throw error}
+  if(error){if(/not_admin|42501|JWT|401|403/i.test((error.code||'')+error.message)){clearInterval(timer);if(PK){try{localStorage.removeItem('yacht-panel-key')}catch(e){}}await sb.auth.signOut();show('vLogin');$('lMsg').textContent=PK?'Link geçersiz, e-posta ve şifreyle gir.':'Bu hesabın panele yetkisi yok.';PK=null;return}throw error}
   D=data;lastOk=Date.now();render()}
  catch(e){if(first&&!D)$('main').innerHTML='<div class="err">Veriler alınamadı: '+esc(e.message||e)+'</div>'}
  finally{loading=false;const on=lastOk&&Date.now()-lastOk<70000;$('liveDot').classList.toggle('off',!on);$('liveTx').textContent=on?'canlı · '+new Date(lastOk).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'bağlantı yok'}}
@@ -301,7 +301,7 @@ $('btnMe').onclick=async()=>{const{data}=await sb.auth.getUser();
 // ---------- başlat ----------
 if(PK)$('btnMe').classList.add('hide');
 addEventListener('hashchange',()=>{if(/^#k?=?[A-Za-z0-9]{16,}$/.test(location.hash))location.reload()});
-(async()=>{if(PK)return enter();const{data}=await sb.auth.getSession();if(data&&data.session&&!data.session.user.is_anonymous)enter();else show('vKey')})();
+(async()=>{if(PK)return enter();const{data}=await sb.auth.getSession();if(data&&data.session&&!data.session.user.is_anonymous)enter();else show('vLogin')})();
 })();
 </script>
 </body>
