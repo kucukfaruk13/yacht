@@ -341,7 +341,7 @@ async function sendFeedback(){const t=$('#fbI'),k=$('#fbK');const m=String(t&&t.
  Net.fbMine=items;await q(()=>ref.set({uid:Net.uid,nick:S.nick,vip:vipOn()?1:0,items,t:now()}));if(t)t.value='';toast('Gönderildi, teşekkürler!');refreshSheet()}
 function loadFeedback(){if(!online())return;Net.db.doc('feedback/'+Net.uid).get().then(sn=>{const d=sn.exists?sn.data():null;Net.fbMine=d&&Array.isArray(d.items)?d.items:[];if(topSheet()==='board'&&LBT==='oneri')refreshSheet()}).catch(()=>{});
  if(Net.admin)Net.db.collection('feedback').orderBy('t','desc').limit(100).get().then(sn=>{Net.fbAll=sn.docs.map(d=>{const x=d.data()||{};return{uid:d.id,nick:isStr(x.nick,20)||'Kaptan',vip:!!x.vip,items:Array.isArray(x.items)?x.items.filter(i=>i&&typeof i.m==='string').map(i=>({k:isStr(i.k,10),m:isStr(i.m,600),t:+i.t||0})):[]}});if(topSheet()==='board'&&LBT==='oneri')refreshSheet()}).catch(netErr)}
-function netChanged(){hud();if(topSheet()==='board'||topSheet()==='me')refreshSheet();const s=$('#splashSt');if(s)s.textContent=Net.state==='online'?'Limana bağlandın':'Çevrim dışı oynanacak'}
+function netChanged(){hud();if(topSheet()==='board'||topSheet()==='me')refreshSheet();const s=$('#splashSt');if(s)s.textContent=Net.state==='online'?'LittleBee Games':'Çevrim dışı oynanacak'}
 let markT=0;
 function mark(){if(!S)return;LC.inval=true;saveLocal();clearTimeout(markT);markT=setTimeout(()=>{saveServer();publish()},2500);dirty=true;hud()}
 
