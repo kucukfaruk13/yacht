@@ -297,7 +297,7 @@ const BIZ={
  marinaofis:{name:'Marina işletmesi',short:'Marina Ofisi',v:1.2e09,y:0.8,c:'#1e6fd9',special:1},
 };
 const BIZ_PRE=['Mavi','Dalga','Martı','Lodos','Poyraz','Yakamoz','Ege','Kumsal','İnci','Mercan','Pupa','Rüzgâr','Liman','Fener','Sedef','Gün Işığı'];
-const DIV_RATE=.000015;
+const DIV_RATE=.00015; // ×10: 1 hisse kendini ~5 günde öder
 const SHARE_FAME=25;
 
 /* ---------- İSİMLER ---------- */
