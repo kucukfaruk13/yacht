@@ -238,7 +238,16 @@ const AMEN={
  restoran:{name:'Restoran',pct:.12,base:1900000,size:3,min:16,fame:9},
  spa:{name:'Spa',pct:.12,base:2400000,size:2,min:20,fame:11},
  kulup:{name:'Gece kulübü',pct:.25,base:7000000,size:4,min:28,fame:22},
+ sauna:{name:'Sauna ve hamam',pct:.09,base:3000000,size:2,min:35,fame:9,sy:1},
+ jetski:{name:'Jet ski garajı',pct:.07,base:3500000,size:2,min:35,fame:9,sy:1},
+ dalis:{name:'Dalış merkezi',pct:.08,base:4000000,size:2,min:40,fame:10,sy:1},
+ cocuk:{name:'Çocuk kulübü',pct:.07,base:2500000,size:2,min:40,fame:7,sy:1},
+ beach:{name:'Beach club',pct:.14,base:6000000,size:3,min:45,fame:16,sy:1},
+ kort:{name:'Spor kortu',pct:.10,base:8000000,size:4,min:60,open:1,fame:18,sy:1},
+ denizalti:{name:'Mini denizaltı',pct:.18,base:40000000,size:4,min:90,fame:40,sy:1},
 };
+const amenOk=(kind,a)=>!!AMEN[a]&&(!AMEN[a].sy||kind==='superyat');
+const amenMulti=(b,a)=>b.kind==='superyat'&&a!=='helipad'&&b.amen.filter(x=>x===a).length<3;
 function amenCost(b,a){const A=AMEN[a],ref=b.paid>0?b.paid:(b.kind&&DESIGN[b.kind]?hullPrice({kind:b.kind,len:b.len,decks:b.decks||1,eng:'std'}):0);return Math.round(Math.max(A.base*Math.pow(Math.max(8,b.len)/15,1.6),ref*(A.pct||.06)*.5)/1000)*1000}
 const STAFF={
  kaptan:{name:'Kaptan',base:120000,sal:.04,inc:.12,trip:.15,fame:3,all:1,d:'Gelir +%12, sefer kazancı +%15'},

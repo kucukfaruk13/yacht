@@ -33,7 +33,7 @@ function openLayout(b){
  const cat=b.kind==='katamaran',zones={aft:{x0:-.45*L,x1:s0.x0-.012*L,w:B*(cat?.66:.6),cap:2,items:[]},bow:{x0:s0.x1+.03*L,x1:(cat?.42:.39)*L,w:B*(cat?.5:.4),cap:cat?0:1,items:[]}};
  if(cat&&sp.length>1){zones.mid={x0:s0.x0+.01*L,x1:sp[1].x0-.01*L,w:s0.w*.8,cap:1,items:[]}}
  if(!top.low)zones.top={x0:top.x0+.015*L,x1:top.x1-.04*L,w:top.w*.8,cap:2,items:[]};
- const pref={helipad:b.kind==='superyat'?['bow','top']:['top','bow'],havuz:['aft','top'],jakuzi:cat?['top','mid','aft']:['bow','top','aft'],parti:['top','aft'],bar:['aft','top']};
+ const pref={helipad:b.kind==='superyat'?['bow','top']:['top','bow'],havuz:['aft','top'],jakuzi:cat?['top','mid','aft']:['bow','top','aft'],parti:['top','aft'],bar:['aft','top'],kort:['top','bow']};
  if(cat){pref.jakuzi=['top','mid','aft'];pref.havuz=['aft','top'];pref.bar=['aft','mid','top']}
  for(const a of b.amen){if(!AMEN[a].open)continue;for(const z of pref[a]){const Z=zones[z];if(Z&&Z.items.length<Z.cap&&Z.x1-Z.x0>1){if(a==='helipad'&&Z.items.length)continue;if(Z.items.includes('helipad'))continue;Z.items.push(a);break}}}
  const items=[];
@@ -44,6 +44,7 @@ function drawAmenTop(c,a,x,y,w,h,t,px){
  const lw=1/px,cx=x+w/2,cy=y+h/2;c.lineWidth=lw;
  if(a==='havuz'){c.fillStyle='#e8f6fb';rr(c,x,y,w,h,Math.min(w,h)*.18);c.fill();c.fillStyle='#38b2e6';rr(c,x+w*.08,y+h*.12,w*.84,h*.76,Math.min(w,h)*.14);c.fill();
   c.strokeStyle='rgba(255,255,255,.75)';for(let i=0;i<3;i++){c.beginPath();for(let k=0;k<=10;k++){const X=x+w*(.12+.076*k),Y=y+h*(.3+i*.2)+Math.sin(k*1.3+t*2.4+i)*h*.03;k?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke()}}
+ else if(a==='kort'){c.fillStyle='#e9eef0';rr(c,x,y,w,h,Math.min(w,h)*.08);c.fill();c.fillStyle='#4caf6e';rr(c,x+w*.06,y+h*.08,w*.88,h*.84,Math.min(w,h)*.05);c.fill();c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=lw*1.4;c.strokeRect(x+w*.12,y+h*.16,w*.76,h*.68);c.beginPath();c.moveTo(cx,y+h*.16);c.lineTo(cx,y+h*.84);c.stroke()}
  else if(a==='jakuzi'){const r=Math.min(w,h)*.44;c.fillStyle='#eef5f7';c.beginPath();c.arc(cx,cy,r*1.12,0,7);c.fill();c.fillStyle='#55cbe0';c.beginPath();c.arc(cx,cy,r,0,7);c.fill();c.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<7;i++){const an=i*.9+t*1.3,rr2=r*(.25+.5*((i*37%10)/10));c.beginPath();c.arc(cx+Math.cos(an)*rr2,cy+Math.sin(an)*rr2,r*.09,0,7);c.fill()}}
  else if(a==='parti'){c.fillStyle='#2a1a5e';rr(c,x,y,w,h,Math.min(w,h)*.1);c.fill();const nx=4,ny=3;for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const hue=(i*70+j*50+t*140)%360;c.fillStyle=`hsla(${hue},90%,${(i+j+Math.floor(t*3))%2?62:45}%,.9)`;c.fillRect(x+w*(.08+i*.21),y+h*(.12+j*.27),w*.18,h*.22)}c.fillStyle='#111';c.fillRect(x+w*.02,y+h*.35,w*.06,h*.3)}
  else if(a==='bar'){c.fillStyle='#c99a62';rr(c,x,y,w,h,Math.min(w,h)*.12);c.fill();c.fillStyle='#5d3a1e';rr(c,x+w*.1,y+h*.08,w*.8,h*.18,h*.06);c.fill();c.fillStyle='#fafafa';for(let i=0;i<4;i++){c.beginPath();c.arc(x+w*(.2+i*.2),y+h*.4,Math.min(w,h)*.07,0,7);c.fill()}}
@@ -191,7 +192,7 @@ function cutRooms(b){
  // açık alanlar
  const opens=[];if(lv.length&&!lv[0].canopy){const top=lv[lv.length-1];
   const zones=[{k:'aft',x0:-.46*L,x1:lv[0].x0-.01*L,y:-g.fb,cap:2},{k:'top',x0:top.x0+.2,x1:top.x1-(top.y1-top.y0)*.6,y:top.y0,cap:top.low?0:2},{k:'bow',x0:lv[0].x1+.02*L,x1:.4*L,y:-g.fb*1.12,cap:b.kind==='katamaran'?0:1}];
-  const pref={helipad:b.kind==='superyat'?['bow','top']:['top','bow'],havuz:['aft','top'],jakuzi:['top','bow','aft'],parti:['top','aft'],bar:['aft','top']};
+  const pref={helipad:b.kind==='superyat'?['bow','top']:['top','bow'],havuz:['aft','top'],jakuzi:['top','bow','aft'],parti:['top','aft'],bar:['aft','top'],kort:['top','bow']};
   for(const a of open){for(const z of pref[a]){const Z=zones.find(q=>q.k===z);Z.items=Z.items||[];if(Z.items.length<Z.cap&&Z.x1-Z.x0>1.2&&!Z.items.includes('helipad')&&!(a==='helipad'&&Z.items.length)){Z.items.push(a);break}}}
   for(const Z of zones){const it=Z.items||[];if(!it.length&&Z.k==='bow'&&Z.x1-Z.x0>2&&AMEN_KINDS.has(b.kind)&&b.kind!=='katamaran')it.push('sunpad');const w=(Z.x1-Z.x0)/Math.max(1,it.length);it.forEach((a,i)=>opens.push({id:a,x:Z.x0+i*w,w,y:Z.y,zone:Z.k}))}
  }
@@ -201,7 +202,7 @@ function hullSidePath(c,b,g){const L=b.len,fb=g.fb,dr=g.dr,bu=fb*1.3,trad=b.kind
  c.moveTo(-L*.485,-fb);c.lineTo(L*.18,-fb);c.bezierCurveTo(L*.34,-fb,L*.45,-bu*.96,L*.505,-bu);
  if(trad){c.bezierCurveTo(L*.5,-fb*.25,L*.47,dr*.75,L*.34,dr)}else{c.bezierCurveTo(L*.47,-fb*.55,L*.43,dr*.3,L*.32,dr*.82);c.quadraticCurveTo(L*.24,dr,L*.12,dr)}
  c.lineTo(-L*.3,dr);c.bezierCurveTo(-L*.41,dr,-L*.47,dr*.5,-L*.5,-fb*.12);c.lineTo(-L*.485,-fb);c.closePath()}
-const ROOM_NAME={kabin:'Kabin',makine:'Makine dairesi',ambar:'Balık ambarı',salon:'Salon',restoran:'Restoran',sinema:'Sinema',spa:'Spa',spor:'Spor salonu',kulup:'Gece kulübü',kopru:'Kaptan köşkü',depo:'Depo',havuz:'Havuz',jakuzi:'Jakuzi',parti:'Parti güvertesi',bar:'Bar',helipad:'Helikopter pisti',sunpad:'Güneşlenme'};
+const ROOM_NAME={kabin:'Kabin',makine:'Makine dairesi',ambar:'Balık ambarı',salon:'Salon',restoran:'Restoran',sinema:'Sinema',spa:'Spa',spor:'Spor salonu',kulup:'Gece kulübü',kopru:'Kaptan köşkü',depo:'Depo',havuz:'Havuz',jakuzi:'Jakuzi',parti:'Parti güvertesi',bar:'Bar',helipad:'Helikopter pisti',sunpad:'Güneşlenme',sauna:'Sauna ve hamam',jetski:'Jet ski garajı',dalis:'Dalış merkezi',cocuk:'Çocuk kulübü',beach:'Beach club',kort:'Spor kortu',denizalti:'Mini denizaltı'};
 function drawRoom(c,r,b,t,px,R){
  const {x,y,w,h}=r,fl=y+h,lw=1/px;c.lineWidth=lw;
  const bg={sinema:'#1e2731',kulup:'#22123f',spa:'#e3f4ee',spor:'#e3e8eb',makine:'#d5dade',ambar:'#cfe3ea',kopru:'#eef4f7',restoran:'#fff4df',kabin:'#fbf5ea',salon:'#f7f1e6',depo:'#ece4d6'}[r.id]||'#f6f1e7';
@@ -539,7 +540,7 @@ else if(kind==='gezi'){const s=sp[0],ph=Hs*.117;const z=Fb+ph;
   line([(s.x0+s.x1)/2,0,Fb+h],[(s.x0+s.x1)/2,0,Fb+h+Hs*.22],[80,80,80],.18);
   if(kind==='trol'){line([-.46*L,-B*.38,Fb],[-.46*L,-B*.38,Fb+Hs*.18],[255,179,0],.3);line([-.46*L,B*.38,Fb],[-.46*L,B*.38,Fb+Hs*.18],[255,179,0],.3);line([-.46*L,-B*.38,Fb+Hs*.18],[-.46*L,B*.38,Fb+Hs*.18],[255,179,0],.3)}}
  // aktiviteler: kuş bakışındaki yerlerinde
- const lay=openLayout(b),AC={havuz:'#4fc3e8',jakuzi:'#7fdcf5',bar:'#8d6e63',parti:'#ff7ab8',helipad:'#455a64'};
+ const lay=openLayout(b),AC={havuz:'#4fc3e8',jakuzi:'#7fdcf5',bar:'#8d6e63',parti:'#ff7ab8',helipad:'#455a64',kort:'#4caf6e'};
  for(const it of lay.items){const z=(it.zone==='top'?roofZ:(cat?Fb*.98:zd(it.x+it.w/2)))+.08,col=hexRgb(AC[it.id]||'#90a4ae');
   if(it.id==='helipad'){const cx=it.x+it.w/2,r=Math.min(it.w,it.h)*.46,pts=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;pts.push([cx+Math.cos(a)*r,Math.sin(a)*r,z])}const tg=(it.zone==='top'&&roofF)?roofF:deckF;if(tg)tg.decals.push({pts,col,ring:1});else add(pts,col,[cx,0,-10],{top:1,bias:-.1,ring:1});
    if(b.heli){const hb=r*.55,hz=z+.05;LY=9;box(cx-hb,cx+hb*.6,r*.42,hz,r*.32,hexRgb(b.heli>=3?'#1d2b3a':b.heli===2?'#ffffff':'#e53935'),{win:1,front:1,taper:.8,slope:r*.12});line([cx-hb,0,hz+r*.25],[cx-hb*2.1,0,hz+r*.3],[60,60,60],.12);
