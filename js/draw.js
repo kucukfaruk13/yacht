@@ -331,7 +331,7 @@ function boat3D(b){
  const VREF={balikci:12,trol:20,gezi:18,yelkenli:17,katamaran:18,gulet:25,superyat:60,motoryat:20},Hs=VREF[b.kind]||L,FBR={balikci:.12,trol:.11,gezi:.103,yelkenli:.105,katamaran:.103,gulet:.094,superyat:.08},Fb=b.kind==='motoryat'?Math.min(7,Hs*.112):Hs*(FBR[b.kind]||.1),sharp=k.sharp||.33,LW=Hs/20;
  const hullC=hexRgb(b.color||k.hull),deckC=hexRgb(b.kind==='balikci'?'#dde2e6':(k.deck||'#e9d3ad')),stripe=cust.s?hexRgb(cust.s):null;
  let LY=1,OC=null;const add=(pts,col,ctr,o)=>{const f=Object.assign({pts,col,ctr,ly:LY,oc:OC},o||{});F.push(f);return f};let deckF=null,roofF=null;
- const zd=x=>Fb*(1+(kind==='balikci'?.42:.2)*Math.max(0,(x/L+.5-.6)/.4));
+ const zd=x=>Fb*(1+(kind==='balikci'?.42:kind==='gulet'?.38:.2)*Math.max(0,(x/L+.5-.6)/.4));
  // kuş bakışındaki hullPath ile aynı plan
  const outline=(Lh,Bh,cx,sh)=>{const s=cx-Lh/2,e=cx+Lh/2,h=Bh/2,P=[];
   for(let i=0;i<=3;i++){const t=i/3,x=s+Lh*.1*t*t,y=h*(.8+.2*Math.sin(t*Math.PI/2));P.push([x,y])}
@@ -343,11 +343,11 @@ function boat3D(b){
  hulls.forEach((H,hi)=>{const P=outline(L,H.B,0,H.sh),n=P.length;
   for(const sd of[-1,1])for(let i=0;i<n-1;i++){const a=P[i],c=P[i+1];
    const q=(f0,f1,col)=>add([[a[0],H.yc+sd*a[1]*(.84+.16*f0),zd(a[0])*f0],[c[0],H.yc+sd*c[1]*(.84+.16*f0),zd(c[0])*f0],[c[0],H.yc+sd*c[1]*(.84+.16*f1),zd(c[0])*f1],[a[0],H.yc+sd*a[1]*(.84+.16*f1),zd(a[0])*f1]],col,[(a[0]+c[0])/2,H.yc,zd(a[0])*.5],{sd,hi,hull:1,x0:a[0],x1:c[0]});
-   if(stripe){q(0,.6,hullC);q(.6,.76,stripe);q(.76,1,hullC)}else if(cat){q(0,.08,hexRgb('#1f2f5c'));q(.08,1,hullC)}else if(kind==='balikci'){const rr=hullC.map(v=>Math.round(v+(255-v)*.6));q(0,.6,hullC);q(.6,.67,rr);q(.67,1,hullC)}else q(0,1,hullC)}
+   if(stripe){q(0,.6,hullC);q(.6,.76,stripe);q(.76,1,hullC)}else if(cat){q(0,.08,hexRgb('#1f2f5c'));q(.08,1,hullC)}else if(kind==='balikci'){const rr=hullC.map(v=>Math.round(v+(255-v)*.6));q(0,.6,hullC);q(.6,.67,rr);q(.67,1,hullC)}else if(kind==='gulet'){const cr=[240,230,208],dk=hullC.map(v=>Math.round(v*.72));q(0,.06,[150,32,44]);q(.06,.4,cr);q(.4,.46,dk);q(.46,.73,hullC);q(.73,.76,dk);q(.76,1,hullC)}else q(0,1,hullC)}
   const p0=P[0];add([[p0[0],H.yc-p0[1]*.84,0],[p0[0],H.yc+p0[1]*.84,0],[p0[0],H.yc+p0[1],zd(p0[0])],[p0[0],H.yc-p0[1],zd(p0[0])]],hullC,[p0[0]+1,H.yc,zd(p0[0])/2]);
   const top=[];for(const p of P)top.push([p[0],H.yc-p[1],zd(p[0])]);for(let i=n-1;i>=0;i--)top.push([P[i][0],H.yc+P[i][1],zd(P[i][0])]);const tf=add(top,hullC,[0,H.yc,-10],{top:1,decals:[],bias:cat?0:1e4,ly:2});
   if(!cat){const D=outline(L*.92,H.B*.8,-L*.012,H.sh*.97),dk=[];for(const p of D)dk.push([p[0],-p[1],zd(p[0])+.02]);for(let i=D.length-1;i>=0;i--)dk.push([D[i][0],D[i][1],zd(D[i][0])+.02]);tf.inner={pts:dk,col:deckC};deckF=tf}
-  if(txt){const xa=-L*.36,xb=-L*.36+L*.34,zt=kind==='motoryat'?Fb*.27:cat?Fb*.38:kind==='balikci'?Fb*.52:Fb*.6,zb=kind==='motoryat'?Fb*.06:cat?Fb*.17:kind==='balikci'?Fb*.2:Fb*.14,hw=H.B/2*.985;
+  if(txt){const xa=-L*.36,xb=-L*.36+L*.34,zt=kind==='motoryat'?Fb*.27:cat?Fb*.38:kind==='balikci'?Fb*.52:kind==='gulet'?Fb*.7:Fb*.6,zb=kind==='motoryat'?Fb*.06:cat?Fb*.17:kind==='balikci'?Fb*.2:kind==='gulet'?Fb*.49:Fb*.14,hw=H.B/2*.985;
    if(!cat||H.yc<0)LABS.push({sd:-1,hi,x0:xa,x1:xb,o:[xa,H.yc-hw-.03,zt],ex:[1,0,0],ey:[0,.05,-1],w:xb-xa,h:zt-zb,text:txt,col:tcol});
    if(!cat||H.yc>0)LABS.push({sd:1,hi,x0:xa,x1:xb,o:[xb,H.yc+hw+.03,zt],ex:[-1,0,0],ey:[0,-.05,-1],w:xb-xa,h:zt-zb,text:txt,col:tcol})}});
 {LY=0;const ln=(p1,p2,col,w)=>F.push({line:[p1,p2],col,w:w*LW,ly:0});const Tm=Math.max(.5,draftOf({kind:b.kind,len:Hs})*(kind==='yelkenli'?.45:.85)),ac=hexRgb(cat?'#dfe4e8':kind==='motoryat'||hullC[0]+hullC[1]+hullC[2]<200?'#24313d':'#8f2727'),bt=hullC[0]+hullC[1]+hullC[2]>380?[29,43,58]:[245,245,240];
@@ -467,11 +467,40 @@ function boat3D(b){
    const ez=zd(.49*L);prismX(.46*L,.535*L,-B*.03,B*.03,ez,Hs*.01,[160,166,172]);
    const hx=.42*L,hz=zd(hx),hh=Hs*.05;for(const yy of[-B*.07,B*.07])line([hx,yy,hz],[hx,yy,hz+hh],steel,.12);line([hx,-B*.07,hz+hh],[hx,B*.07,hz+hh],steel,.12)}
   }
- else if(kind==='gulet'){const h=Hs*.05;sp.forEach((s,i)=>roofF=box(s.x0,s.x1,s.w,Fb+i*h,h,hexRgb(i?'#b98550':'#a8743f'),{win:1}));roofZ=Fb+sp.length*h;
-  decal(-.44*L,-.24*L,B*.6,zd(-.34*L)+.05,hexRgb('#f4ecd8'));
-  for(const[X,hh]of[[.22*L,Hs*.6],[-.06*L,Hs*.48]]){line([X,0,zd(X)],[X,0,zd(X)+hh],[91,58,30],.35);line([X,0,zd(X)+hh*.18],[X-.24*L,0,zd(X)+hh*.16],[91,58,30],.25);line([X-.02*L,0,zd(X)+hh*.2],[X-.22*L,0,zd(X)+hh*.18],[240,234,218],.6)}
-  line([L/2,0,zd(L/2)],[L*.62,0,zd(L/2)+Hs*.012],[91,58,30],.3)}
- else if(kind==='yelkenli'){decal(-.44*L,-.2*L,B*.56,zd(-.3*L)+.04,hexRgb('#c99a62'));const s=sp[0],ch=Hs*.05;roofF=box(s.x0,s.x1,s.w,Fb,ch,hexRgb('#fbfbfb'),{win:1,slope:ch*.6,taper:.85});roofZ=Fb+ch;
+ else if(kind==='gulet'){const wood=hullC.map(v=>Math.min(255,Math.round(v*1.08+10))),wdk=hullC.map(v=>Math.round(v*.78)),cream=[238,228,206],red=[150,32,44],steel=[184,190,196],glass=[34,48,64],white=[246,244,238];
+  const zD=Fb;LY=3;
+  // baston ve baş korkuluğu
+  {const ez=zd(.5*L);prismX(.47*L,.62*L,-B*.025,B*.025,ez-Hs*.004,Hs*.01,wdk);
+   const pts=[[.34*L,B*.2],[.42*L,B*.15],[.5*L,B*.08],[.6*L,B*.02]],rh=Hs*.035;let pv={};
+   for(const sd of[-1,1]){let prev=null;for(const[x,y]of pts){const z=zd(Math.min(x,.5*L))+(x>.5*L?-Hs*.004:0),t=[x,sd*y,z+rh];line([x,sd*y,z],t,steel,.07);if(prev)line(prev,t,steel,.08);prev=t}pv[sd]=prev}
+   line(pv[-1],pv[1],steel,.08)}
+  // uzun ahşap kamara + lombozlar + kırmızı minderler
+  const kx0=-.12*L,kx1=.3*L,kw=B*.62,kh=Hs*.045;box(kx0,kx1,kw,zD,kh,wood,{slope:kh*.3,taper:.95,roof:hexRgb('#d9a86c')});const kz=zD+kh;
+  for(const sd of[-1,1])for(let i=0;i<4;i++){const cx=kx0+.06*L+i*.075*L,cz=zD+kh*.5,rx=.014*L,rz=kh*.22,y=sd*(kw/2*(1-(1-.95)*.5)+.02),o=[];for(let j=0;j<10;j++){const a=j/10*Math.PI*2;o.push([cx+Math.cos(a)*rx,y,cz+Math.sin(a)*rz])}
+   add(o,[214,218,222],[cx,0,cz],{ly:3.5});add(o.map(([x,yy,z])=>[cx+(x-cx)*.72,yy+sd*.01,cz+(z-cz)*.62]),glass,[cx,0,cz],{ly:3.6})}
+  for(const[a,c2]of[[.02*L,.12*L],[.17*L,.27*L]]){prismX(a,c2,-kw*.36,kw*.36,kz,Hs*.012,red)}
+  // direk, bom (kırmızı yelken kılıfı) ve halatlar
+  {const mx=.13*L,m0=kz,m1=kz+Hs*.6,bz=kz+Hs*.075,rope=[214,206,186];LY=6;line([mx,0,m0],[mx,0,m1],cream,.55);prismX(mx-.004*L,mx+.004*L,-.08,.08,m1,Hs*.006,cream);
+   line([mx,0,bz],[mx-.24*L,0,bz],cream,.3);prismX(mx-.23*L,mx-.01*L,-Hs*.006,Hs*.006,bz-Hs*.006,Hs*.012,red);
+   line([mx,0,m1],[.61*L,0,zd(.5*L)],rope,.07);for(const sd of[-1,1]){line([mx,0,m1*.98],[mx+.02*L,sd*B*.46,zD],rope,.06);line([mx,0,m1],[-.36*L,sd*B*.38,zD+Hs*.11],rope,.06)}}
+  // dümen köşkü: ahşap, pencereli, çatıda minder ve bimini
+  {const wx0=-.33*L,wx1=-.12*L,ww=B*.66,wh=Hs*.085,sl=wh*.4;LY=3;box(wx0,wx1,ww,zD,wh,wood,{slope:sl,taper:.95,roof:wood});
+   const za=zD+wh*.36,zb=zD+wh*.86,yA=z=>ww/2*(1-(1-.95)*(z-zD)/wh)+.025,n=3,xs0=wx0+.015*L,xs1=wx1-sl*.9-.008*L,pw=(xs1-xs0)/n;
+   for(const sd of[-1,1])for(let i=0;i<n;i++){const a=xs0+i*pw+pw*.08,c2=xs0+(i+1)*pw-pw*.08;add([[a,sd*yA(za),za],[c2,sd*yA(za),za],[c2,sd*yA(zb),zb],[a,sd*yA(zb),zb]],glass,[(a+c2)/2,0,(za+zb)/2],{ly:3.5})}
+   const fx=z=>wx1-sl*(z-zD)/wh+.02;for(let i=0;i<3;i++){const y0=-ww*.42+i*ww*.28+ww*.02,y1=y0+ww*.24;add([[fx(za),y0,za],[fx(za),y1,za],[fx(zb),y1*.96,zb],[fx(zb),y0*.96,zb]],glass,[wx1-sl*.6,0,(za+zb)/2],{ly:3.5})}
+   LY=4;roofF=box(wx0-.008*L,wx1-sl+.012*L,ww*1.06,zD+wh,Hs*.01,cream,{taper:1});roofZ=zD+wh+Hs*.01;
+   prismX(wx0+.03*L,wx1-sl-.01*L,-ww*.34,ww*.34,roofZ,Hs*.012,red);
+   const bz=roofZ+Hs*.065;for(const X of[wx0+.04*L,wx1-sl-.01*L])for(const sd of[-1,1])line([X,sd*ww*.4,roofZ],[X,sd*ww*.42,bz],steel,.08);
+   LY=6;box(wx0+.03*L,wx1-sl,ww*.9,bz,Hs*.006,cream,{taper:1,roof:cream})}
+  // kıç: tente, beyaz koltuk, ahşap küpeşte
+  {const tx0=-.48*L,tx1=-.34*L,tz=zD+Hs*.105,tw=B*.42;LY=3;
+   for(const X of[tx0+.01*L,tx1-.004*L])for(const sd of[-1,1])line([X,sd*tw,zd(X)],[X,sd*tw,tz],steel,.08);
+   prismX(-.47*L,-.43*L,-B*.28,B*.28,zD,Hs*.016,white);prismX(-.475*L,-.465*L,-B*.28,B*.28,zD+Hs*.016,Hs*.018,white);
+   for(const sd of[-1,1]){const y=sd*B*.43,rz=Hs*.038;let prev=null;for(let x=-.48*L;x<=-.13*L;x+=.05*L){const t=[x,y,zd(x)+rz];line([x,y,zd(x)],t,steel,.06);if(prev)line(prev,t,wdk,.16);prev=t}}
+   LY=5;box(tx0-.006*L,tx1+.006*L,tw*2.12,tz,Hs*.006,cream,{taper:1,roof:cream})}
+  }
+ 
+else if(kind==='yelkenli'){decal(-.44*L,-.2*L,B*.56,zd(-.3*L)+.04,hexRgb('#c99a62'));const s=sp[0],ch=Hs*.05;roofF=box(s.x0,s.x1,s.w,Fb,ch,hexRgb('#fbfbfb'),{win:1,slope:ch*.6,taper:.85});roofZ=Fb+ch;
   const xm=.12*L,zt=Fb+Hs*1.08,zb=Fb+Hs*.065;line([xm,0,Fb],[xm,0,zt],[154,165,173],.22);line([xm,0,zb],[-.24*L,0,zb+Hs*.006],[154,165,173],.2);
   add([[xm-L*.003,0,zb+Hs*.012],[xm-L*.003,0,zt*.97],[-.23*L,0,zb+Hs*.018]],[250,250,248],null,{two:1,alpha:.92});add([[xm+L*.003,0,zt*.9],[L/2-L*.009,0,zd(L/2)+Hs*.018],[xm+L*.006,0,zb+Hs*.03]],[244,244,240],null,{two:1,alpha:.88})}
  else if(kind==='gezi'){const s=sp[0],ph=Hs*.117;const z=Fb+ph;

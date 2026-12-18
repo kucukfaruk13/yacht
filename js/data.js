@@ -190,7 +190,7 @@ const KINDS={
  balikci:{name:'Balıkçı teknesi',beam:.36,hull:'#2f80c3',deck:'#d6a46a',trips:'fish',rate:1/550,sharp:.3,speed:8},
  trol:{name:'Trol teknesi',beam:.32,hull:'#c0392b',deck:'#d6a46a',trips:'fish',rate:1/520,sharp:.3,speed:10},
  gezi:{name:'Gezi teknesi',beam:.32,hull:'#ffffff',deck:'#d6a46a',trips:'tour',rate:1/500,sharp:.32,speed:11},
- gulet:{name:'Gulet',beam:.28,hull:'#8d5a35',deck:'#d9a86c',trips:'charter',rate:1/450,sharp:.34,speed:10},
+ gulet:{name:'Gulet',beam:.28,hull:'#d48a3c',deck:'#d9a86c',trips:'charter',rate:1/450,sharp:.34,speed:10},
  yelkenli:{name:'Yelkenli',beam:.3,hull:'#ffffff',deck:'#e9d3ad',trips:'charter',rate:1/500,sharp:.4,speed:8},
  motoryat:{name:'Motoryat',beam:.26,hull:'#ffffff',deck:'#f1ede4',trips:'charter',rate:1/450,sharp:.36,speed:28},
  katamaran:{name:'Katamaran',beam:.52,hull:'#ffffff',deck:'#f1ede4',trips:'charter',rate:1/440,sharp:.3,speed:14},
@@ -307,7 +307,7 @@ const RIVALS=['Kaptan Rıza','Selin Akdeniz','Murat Lodos','Defne Yalı','Kemal 
 const BUILDERS=['Bodrum Ahşap Tersanesi','Tuzla Yat Tersanesi','Antalya Serbest Bölge Tersanesi','Ege Marin Tersanesi','Marmaris Gulet Atölyesi','Yalova Tersaneler Bölgesi'];
 const YACHT_COLORS=['#1d2b3a','#2c3e50','#8a99a6','#0d5c63','#b0bec5','#14213d','#5d1a1a'];
 const WORK_COLORS=['#2f80c3','#c0392b','#27ae60','#f39c12','#16a085','#d35400','#1e5f8c','#e8e2d0'];
-const HULL_SWATCH=['#ffffff','#1d2b3a','#8a99a6','#0d5c63','#2f80c3','#c0392b','#8d5a35','#14213d','#f1c40f','#e8e2d0'];
+const HULL_SWATCH=['#ffffff','#1d2b3a','#8a99a6','#0d5c63','#2f80c3','#c0392b','#d48a3c','#8d5a35','#14213d','#f1c40f','#e8e2d0'];
 
 /* ---------- PAZAR / TASARIM ---------- */
 const MARKET=[
@@ -316,7 +316,7 @@ const MARKET=[
  {kind:'gezi',name:'Gezi teknesi',len:16,price:3500000,year:2014,mult:1,pm:1,builder:'Bodrum Ahşap Tersanesi',color:'#ffffff'},
  {kind:'yelkenli',name:'İkinci el yelkenli',len:12,price:4200000,year:2016,mult:1,pm:1,builder:'Ege Marin Tersanesi',color:'#ffffff'},
  {kind:'motoryat',name:'İkinci el motoryat',len:15,price:12000000,year:2013,mult:1,pm:1,builder:'Tuzla Yat Tersanesi',color:'#ffffff',decks:2},
- {kind:'gulet',name:'Ahşap gulet',len:24,price:18000000,year:2009,mult:1,pm:1,builder:'Marmaris Gulet Atölyesi',color:'#8d5a35'},
+ {kind:'gulet',name:'Ahşap gulet',len:24,price:18000000,year:2009,mult:1,pm:1,builder:'Marmaris Gulet Atölyesi',color:'#d48a3c'},
 ];
 const DESIGN={
  balikci:{min:7,max:18,k:40000,e:1.8},
@@ -364,7 +364,7 @@ function npcBoat(R,cls,m,sec,sid){
  const opts=NPC_KIND[cls];let tot=0;for(const o of opts)tot+=o[3];let r=R()*tot,o=opts[0];for(const x of opts){if((r-=x[3])<0){o=x;break}}
  const kind=o[0],len=Math.round((o[1]+R()*(o[2]-o[1]))*2)/2;
  const light=kind==='motoryat'||kind==='superyat'||kind==='katamaran'||kind==='yelkenli';
- const color=light?(R()<.72?'#ffffff':pick(R,YACHT_COLORS)):kind==='gulet'?pick(R,['#8d5a35','#6d4428','#ffffff','#1e5f8c']):pick(R,WORK_COLORS);
+ const color=light?(R()<.72?'#ffffff':pick(R,YACHT_COLORS)):kind==='gulet'?pick(R,['#d48a3c','#b8742f','#8d5a35','#1e5f8c']):pick(R,WORK_COLORS);
  const decks=kind==='superyat'?Math.min(5,3+(len>48?1:0)+(len>62?1:0)):kind==='motoryat'?(len<13?1:len<22?2:3):kind==='katamaran'?(len>15?2:1):kind==='gulet'?(len>26?2:1):1;
  const year=1988+Math.floor(Math.pow(R(),.55)*39);
  const b={kind,len,decks};
