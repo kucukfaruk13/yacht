@@ -71,7 +71,7 @@ function musTick(){if(!MUS.on||!SND.ctx)return;const c=SND.ctx,beat=60/68;
   MUS.nx+=beat;MUS.step++}
  MUS.tm=setTimeout(musTick,300)}
 function musicStop(){if(!MUS.on)return;MUS.on=false;clearTimeout(MUS.tm);if(MUS.g&&SND.ctx)MUS.g.gain.setTargetAtTime(0,SND.ctx.currentTime,.4)}
-function openMenu(){modal(`<h2>Menü</h2><div class="menu"><div class="row2"><button class="btn alt" data-a="album">🐟 Balık albümü</button><button class="btn alt" data-a="streak">📅 Giriş serisi</button></div><button class="btn alt wide" data-a="race">🏁 Saatlik yarış · ${(()=>{const t=rNow(),w=rWin(t);return t<w.end?"şimdi açık":Math.ceil((w.hs+36e5-t)/60000)+" dk sonra"})()}</button>
+function openMenu(){modal(`<h2>Menü</h2><div class="menu"><div class="row2"><button class="btn alt" data-a="album">🐟 Balık albümü</button><button class="btn alt" data-a="streak">📅 Giriş serisi</button></div><button class="btn alt wide" data-a="ach">🏅 Başarımlar${(()=>{const n=achReady().length;return n?` · <b>${n} ödül hazır</b>`:""})()}</button><button class="btn alt wide" data-a="race">🏁 Saatlik yarış · ${(()=>{const t=rNow(),w=rWin(t);return t<w.end?"şimdi açık":Math.ceil((w.hs+36e5-t)/60000)+" dk sonra"})()}</button>
  <button class="btn alt wide mbtn" data-a="snd">${sndOn()?SPK_ON:SPK_OFF}<span>${sndOn()?'Sesi kapat':'Sesi aç'}</span></button>
  <div class="row2"><button class="btn ${LANG==='tr'?'':'alt'}" data-a="lang" data-l="tr">🇹🇷 Türkçe</button><button class="btn ${LANG==='en'?'':'alt'}" data-a="lang" data-l="en">🇬🇧 English</button></div>
  <button class="btn gold wide" data-a="mclose">▶ Devam et</button></div>`)}
@@ -873,7 +873,7 @@ const WHEEL=[{t:'15 dk gelir',k:'cash',m:15,c:'#2bb3a3'},{t:'5 elmas',k:'gem',n:
 const WHEEL_W=[22,20,16,12,12,9,6,3];
 function wheelCash(m){return Math.max(50000,Math.round(Math.max(0,totalIpm())*m/1000)*1000)}
 function spinFree(){return(S.spinD===dayKey()?(S.spinN||0):0)<(vipOn()?2:1)}
-const TASKS={trip:{t:'Sefere gönder',n:[2,3,4]},collect:{t:'Sefer kazancı topla',n:[2,3]},repair:{t:'Tekne bakımı yap',n:[1]},visit:{t:'Marina ziyaret et',n:[3,5]},up:{t:'Tekne geliştir',n:[1,2]},hire:{t:'Personel işe al',n:[1]},moor:{t:'Marinaya tekne bağla',n:[1]},chat:{t:'Sohbete mesaj yaz',n:[1]},share:{t:'Hisse satın al',n:[1]},spin:{t:'Çarkı çevir',n:[1]}};
+const TASKS={trip:{t:'Sefere gönder',n:[2,3,4]},collect:{t:'Sefer kazancı topla',n:[2,3]},repair:{t:'Tekne bakımı yap',n:[1]},visit:{t:'Marina ziyaret et',n:[3,5]},up:{t:'Tekne geliştir',n:[1,2]},hire:{t:'Personel işe al',n:[1]},moor:{t:'Marinaya tekne bağla',n:[1]},chat:{t:'Sohbete mesaj yaz',n:[1]},share:{t:'Hisse satın al',n:[1]},spin:{t:'Çarkı çevir',n:[1]},fish:{t:'Balık tut',n:[2,3,4]}};
 function dailyTasks(){const d=dayKey();if(S.dq&&S.dq.d===d)return S.dq;const R=rng(d+'|'+(S.uid||S.created));let ids=Object.keys(TASKS).filter(k=>(k!=='share'||totalFame()>=SHARE_FAME)&&(k!=='chat'||online()));ids=shuffle(R,ids).slice(0,3);
  S.dq={d,b:0,l:ids.map((id,i)=>({id,n:pick(R,TASKS[id].n),p:0,c:0,g:[4,6,7][i]}))};return S.dq}
 function task(id,n){if(!S)return;const q=dailyTasks();let ch=false;for(const t of q.l)if(t.id===id&&t.p<t.n){t.p=Math.min(t.n,t.p+(n||1));ch=true;if(t.p>=t.n)toast(`Görev tamam: ${TASKS[id].t} · ödülünü Mağaza'dan al`)}if(ch){saveLocal();hud();if(topSheet()==='shop')refreshSheet()}}
@@ -1101,6 +1101,7 @@ const sBoard=shKey(function(){const players=Net.state==='online'?Net.board.lengt
    return{title:'Kulüpler',sub:on?'Katılmak ücretsiz':'Çevrim dışı',html:h}}
   const inf=Net.clubInfo,own=inf&&inf.owner===Net.uid,msgs=Net.clubMsgs||[];
   h+=`<div class="card clubhead"><div class="row between"><span class="t"><b>${esc(S.club.name)}</b><small>${inf?inf.members.length+'/'+CLUB_MAX+' üye':'Yükleniyor…'}${own?' · kurucu sensin':''}</small></span><span class="chip">Herkese açık</span></div></div>
+  ${chestHtml()}
   <div id="clubBox" class="chat">${msgs.length?msgs.map(msgHTML).join(''):'<p class="muted pad">Kulüpte henüz mesaj yok. Ekibine ilk mesajı sen yaz.</p>'}</div>
   <div class="row nowrap chatbar"><input enterkeyhint="send" spellcheck="false" autocorrect="off" type="text" id="clubI" name="clubI" aria-label="Kulüp mesajı" maxlength="200" placeholder="${on?'Ekibine yaz…':'Çevrim dışısın'}" autocomplete="off" ${on?'':'disabled'}><button class="btn" data-a="clubsend" ${on?'':'disabled'}>${ic('send')}</button></div>
   ${inf?`<h3>Üyeler</h3><div class="list">${inf.members.map(m=>`<div class="li"><span class="av sm2" style="background:${avCol(m.nick)}">${esc(m.nick.slice(0,1).toUpperCase())}</span><span class="t"><b>${esc(m.nick)}${m.uid===inf.owner?' <span class="chip me">Kurucu</span>':''}${m.uid===Net.uid?' <span class="chip">Sen</span>':''}</b></span>${own&&m.uid!==Net.uid?`<button class="btn alt sm" data-a="clubkick" data-u="${esc(m.uid)}">Çıkar</button>`:''}</div>`).join('')}</div>`:''}
@@ -1218,7 +1219,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   case'collect':collect(d.b);break;
   case'collectAll':collectAll();break;
   case'rush':rush(d.b);break;
-  case'fish':openFish(d.b);break;case'fishpull':fishPull();break;case'album':closeModal();openSheet(sFish,[],{push:!!topSheet()});break;case'streak':openStreak();break;case'streakclaim':claimStreak();break;case'race':closeModal();openRace();break;case'raceclose':{RACE.open=false;const o=$('#raceOv');if(o)o.remove();break}case'fishnext':{const fb=fishBoats()[0];if(fb)openFish(fb.id);break}
+  case'fish':openFish(d.b);break;case'achc':claimAch(d.id);break;case'fsell':sellFish(d.f);break;case'chestc':claimChest(d.t);break;case'ach':closeModal();openSheet(sAch,[],{push:!!topSheet()});break;case'fishpull':fishPull();break;case'album':closeModal();openSheet(sFish,[],{push:!!topSheet()});break;case'streak':openStreak();break;case'streakclaim':claimStreak();break;case'race':closeModal();openRace();break;case'raceclose':{RACE.open=false;const o=$('#raceOv');if(o)o.remove();break}case'fishnext':{const fb=fishBoats()[0];if(fb)openFish(fb.id);break}
   case'moor':startMoor(d.b);break;
   case'pickin':pickIn(d.b,d.m);break;
   case'moorgo':moorGo(d.b,d.m);break;
@@ -1640,14 +1641,14 @@ function fishPull(){if(!FG||FG.done)return;FG.done=true;cancelAnimationFrame(FG.
  if(!b||!b.trip){closeModal();FG=null;return}
  b.trip.fish=1;
  if(!ok){mark();refreshSheet();modal(`<div style="text-align:center"><div style="font-size:46px" aria-hidden="true">💨</div><h2>Kaçtı!</h2><p>Balık oltadan kurtuldu. Bir sonraki seferde yeniden dene.</p><div class="row end"><button class="btn" data-a="mclose">Tamam</button></div></div>`);FG=null;return}
- const pool=FISH.filter(x=>x.r===FG.r),sp=pool[Math.floor(Math.random()*pool.length)];S.fish=S.fish||{};const first=!S.fish[sp.id];S.fish[sp.id]=(S.fish[sp.id]||0)+1;
+ const pool=FISH.filter(x=>x.r===FG.r),sp=pool[Math.floor(Math.random()*pool.length)];S.fish=S.fish||{};const first=!S.fish[sp.id];S.fish[sp.id]=(S.fish[sp.id]||0)+1;{const fs=fstat();fs.total++;fs.r[FG.r]++}task('fish');clubFishAdd();
  let eff;if(FG.r===3){b.trip.end=now();eff='Sefer anında bitti!'}else{b.trip.end=Math.max(now(),b.trip.end-R.min*60000);eff=b.trip.end<=now()?'Sefer bitti!':`Sefer ${R.min} dk kısaldı.`}
  syncSlot(b);mark();refreshSheet();hud();
  const got=FISH.filter(x=>S.fish[x.id]).length;let bonus='';if(got>=FISH.length&&!S.fishDone){S.fishDone=1;S.gems+=200;bonus=`<p class="okc"><b>Albümü tamamladın! +200 elmas</b></p>`;hud()}
  modal(`<div style="text-align:center"><div class="fishcard" style="border-color:${R.c}">${fishSvg(sp,180)}</div><span class="rar" style="background:${R.c}">${R.n}</span><h2 style="margin:8px 0 2px">${esc(sp.name)}${first?' <small class="okc">Yeni!</small>':''}</h2><p class="muted">${first?'Albümüne eklendi':'Albümde '+S.fish[sp.id]+' tane'} · ${got}/${FISH.length}</p><p><b>${eff}</b></p>${bonus}<div class="row end"><button class="btn alt" data-a="album">Albüm</button><button class="btn" data-a="mclose">Tamam</button></div></div>`);
  if(FG.r>=2)try{sfx&&sfx('win')}catch(e){}FG=null}
-const sFish=shKey(function(){S.fish=S.fish||{};const got=FISH.filter(x=>S.fish[x.id]).length;let h=`<div class="row between"><span class="muted">Toplanan</span><b>${got} / ${FISH.length}</b></div><div class="pg"><i style="width:${100*got/FISH.length}%"></i></div><p class="note">${S.fishDone?'Albümü tamamladın, 200 elmas ödülünü aldın.':'50 balığın hepsini topla, <b>200 elmas</b> kazan. Balıkları seferdeki teknelerle tutarsın.'}</p>`;
- for(let r=0;r<4;r++){const L=FISH.filter(x=>x.r===r),n=L.filter(x=>S.fish[x.id]).length;h+=`<h3 style="color:${RAR[r].c}">${RAR[r].n} <small>${n}/${L.length} · ${r===3?'seferi anında bitirir':'sefer '+RAR[r].min+' dk kısalır'}</small></h3><div class="fgrid">${L.map(x=>{const k=S.fish[x.id]||0;return`<div class="fcell${k?'':' no'}" style="border-color:${k?RAR[r].c:'transparent'}">${fishSvg(x,64,!k)}<small>${k?esc(x.name):'?'}</small>${k>1?`<i>×${k}</i>`:''}</div>`}).join('')}</div>`}
+const sFish=shKey(function(){S.fish=S.fish||{};const got=FISH.filter(x=>S.fish[x.id]).length;let h=`<div class="row between"><span class="muted">Toplanan</span><b>${got} / ${FISH.length}</b></div><div class="pg"><i style="width:${100*got/FISH.length}%"></i></div><p class="note">${S.fishDone?'Albümü tamamladın, 200 elmas ödülünü aldın.':'50 balığın hepsini topla, <b>200 elmas</b> kazan. Balıkları seferdeki teknelerle tutarsın.'}</p>`;{const ex=fishExtras();h+=`<div class="card"><div class="row between"><span class="t"><b>🐟 Balıkçı</b><small>Fazla balıklarını satar. Albüm için her türden 1 tane saklanır. Sıradan ${money(FISH_PRICE[0])} · nadir ${money(FISH_PRICE[1])} · epik ${money(FISH_PRICE[2])} · efsanevi ${money(FISH_PRICE[3])}</small></span><button class="btn ${ex.n?'gold':'alt'} sm" data-a="fsell" ${ex.n?'':'disabled'}>${ex.n?`${ex.n} balık · ${money(ex.v)}`:'Fazla yok'}</button></div></div>`}
+ for(let r=0;r<4;r++){const L=FISH.filter(x=>x.r===r),n=L.filter(x=>S.fish[x.id]).length;h+=`<h3 style="color:${RAR[r].c}">${RAR[r].n} <small>${n}/${L.length} · ${r===3?'seferi anında bitirir':'sefer '+RAR[r].min+' dk kısalır'}</small></h3><div class="fgrid">${L.map(x=>{const k=S.fish[x.id]||0;return k>1?`<button type="button" class="fcell sell" data-a="fsell" data-f="${x.id}" style="border-color:${RAR[r].c}" aria-label="${esc(x.name)}: ${k-1} fazlasını ${money((k-1)*FISH_PRICE[r])} karşılığında sat">${fishSvg(x,64)}<small>${esc(x.name)}</small><i>×${k}</i><em>sat</em></button>`:`<div class="fcell${k?'':' no'}" style="border-color:${k?RAR[r].c:'transparent'}">${fishSvg(x,64,!k)}<small>${k?esc(x.name):'?'}</small></div>`}).join('')}</div>`}
  return{title:'Balık albümü',sub:`${got}/${FISH.length} balık · tamamlayana 200 elmas`,html:h}},'fish');
 
 /* --- 7 günlük giriş serisi --- */
@@ -1659,7 +1660,7 @@ function streakCash(w){return Math.max(w.min,Math.round(perMinEarn()*w.m/1000)*1
 function openStreak(){const nx=streakNext(),cur=nx||S.streak.d;const cards=STREAK.map((w,i)=>{const d=i+1,done=nx?d<nx:d<=cur,today=d===nx;return`<div class="skd${done?' done':''}${today?' today':''}"><small>${d}. gün</small><b>${w.k==='gem'?'💎':w.k==='both'?'🎁':'💰'}</b><span>${w.k==='cash'?money(streakCash(w)):w.k==='both'?w.n+' 💎 + '+money(streakCash(w)):w.n+' elmas'}</span>${done?'<i aria-label="alındı">✓</i>':''}</div>`}).join('');
  modal(`<h2>📅 Giriş serisi</h2><p class="muted">Her gün gir, ödüller büyüsün. Bir gün kaçırırsan seri 1. günden başlar.</p><div class="skgrid">${cards}</div>${nx?`<button class="btn gold wide" data-a="streakclaim" style="margin-top:12px">${nx}. gün ödülünü al</button>`:`<p class="okc" style="text-align:center"><b>Bugünün ödülünü aldın.</b> Yarın ${cur%7+1}. gün seni bekliyor.</p><button class="btn wide" data-a="mclose">Tamam</button>`}`)}
 function claimStreak(){const nx=streakNext();if(!nx)return openStreak();const w=STREAK[nx-1];let msg='';if(w.k==='cash'){const m=streakCash(w);S.cash+=m;msg=money(m)}else if(w.k==='gem'){S.gems+=w.n;msg=w.n+' elmas'}else{const m=streakCash(w);S.cash+=m;S.gems+=w.n;msg=w.n+' elmas + '+money(m)}
- S.streak={d:nx,last:dayStr(),seen:dayStr()};mark();hud();floatTxt('+'+msg);toast(`${nx}. gün ödülü: ${msg}`);openStreak()}
+ S.streak={d:nx,last:dayStr(),seen:dayStr()};if(nx===7)S.stk7=(S.stk7||0)+1;mark();hud();floatTxt('+'+msg);toast(`${nx}. gün ödülü: ${msg}`);openStreak()}
 function streakCheck(){if(!S||S.tutG<99||!$('#modal').hidden||topSheet())return;S.streak=S.streak||{d:0,last:''};if(S.streak.seen===dayStr())return;if(!streakNext()){S.streak.seen=dayStr();return}S.streak.seen=dayStr();mark();openStreak()}
 
 /* --- saatlik tıklama yarışı --- */
@@ -1694,10 +1695,57 @@ function raceRender(){const o=$('#raceOv');if(!o||!RACE.open)return;const t=rNow
 function bestTripPay(){let m=0;for(const b of S.boats)for(const tr of tripsOf(b))m=Math.max(m,tripPay(b,tr));return m}
 async function claimRaces(){if(!raceOk()||!S.races)return;const t=rNow();for(const h of Object.keys(S.races)){const hs=Date.UTC(+h.slice(0,4),+h.slice(4,6)-1,+h.slice(6,8),+h.slice(8,10));if(t<hs+182000)continue;
   try{if(RACE.h===h){try{RACE.board=await Net.db.rpc('race_board',{hr:h})}catch(e){}raceRender()}const r=await Net.db.rpc('race_claim',{hr:h});delete S.races[h];mark();if(!r||r.err)continue;
-   let g=0,f=0,msg;if(!r.fin){msg='Yarışı bitiremedin. Bir sonraki saat başında tekrar dene!';}else if(r.n<2){g=3;f=.2;msg='Rakip çıkmadı ama yarışı bitirdin.'}else{const k=r.rank;g=k===1?25:k===2?15:k===3?10:3;f=k===1?1:k===2?.6:k===3?.4:.2;msg=`Saatlik yarışta ${k}. oldun! (${r.n} kaptan)`}
+   let g=0,f=0,msg;if(r.fin){rstat().fin++;if(r.rank===1&&r.n>=2)rstat().win++}if(!r.fin){msg='Yarışı bitiremedin. Bir sonraki saat başında tekrar dene!';}else if(r.n<2){g=3;f=.2;msg='Rakip çıkmadı ama yarışı bitirdin.'}else{const k=r.rank;g=k===1?25:k===2?15:k===3?10:3;f=k===1?1:k===2?.6:k===3?.4:.2;msg=`Saatlik yarışta ${k}. oldun! (${r.n} kaptan)`}
    const cash=Math.round(bestTripPay()*f/1000)*1000;S.gems+=g;S.cash+=cash;mark();hud();if(g||cash)floatTxt('+'+g+' 💎');toast(`🏁 ${msg}${g?` · ${g} elmas`:''}${cash?' + '+money(cash):''}`)}catch(e){}}}
 setInterval(()=>{try{raceTick()}catch(e){}},1000);
 setInterval(()=>{try{if(S&&!document.hidden){streakCheck()}}catch(e){}},20000);
+
+/* ================= BAŞARIMLAR, BALIKÇI, KULÜP SANDIĞI ================= */
+const FISH_PRICE=[1500,8000,50000,250000];
+function fstat(){S.fstat=S.fstat||{total:0,r:[0,0,0,0],sold:0};if(!Array.isArray(S.fstat.r))S.fstat.r=[0,0,0,0];return S.fstat}
+function rstat(){S.rstat=S.rstat||{fin:0,win:0};return S.rstat}
+function fishExtras(){S.fish=S.fish||{};let n=0,v=0;for(const f of FISH){const k=S.fish[f.id]||0;if(k>1){n+=k-1;v+=(k-1)*FISH_PRICE[f.r]}}return{n,v}}
+function sellFish(id){S.fish=S.fish||{};const ids=id?[id]:FISH.map(f=>f.id);let n=0,v=0;for(const i of ids){const f=FISH_BY[i],k=S.fish[i]||0;if(!f||k<2)continue;n+=k-1;v+=(k-1)*FISH_PRICE[f.r];S.fish[i]=1}
+ if(!n)return toast('Satılacak fazla balık yok. Albüm için her türden 1 tane saklanır.');S.cash+=v;S.stats.earned+=v;fstat().sold+=n;mark();hud();floatTxt('+'+money(v));toast(`Balıkçıya ${n} balık sattın · ${money(v)}`);refreshSheet()}
+/* başarımlar: çoğu 1-3 elmas, büyükler 5; para dakikalık kazanca göre, alt sınırlı */
+const ACH=[
+ ['sefer1','İlk seferler','10 sefer yap',()=>S.stats.trips,10,1,15,20000],['sefer2','Deniz kurdu','100 sefer yap',()=>S.stats.trips,100,2,30,60000],['sefer3','Yaşlı kaptan','500 sefer yap',()=>S.stats.trips,500,3,60,200000],['sefer4','Efsane kaptan','2.000 sefer yap',()=>S.stats.trips,2000,5,120,500000],
+ ['kazanc1','İlk milyon','Toplam ₺1 Mn kazan',()=>S.stats.earned,1e6,1,15,20000],['kazanc2','Yüz milyon','Toplam ₺100 Mn kazan',()=>S.stats.earned,1e8,2,30,100000],['kazanc3','Milyarder','Toplam ₺10 Mr kazan',()=>S.stats.earned,1e10,3,60,300000],
+ ['servet1','Servet sahibi','₺10 Mn servete ulaş',()=>wealth(),1e7,1,15,30000],['servet2','Büyük servet','₺1 Mr servete ulaş',()=>wealth(),1e9,3,30,150000],['servet3','Denizlerin efendisi','₺100 Mr servete ulaş',()=>wealth(),1e11,5,60,500000],
+ ['balik1','Oltacı','10 balık tut',()=>fstat().total,10,1,15,20000],['balik2','Usta balıkçı','100 balık tut',()=>fstat().total,100,2,30,60000],['balik3','Balık reisi','500 balık tut',()=>fstat().total,500,3,60,200000],
+ ['nadir','Nadir avcısı','10 nadir balık tut',()=>fstat().r[1],10,2,20,40000],['epik','Epik av','5 epik balık tut',()=>fstat().r[2],5,3,30,80000],['efsane','Efsaneyi gördüm','1 efsanevi balık tut',()=>fstat().r[3],1,3,30,100000],
+ ['album1','Koleksiyoncu','Albümde 10 tür topla',()=>FISH.filter(x=>(S.fish||{})[x.id]).length,10,1,15,20000],['album2','Meraklı','Albümde 25 tür topla',()=>FISH.filter(x=>(S.fish||{})[x.id]).length,25,2,30,60000],['album3','Tam koleksiyon','Albümde 40 tür topla',()=>FISH.filter(x=>(S.fish||{})[x.id]).length,40,3,45,150000],
+ ['sat','Balıkçı dostu','Balıkçıya 50 balık sat',()=>fstat().sold,50,1,15,20000],
+ ['filo1','Küçük filo','3 tekne sahibi ol',()=>S.boats.length,3,1,15,30000],['filo2','Filo patronu','6 tekne sahibi ol',()=>S.boats.length,6,2,30,80000],['filo3','Armada','12 tekne sahibi ol',()=>S.boats.length,12,3,60,250000],
+ ['tur','Her telden','4 farklı tekne türüne sahip ol',()=>new Set(S.boats.map(b=>b.kind)).size,4,2,30,60000],['superyat','Süper yat sahibi','Bir süper yat edin',()=>S.boats.filter(b=>b.kind==='superyat').length,1,3,60,200000],
+ ['marina1','Liman liman','3 farklı marinada tekne bağla',()=>new Set(S.boats.filter(b=>b.loc).map(b=>b.loc.mid)).size,3,1,15,30000],['marina2','Kıyı kıyı','7 farklı marinada tekne bağla',()=>new Set(S.boats.filter(b=>b.loc).map(b=>b.loc.mid)).size,7,2,30,80000],
+ ['hisse1','Ortak','10 hisse sahibi ol',()=>Object.values(S.shares||{}).reduce((a,n)=>a+(+n||0),0),10,1,15,30000],['hisse2','Yatırımcı','100 hisse sahibi ol',()=>Object.values(S.shares||{}).reduce((a,n)=>a+(+n||0),0),100,2,30,100000],
+ ['un1','Tanınan kaptan','Ün seviyesi 5 ol',()=>fameLevel(totalFame()),5,1,15,30000],['un2','Ünlü kaptan','Ün seviyesi 12 ol',()=>fameLevel(totalFame()),12,3,45,150000],
+ ['yaris1','İlk yarış','Saatlik yarışı 1 kez bitir',()=>rstat().fin,1,1,15,20000],['yaris2','Kürek ustası','Saatlik yarışı 10 kez bitir',()=>rstat().fin,10,2,30,60000],['yaris3','Şampiyon','Saatlik yarışı 3 kez kazan',()=>rstat().win,3,3,45,100000],
+ ['seri','Sadık kaptan','7 günlük giriş serisini tamamla',()=>S.stk7||0,1,2,30,60000],
+].map(([id,t,d,v,n,g,m,min])=>({id,t,d,v,n,g,m,min}));
+function achVal(a){try{return+a.v()||0}catch(e){return 0}}
+function achCash(a){return Math.max(a.min,Math.round(perMinEarn()*a.m/1000)*1000)}
+function achReady(){S.ach=S.ach||{};return ACH.filter(a=>!S.ach[a.id]&&achVal(a)>=a.n)}
+function claimAch(id){S.ach=S.ach||{};const a=ACH.find(x=>x.id===id);if(!a||S.ach[id]||achVal(a)<a.n)return;S.ach[id]=1;const c=achCash(a);S.gems+=a.g;S.cash+=c;mark();hud();floatTxt('+'+a.g+' 💎');toast(`Başarım: ${a.t} · ${a.g} elmas + ${money(c)}`);refreshSheet()}
+function achCheck(){if(!S||S.tutG<99)return;S.achN=S.achN||{};const r=achReady().filter(a=>!S.achN[a.id]);if(!r.length)return;for(const a of r)S.achN[a.id]=1;mark();toast(r.length>1?`🏅 ${r.length} başarım tamamlandı · Menü › Başarımlar`:`🏅 Başarım tamamlandı: ${r[0].t} · Menü › Başarımlar`);hud()}
+const sAch=shKey(function(){S.ach=S.ach||{};const done=ACH.filter(a=>S.ach[a.id]).length,rd=achReady();let h=`<div class="row between"><span class="muted">Tamamlanan</span><b>${done} / ${ACH.length}</b></div><div class="pg"><i style="width:${100*done/ACH.length}%"></i></div>`;
+ const row=a=>{const v=Math.min(a.n,achVal(a)),ok=v>=a.n,cl=!!S.ach[a.id];return`<div class="li"><span class="t"><b>${cl?'✅ ':ok?'🏅 ':''}${esc(a.t)}</b><small>${esc(a.d)} · ${cl?'alındı':(a.n>=1e5?money(v)+' / '+money(a.n):num(v)+' / '+num(a.n))}</small>${cl?'':`<div class="pg" style="margin-top:4px"><i style="width:${100*v/a.n}%"></i></div>`}</span>${cl?'':`<button class="btn ${ok?'gold':'alt'} sm" data-a="achc" data-id="${a.id}" ${ok?'':'disabled'}>${a.g} 💎 + ${money(achCash(a))}</button>`}</div>`};
+ if(rd.length)h+=`<h3>Ödülü hazır <small>${rd.length}</small></h3><div class="list">${rd.map(row).join('')}</div>`;
+ h+=`<h3>Devam edenler</h3><div class="list">${ACH.filter(a=>!S.ach[a.id]&&achVal(a)<a.n).map(row).join('')}</div>`;
+ const cl=ACH.filter(a=>S.ach[a.id]);if(cl.length)h+=`<h3>Tamamlananlar</h3><div class="list">${cl.map(row).join('')}</div>`;
+ return{title:'Başarımlar',sub:`${done}/${ACH.length} tamamlandı`,html:h}},'ach');
+/* kulüp sandığı: haftalık; kulüpçe tutulan balık sayısı, üye başına 8 / 20 / 40 */
+const CHEST=[{n:'Bronz',g:2,m:30,min:50000,c:'#c98a4b'},{n:'Gümüş',g:4,m:60,min:100000,c:'#9aa7b3'},{n:'Altın',g:6,m:120,min:200000,c:'#e0b13a'}];
+async function loadChest(force){if(!S||!S.club||!online()||!Net.db||!Net.db.rpc)return;if(!force&&Net.chestT&&now()-Net.chestT<45000)return;Net.chestT=now();try{const r=await Net.db.rpc('club_chest',{cl:S.club.code});if(r&&!r.err){Net.chest=r;if(topSheet()==='board')refreshSheet()}}catch(e){}}
+function chestHtml(){if(!Net.db||!Net.db.rpc)return'';const c=Net.chest;if(!c){loadChest();return`<div class="card"><b>🧰 Kulüp sandığı</b><p class="muted">Yükleniyor…</p></div>`}loadChest();
+ const g=c.goals||[8,20,40],tot=+c.total||0,cl=c.claimed||[],mx=g[2];
+ let h=`<div class="card chest"><div class="row between"><b>🧰 Kulüp sandığı <small class="muted">bu hafta</small></b><span class="muted">${num(tot)} balık</span></div><p class="muted" style="margin:4px 0 8px">Kulüpçe seferlerde tutulan balıklar sayılır. Hedefe ulaşınca balık tutmuş her üye ödülünü alır. Pazartesi sıfırlanır. Senin katkın: <b>${num(c.mine||0)}</b></p><div class="pg"><i style="width:${Math.min(100,100*tot/mx)}%"></i></div><div class="list" style="margin-top:8px">`;
+ CHEST.forEach((t,i)=>{const ok=tot>=g[i],done=cl.includes(i+1),can=ok&&!done&&(c.mine||0)>0;h+=`<div class="li"><span class="t"><b style="color:${t.c}">${t.n} sandık</b><small>${num(Math.min(tot,g[i]))} / ${num(g[i])} balık · ${t.g} 💎 + ${money(Math.max(t.min,Math.round(perMinEarn()*t.m/1000)*1000))}</small></span>${done?'<span class="chip">Alındı</span>':`<button class="btn ${can?'gold':'alt'} sm" data-a="chestc" data-t="${i+1}" ${can?'':'disabled'}>${ok?((c.mine||0)>0?'Aç':'Önce balık tut'):'Kilitli'}</button>`}</div>`});
+ h+=`</div>${(c.top||[]).length?`<p class="muted" style="margin-top:6px">En çok tutanlar: ${c.top.map(x=>esc(x.nick||'Kaptan')+' '+num(x.n)).join(' · ')}</p>`:''}</div>`;return h}
+async function claimChest(t){if(!S.club||!online())return;try{const r=await Net.db.rpc('club_chest_claim',{cl:S.club.code,tier:+t});if(r==='ok'){const T=CHEST[t-1],m=Math.max(T.min,Math.round(perMinEarn()*T.m/1000)*1000);S.gems+=T.g;S.cash+=m;mark();hud();floatTxt('+'+T.g+' 💎');toast(`${T.n} sandık açıldı: ${T.g} elmas + ${money(m)}`)}else toast(r==='goal'?'Sandık henüz dolmadı':r==='nofish'?'Ödül için bu hafta en az 1 balık tutmalısın':r==='done'?'Bu sandığı zaten açtın':'Sandık açılamadı')}catch(e){toast('Sandık açılamadı, tekrar dene')}loadChest(true)}
+function clubFishAdd(){if(S&&S.club&&online()&&Net.db&&Net.db.rpc)Net.db.rpc('club_fish_add',{cl:S.club.code}).then(()=>{Net.chestT=0}).catch(()=>{})}
+setInterval(()=>{try{if(S&&!document.hidden)achCheck()}catch(e){}},15000);
 
 function boot(){
  let total=0;for(const m of MARINAS){CAP[m.id]=marinaCapacity(m);total+=CAP[m.id]}const cap=$('#capT');if(cap)cap.textContent=num(Math.round(total/1000))+'K+';
