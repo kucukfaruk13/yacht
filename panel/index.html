@@ -99,6 +99,7 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 .ib.demo{font-size:11px;font-weight:800;letter-spacing:.06em;padding:0 9px;color:var(--mut)}
 .ib.demo[aria-pressed=true]{background:#f5c45133;border-color:var(--gold);color:var(--gold)}
 .demobar{background:#f5c4511f;border:1px solid #f5c45155;color:#ffe3a1;border-radius:12px;padding:9px 12px;font-size:13px;margin-bottom:10px}
+.chips{display:flex;gap:6px;margin:2px 0 10px}.chip2{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer;min-height:36px}.chip2.on{color:var(--tx);border-color:var(--acc);background:#3fb6ff1f}
 .err{background:#ff6b6b22;border:1px solid #ff6b6b55;color:#ffb3b3;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #ffffff33;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -161,6 +162,7 @@ main{padding:14px;max-width:1100px;margin:0 auto}
    <button class="tab" data-t="pazar">yachtımdan.com</button>
    <button class="tab" data-t="sohbet">Sohbet</button>
    <button class="tab" data-t="oneri">Öneriler</button>
+   <button class="tab" data-t="birak">Bırakanlar</button>
   </nav>
  </header>
  <main id="main"><div class="empty"><span class="spin"></span> Yükleniyor…</div></main>
@@ -250,14 +252,14 @@ function fakeStats(){if(FK){FK.now=Date.now();return FK}
   wealth,boats:{total:ks.reduce((a,x)=>a+x.n,0),kinds:ks},players,marinas:mar,ilan:{open:il.filter(x=>x.st==='open').length,sold:il.filter(x=>x.st==='sold').length,volume:vol,list:il},
   clubs:4,chat,feedback};return FK}
 function fakePlayer(p){const R=rng(p.uid),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),kinds=['balikci','yelkenli','gulet','motoryat','katamaran','superyat'],nm=['Yakamoz','Mavi Rüya','Poyraz','Mercan','Deniz','Lodos','Ece','Rüzgar'];
- const boats=[];for(let i=0;i<Math.min(p.n,8);i++){const k=i===0?p._k:kinds[ri(0,i>3?5:3)];boats.push({name:nm[(i+ri(0,7))%nm.length],kind:k,len:k==='superyat'?ri(40,110):k==='balikci'?ri(7,18):ri(12,30),cond:ri(55,100),up:{motor:ri(0,3),gear:ri(0,3)},staff:new Array(ri(1,5)).fill(0),loc:R()<.75?{mid:(typeof MARINAS!=='undefined'?MARINAS[ri(0,20)].id:'sinop')}:null,trip:R()<.3})}
+ const boats=[];for(let i=0;i<Math.min(p.n||0,8);i++){const k=i===0?(p._k||'balikci'):kinds[ri(0,i>3?5:3)];boats.push({name:nm[(i+ri(0,7))%nm.length],kind:k,len:k==='superyat'?ri(40,110):k==='balikci'?ri(7,18):ri(12,30),cond:ri(55,100),up:{motor:ri(0,3),gear:ri(0,3)},staff:new Array(ri(1,5)).fill(0),loc:R()<.75?{mid:(typeof MARINAS!=='undefined'?MARINAS[ri(0,20)].id:'sinop')}:null,trip:R()<.3})}
  return{pub:null,auth:{created:new Date(Date.now()-ri(1,40)*864e5).toISOString()},save:{cash:Math.round(p.wealth*.15),gems:ri(20,400),stats:{trips:ri(5,400),earned:Math.round(p.wealth*.4)},playS:ri(20,3000)*60,home:boats[0]&&boats[0].loc?boats[0].loc.mid:'sinop',boats}}}
 
 async function load(first){if(loading)return;loading=true;$('liveTx').innerHTML='<span class="spin"></span>';
- if(DEMO){D=fakeStats();lastOk=Date.now();render();loading=false;$('liveDot').classList.remove('off');$('liveTx').textContent='örnek veri';return}
+ if(DEMO){D=fakeStats();if(!D.churn)D.churn=fakeChurn(D);lastOk=Date.now();render();loading=false;$('liveDot').classList.remove('off');$('liveTx').textContent='örnek veri';return}
  try{const{data,error}=await sb.rpc('panel_stats');
   if(error){if(/not_admin|42501|JWT|401|403/i.test((error.code||'')+error.message)){clearInterval(timer);if(PK){try{localStorage.removeItem('yacht-panel-key')}catch(e){}}await sb.auth.signOut();show('vLogin');$('lMsg').textContent=PK?'Link geçersiz, e-posta ve şifreyle gir.':'Bu hesabın panele yetkisi yok.';PK=null;return}throw error}
-  D=data;lastOk=Date.now();render()}
+  D=data;try{const c=await sb.rpc('panel_churn');if(!c.error&&c.data)D.churn=c.data.list||[]}catch(e){}lastOk=Date.now();render()}
  catch(e){if(first&&!D)$('main').innerHTML='<div class="err">Veriler alınamadı: '+esc(e.message||e)+'</div>'}
  finally{loading=false;const on=lastOk&&Date.now()-lastOk<70000;$('liveDot').classList.toggle('off',!on);$('liveTx').textContent=on?'canlı · '+new Date(lastOk).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'bağlantı yok'}}
 $('btnRef').onclick=()=>load();
@@ -309,6 +311,7 @@ function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active|
  else if(TAB==='sohbet'){
   h+=`<div class="card chat"><h3>Genel sohbet <small>son 40 mesaj</small></h3>${(D.chat||[]).length?D.chat.map(c=>`<div class="row"><div class="nm"><b><em>${esc(c.n||'?')}</em>${esc(c.m)}</b><small>${ago(c.t)}</small></div></div>`).join(''):'<div class="empty">Henüz mesaj yok.</div>'}</div>`;
  }
+ else if(TAB==='birak'){h+=churnHtml()}
  else if(TAB==='oneri'){
   const F=D.feedback||[];
   h+=`<div class="card chat"><h3>Oyuncu önerileri ve hata bildirimleri <small>${F.length}</small></h3>${F.length?F.map(f=>`<div class="row"><div class="nm"><b><em>${esc(f.nick||'?')}</em>${esc(f.m)}</b><small>${esc(FBK[f.k]||f.k||'')} · ${ago(f.t)}</small></div></div>`).join(''):'<div class="empty">Henüz öneri yok.</div>'}</div>`;
@@ -318,13 +321,36 @@ function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active|
 }
 $('main').onclick=e=>{const r=e.target.closest('[data-u]');if(r)openPlayer(r.dataset.u)};
 
+
+function fakeChurn(D){const R=rng('yacht-churn-3'),now=Date.now(),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),out=[];
+ for(const p of D.players){out.push({uid:p.uid,nick:p.nick,last:p.t,created:now-ri(2,40)*864e5,playS:Math.round(600+R()*9000),tutG:99,wealth:p.wealth,n:p.n,trips:ri(3,300),profile:true})}
+ const ex=['Kaptan 4821','Kaptan 1177','Kaptan 9034','Kaptan 3310','Kaptan 7702','Kaptan 5568','Kaptan 2245','Kaptan 6019','Kaptan 8840','Kaptan 4407','Kaptan 1593','Kaptan 3876'];
+ ex.forEach((n,i)=>{const stage=i%4;out.push({uid:'demo-x'+i,nick:stage===0?null:n,last:now-ri(3,20)*864e5,created:now-ri(5,30)*864e5,playS:stage===0?0:stage===1?ri(40,300):stage===2?ri(300,1500):ri(1800,7200),tutG:stage===1?ri(1,8):99,wealth:stage===0?null:ri(1,9)*1e5,n:stage===0?0:1,trips:stage===0?0:ri(0,6),profile:stage!==0})});
+ for(let i=0;i<9;i++)out.push({uid:'demo-g'+i,nick:null,last:now-ri(2,25)*864e5,created:now-ri(2,25)*864e5,playS:0,n:0,trips:0,profile:false});
+ return out.sort((a,b)=>b.last-a.last)}
+let CHD=3;
+function churnHtml(){const L=D.churn||[],now=Date.now(),lim=CHD*864e5,gone=L.filter(x=>x.last&&now-x.last>=lim),act=L.length-gone.length,rate=L.length?Math.round(100*gone.length/L.length):0;
+ const st=x=>!x.profile?0:(x.tutG!=null&&x.tutG<99&&x.tutG>=0)?1:((x.playS||0)<1800?2:3);
+ const NM=['Hikayede / ilk ekranda bıraktı','Öğreticide bıraktı','Öğreticiden sonra, 30 dk içinde','30 dk’dan fazla oynayıp bıraktı'];
+ const cnt=[0,0,0,0];gone.forEach(x=>cnt[st(x)]++);const mx=Math.max(1,...cnt);
+ const avg=gone.length?Math.round(gone.reduce((a,x)=>a+(x.playS||0),0)/gone.length/60):0;
+ let h=`<p class="note" style="margin:0 0 10px">Oyunu telefondan silen oyuncuyu tam olarak bilemeyiz. Burada seçtiğin süre boyunca oyuna hiç girmeyenler gösteriliyor.</p>`;
+ h+=`<div class="chips" role="group" aria-label="Süre">${[3,7,14,30].map(d=>`<button type="button" class="chip2${d===CHD?' on':''}" data-chd="${d}" aria-pressed="${d===CHD}">${d} gün</button>`).join('')}</div>`;
+ h+=`<div class="grid">${kpi(CHD+'+ gündür girmeyen',num(gone.length),'toplam '+num(L.length)+' hesaptan')}${kpi('Bırakma oranı','%'+rate,'aktif kalan '+num(act))}${kpi('Profil açmadan çıkan',num(cnt[0]),'hikayede bıraktı')}${kpi('Ort. oynama süresi',num(avg)+' dk','bırakanların')}</div>`;
+ h+=`<div class="card"><h3>Nerede bıraktılar <small>${num(gone.length)} kişi</small></h3>${NM.map((n,i)=>`<div class="row"><div class="nm"><b>${n}</b><div class="bar"><i style="width:${100*cnt[i]/mx}%"></i></div></div><div class="val">${num(cnt[i])}<small>%${gone.length?Math.round(100*cnt[i]/gone.length):0}</small></div></div>`).join('')}</div>`;
+ const tg={};gone.filter(x=>st(x)===1).forEach(x=>{tg[x.tutG]=(tg[x.tutG]||0)+1});const tk=Object.keys(tg).sort((a,b)=>a-b);
+ if(tk.length)h+=`<div class="card"><h3>Öğreticide hangi adımda <small>13 adım</small></h3>${tk.map(k=>`<div class="row"><div class="nm"><b>${+k+1}. adım</b></div><div class="val">${num(tg[k])}</div></div>`).join('')}</div>`;
+ h+=`<div class="card"><h3>Bırakanlar <small>son görülmeye göre</small></h3>${gone.length?gone.slice(0,200).map(x=>{const tap=x.profile&&x.uid;const inner=`<div class="nm"><b>${esc(x.nick||'İsimsiz kaptan')}</b><small>${['Profil yok','Öğretici '+((x.tutG|0)+1)+'/13','Öğretici bitti','Öğretici bitti'][st(x)]} · ${num((x.playS||0)/60)} dk oynadı · ${num(x.trips||0)} sefer</small></div><div class="val">${ago(x.last)}<small>${x.created?'kayıt '+ago(x.created):''}</small></div>`;return tap?`<button type="button" class="row tap" data-u="${esc(x.uid)}">${inner}</button>`:`<div class="row">${inner}</div>`}).join(''):'<div class="empty">Bu sürede oyunu bırakan yok.</div>'}</div>`;
+ return h}
+$('main').addEventListener('click',e=>{const c=e.target.closest('[data-chd]');if(c){CHD=+c.dataset.chd;render()}});
+
 // ---------- oyuncu detayı ----------
 let lastF=null;
 function modal(h){if($('mod').classList.contains('hide'))lastF=document.activeElement;$('sheet').innerHTML=h;$('mod').classList.remove('hide');$('sheet').focus()}
 function closeM(){$('mod').classList.add('hide');if(lastF&&lastF.focus){try{lastF.focus()}catch(e){}}}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mod').classList.contains('hide'))closeM()});
 $('mod').onclick=e=>{if(e.target.id==='mod'||e.target.closest('.x'))closeM()};
-async function openPlayer(uid){const p=(D.players||[]).find(x=>x.uid===uid)||{};
+async function openPlayer(uid){const p=(D.players||[]).find(x=>x.uid===uid)||(D.churn||[]).find(x=>x.uid===uid)||{uid};
  modal(`<h2>${esc(p.nick||'Oyuncu')}<button class="x" aria-label="Kapat">✕</button></h2><div class="empty"><span class="spin"></span></div>`);
  const{data,error}=DEMO?{data:fakePlayer(p),error:null}:await sb.rpc('panel_player',{p:uid});
  if(error){modal(`<h2>${esc(p.nick||'Oyuncu')}<button class="x" aria-label="Kapat">✕</button></h2><div class="err">${esc(error.message)}</div>`);return}
