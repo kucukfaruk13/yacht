@@ -439,7 +439,7 @@ function deco(){if(DECO)return DECO;const R=rng('deco'),a=[];
  for(const[lo,la,k]of FORESTS){const n=Math.round(26*k);for(let i=0;i<n;i++){const an=R()*7,rr2=Math.sqrt(R())*38*k,x=proj(lo,la)[0]+Math.cos(an)*rr2*1.3,y=proj(lo,la)[1]+Math.sin(an)*rr2;a.push({x,y,s:1.6+R()*1.3,t:R()<.6?'pine':'oak'})}}
  for(const m of MARINAS){for(let i=0;i<4;i++){const[bx,by]=m.pos;a.push({x:bx-m.sea[0]*(6+R()*10)+(R()-.5)*14,y:by-m.sea[1]*(6+R()*10)+(R()-.5)*14,s:1.1+R()*.7,t:'palm'})}}
  DECO=a;return a}
-const TR_GREENS=[[27.3,41.4,1.3,'rgba(186,222,140,1)'],[30.2,40.5,1.4,'rgba(150,201,110,1)'],[27.8,38.6,1.5,'rgba(176,216,128,1)'],[29.8,37.6,1.6,'rgba(158,205,112,1)'],[32.5,39.5,2.2,'rgba(196,224,146,1)'],[33.0,37.4,1.6,'rgba(170,210,122,1)'],[35.4,36.9,1.1,'rgba(140,196,100,1)'],[35.5,41.0,1.7,'rgba(112,178,86,1)'],[39.5,40.8,1.7,'rgba(98,166,78,1)'],[36.5,39.3,1.8,'rgba(182,218,134,1)'],[39.5,38.8,1.8,'rgba(160,206,116,1)'],[42.5,39.6,1.9,'rgba(138,192,100,1)'],[41.5,37.6,1.6,'rgba(190,222,142,1)'],[43.8,37.5,1.2,'rgba(124,184,92,1)'],[31.5,41.2,1.2,'rgba(120,184,90,1)']];
+const TR_GREENS=[[27.3,41.4,1.3,'rgba(211,235,177,1)'],[30.2,40.5,1.4,'rgba(195,225,164,1)'],[27.8,38.6,1.5,'rgba(207,232,172,1)'],[29.8,37.6,1.6,'rgba(199,227,165,1)'],[32.5,39.5,2.2,'rgba(216,236,180,1)'],[33.0,37.4,1.6,'rgba(204,229,169,1)'],[35.4,36.9,1.1,'rgba(191,223,159,1)'],[35.5,41.0,1.7,'rgba(178,215,153,1)'],[39.5,40.8,1.7,'rgba(172,209,150,1)'],[36.5,39.3,1.8,'rgba(210,233,175,1)'],[39.5,38.8,1.8,'rgba(200,227,167,1)'],[42.5,39.6,1.9,'rgba(190,221,159,1)'],[41.5,37.6,1.6,'rgba(213,235,178,1)'],[43.8,37.5,1.2,'rgba(183,218,156,1)'],[31.5,41.2,1.2,'rgba(182,218,155,1)']];
 function drawMapStatic(T){
  const c=cx,s=V.cam.s,P=paths();
  c.fillStyle='#3aaed3';c.fillRect(0,0,W,H);
@@ -458,12 +458,12 @@ function drawMapStatic(T){
  c.fillStyle='#bcdb8d';c.fill(P.isl);c.fillStyle='#c0de91';c.fill(P.cy);
  c.strokeStyle='rgba(95,130,70,.7)';c.lineWidth=1/s;for(const q of P.cty)c.stroke(q.p);c.stroke(P.isl);c.stroke(P.cy);
  // Türk adaları
- c.fillStyle='#c9e8a0';c.fill(P.islTr);c.strokeStyle='rgba(120,150,85,.5)';c.stroke(P.islTr);
+ c.fillStyle='#d6edb8';c.fill(P.islTr);c.strokeStyle='rgba(120,150,85,.5)';c.stroke(P.islTr);
  // Türkiye: sade, temiz yeşil; kıyı kuşağı biraz daha canlı
  c.save();c.clip(P.tr);
- c.fillStyle='#a9d184';c.fill(P.tr);
+ c.fillStyle='#cde7ae';c.fill(P.tr);
  for(const[lo,la,r,col]of TR_GREENS){const[x,y]=proj(lo,la),rr=r*Math.abs(proj(lo+1,la)[0]-x),g=c.createRadialGradient(x,y,0,x,y,rr);g.addColorStop(0,col);g.addColorStop(.6,col.replace(/,[\d.]+\)$/,',.55)'));g.addColorStop(1,col.replace(/,[\d.]+\)$/,',0)'));c.fillStyle=g;c.fillRect(x-rr,y-rr,rr*2,rr*2)}
- c.strokeStyle='rgba(205,236,160,.85)';c.lineWidth=22;c.stroke(P.tr);c.strokeStyle='rgba(222,244,186,.9)';c.lineWidth=8;c.stroke(P.tr);
+ c.strokeStyle='rgba(224,243,196,.85)';c.lineWidth=22;c.stroke(P.tr);c.strokeStyle='rgba(236,248,214,.9)';c.lineWidth=8;c.stroke(P.tr);
  c.restore();
  c.strokeStyle='rgba(118,152,82,.75)';c.lineWidth=1.4/s;c.stroke(P.tr);
  // sınırlar: komşular arası kesikli gri, Türkiye sınırı belirgin
