@@ -140,6 +140,46 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 #menuBtn{width:44px;height:44px}
 #rankBtn{width:44px;height:44px;top:calc(env(safe-area-inset-top) + 172px)}
 .search input[type=text]{border:0;height:100%;padding:0;background:none;width:auto}
+
+/* balık tutma, albüm, giriş serisi, yarış */
+.fgbar{position:relative;height:22px;border-radius:12px;background:#dfe8ee;margin-top:12px;overflow:hidden}
+.fgbar .z{position:absolute;top:0;bottom:0;background:#3ddc97;border-radius:8px}
+.fgbar .n{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#0d2b3a;border-radius:3px;box-shadow:0 0 0 2px #fff}
+.fishcard{display:inline-block;border:3px solid;border-radius:20px;padding:10px 16px;background:radial-gradient(circle,#e9f6ff 0,#cfe6f5 100%)}
+.rar{display:inline-block;color:#fff;font-weight:900;font-size:12px;padding:3px 10px;border-radius:999px;margin-top:8px;letter-spacing:.03em}
+.fgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}
+.fcell{position:relative;background:#f2f7fa;border:2px solid;border-radius:12px;padding:4px 2px 6px;text-align:center;min-width:0}
+.fcell.no{background:#e6edf2}
+.fcell small{display:block;font-size:10px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.fcell i{position:absolute;top:2px;right:4px;font-style:normal;font-size:10px;font-weight:900;color:var(--mute)}
+.fcell svg{width:100%;height:auto}
+.skgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.skd{position:relative;background:#f1f6f9;border:2px solid #dce7ee;border-radius:14px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px;min-width:0}
+.skd small{font-size:11px;color:var(--mute);font-weight:800}.skd b{font-size:22px}.skd span{font-size:11px;font-weight:800;line-height:1.15;word-break:break-word}
+.skd.today{border-color:#f0a92b;background:#fff6dc;box-shadow:0 0 0 3px #f0a92b33}
+.skd.done{opacity:.6}.skd.done i{position:absolute;top:4px;right:6px;font-style:normal;color:#18a058;font-weight:900}
+.skd:last-child{grid-column:span 2}
+#fishBtn{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom) + 132px);z-index:4;min-width:52px;height:52px;border-radius:16px;border:0;background:#18a8a0;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 14px rgba(0,40,60,.35);cursor:pointer;animation:fishp 1.6s ease-in-out infinite}
+#fishBtn[hidden]{display:none}
+#fishBtn b{font-size:14px;background:#fff;color:#0d6f69;border-radius:999px;padding:0 6px;margin-left:2px}
+@keyframes fishp{50%{transform:translateY(-3px)}}
+#raceBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 124px);z-index:5;border:0;border-radius:999px;background:linear-gradient(90deg,#ff7a3c,#ff4f6d);color:#fff;font-weight:900;font-size:14px;padding:10px 16px;min-height:44px;box-shadow:0 4px 14px rgba(120,20,30,.35);cursor:pointer;white-space:nowrap}
+#raceBar[hidden]{display:none}
+#raceOv{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#0b4f7a,#0a2e4a);color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 14px);overscroll-behavior:contain}
+.rv-top{display:flex;justify-content:space-between;align-items:center;font-size:20px}
+.rv-top .ib{background:rgba(255,255,255,.15);color:#fff}
+.rv-info{margin:10px 0;font-size:15px;opacity:.95;min-height:22px}
+.rv-lanes{flex:1;display:flex;flex-direction:column;gap:8px;overflow:auto}
+.rv-lane{position:relative;height:46px;border-radius:12px;background:rgba(255,255,255,.08);border-right:4px dashed rgba(255,255,255,.6);overflow:hidden;flex:none}
+.rv-lane.me{background:rgba(255,214,90,.18)}
+.rv-name{position:absolute;left:8px;top:3px;font-size:11px;font-weight:800;opacity:.85;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-boat{position:absolute;bottom:2px;font-size:26px;transition:left .18s linear}
+.rv-res{display:flex;gap:8px;align-items:baseline;background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}.rv-res.me{background:rgba(255,214,90,.22)}.rv-res small{margin-left:auto;opacity:.8}
+.rv-prize{font-size:12px;opacity:.8;text-align:center;margin:8px 0}
+.rv-tap{border:0;border-radius:22px;min-height:96px;font-size:26px;font-weight:900;color:#fff;background:linear-gradient(180deg,#ffb23f,#ff7a1a);box-shadow:0 6px 0 #c4520c;touch-action:manipulation;-webkit-user-select:none;user-select:none;cursor:pointer}
+.rv-tap:disabled{opacity:.55;box-shadow:none}
+.rv-tap.hit{transform:translateY(3px);box-shadow:0 3px 0 #c4520c}
+@media(prefers-reduced-motion:reduce){#fishBtn{animation:none}.rv-boat{transition:none}}
 </style>
 </head>
 <body>
@@ -221,7 +261,8 @@ button,a,input,select,textarea,label{touch-action:manipulation}
   <button id="findBtn" aria-label="Teknelerim"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Teknelerim</button>
   <div id="hint" hidden></div>
   <div id="pickBar" hidden><span id="pickTxt"></span><button class="btn alt" data-a="pickauto">Otomatik</button><button class="btn alt" data-a="pickcancel">İptal</button></div>
-  <div id="toasts" aria-live="polite"></div>
+  <button id="raceBar" data-a="race" hidden></button><button id="fishBtn" data-a="fishnext" aria-label="Balık tut" hidden></button>
+<div id="toasts" aria-live="polite"></div>
   <section id="sheet" class="sheet" aria-label="Panel">
    <button class="grab" id="grab" aria-label="Paneli büyüt veya küçült"></button>
    <div class="sh-head"><button class="ib" id="shBack" hidden aria-label="Geri"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="sh-title"><h2 id="shTitle"></h2><p id="shSub"></p></div><button class="ib" id="shSize" aria-label="Paneli büyüt"><svg class="ic" viewBox="0 0 24 24"><path class="up" d="M6 15l6-6 6 6"/><path class="dn" d="M6 9l6 6 6-6"/></svg></button><button class="ib" id="shClose" aria-label="Kapat"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>

@@ -98,7 +98,7 @@ window.SBDB={
     if(!window.supabase||!window.supabase.createClient)return null;
     if(!ready)ready=signIn().catch(e=>{ready=null;throw e});
     await ready;
-    if(name==='db')return{doc:p=>new Doc(p),collection:c=>new Query(c),rpc:async(fn,args)=>{const{data,error}=await run(()=>client().rpc(fn,args||{}));if(error)throw fail(error);return data}};
+    if(name==='db')return{doc:p=>new Doc(p),collection:c=>new Query(c),rpc:async(fn,args)=>{const{data,error}=await run(()=>client().rpc(fn,args||{}));if(error)throw fail(error);return data},channel:n=>client().channel(n,{config:{broadcast:{self:false}}}),unchannel:c=>{try{client().removeChannel(c)}catch(e){}}};
     if(name==='user')return{id:async()=>uid};
     return null;
   }
