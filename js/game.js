@@ -206,7 +206,15 @@ function adopt(srv){
  let sv=null;try{sv=srv&&srv.s?fixSave(JSON.parse(srv.s)):null}catch(e){}
  if(sv){if(S&&S.uid===Net.uid&&S.t>sv.t){saveServer()}else{const was=!!S;S=sv;S.uid=Net.uid;afterLoad(was,true)}}
  else if(S){S.uid=Net.uid;saveServer();publish();for(const b of S.boats)if(b.loc)syncSlot(b)}
+ setTimeout(netExtras,1500);
 }
+function netExtras(){if(!online()||!Net.db||!Net.db.rpc)return;Net.visited=1;Net.db.rpc('log_visit').catch(()=>{Net.visited=0});claimGifts()}
+setInterval(()=>{if(!document.hidden&&!Net.visited)netExtras()},15000);
+async function claimGifts(){if(!online()||!Net.db||!Net.db.rpc||Net.gBusy)return;Net.gBusy=1;try{const r=await Net.db.rpc('claim_gifts');if(Array.isArray(r)&&r.length&&S){let c=0,g=0;const notes=[];for(const x of r){c+=Math.max(0,Math.round(+x.cash||0));g+=Math.max(0,Math.round(+x.gems||0));if(x.note)notes.push(String(x.note).slice(0,80))}
+ S.cash+=c;S.gems+=g;mark();saveServer();hud();const parts=[c?money(c):'',g?`${g} elmas`:''].filter(Boolean).join(' ve ');
+ if($('#modal').hidden)modal(`<div style="text-align:center"><div style="font-size:44px;line-height:1.1" aria-hidden="true">🎁</div><h3>Hediye geldi!</h3><p>${esc(parts)} hesabına eklendi.</p>${notes.map(n=>`<p class="muted">“${esc(n)}”</p>`).join('')}<div class="row end"><button class="btn" data-a="mclose">Harika</button></div></div>`);else toast(`🎁 Hediye: ${parts}`)}}catch(e){}Net.gBusy=0}
+setInterval(()=>{if(!document.hidden)claimGifts()},60000);
+{let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>10*60000)netExtras();else claimGifts();hidAt=0})}
 function saveServer(){if(!online())return;const body={s:JSON.stringify(S),t:S.t,v:1};q(()=>Net.db.doc('data/users/'+Net.uid+'/save').set(body)).then(()=>{Net.lastSave=now()})}
 function pubDoc(){const bs=S.boats.slice().sort((a,b)=>b.len-a.len);const top=bs[0];return{nick:S.nick,fm:totalFame(),lux:Object.keys(S.lux||{}).slice(0,20),fr:(S.fr||[]).slice(0,200),tx:(S.tx||[]).filter(x=>now()-x.t<7*864e5).slice(-30),club:S.club?S.club.name:'',vip:vipOn()?S.vip:0,wealth:wealth(),ipm:Math.round(totalIpm()),n:S.boats.length,top:top?{name:top.name,kind:top.kind,len:top.len}:null,boats:bs.slice(0,24).map(b=>Object.assign(lean(b),{loc:b.loc?{mid:b.loc.mid,sec:b.loc.sec,slot:b.loc.slot}:null,home:b.home})),shares:Object.keys(S.shares).filter(k=>S.shares[k]>0).slice(0,40).map(k=>{const[m,z]=k.split('|');return{m,z,n:S.shares[k]}}),t:now()}}
 function publish(){if(!online())return;const d=pubDoc();q(()=>Net.db.doc('players/'+Net.uid).set(d)).then(()=>{Net.lastPub=now();Net.pubW=d.wealth})}

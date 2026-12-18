@@ -100,6 +100,8 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 .ib.demo[aria-pressed=true]{background:#f5c45133;border-color:var(--gold);color:var(--gold)}
 .demobar{background:#f5c4511f;border:1px solid #f5c45155;color:#ffe3a1;border-radius:12px;padding:9px 12px;font-size:13px;margin-bottom:10px}
 .chips{display:flex;gap:6px;margin:2px 0 10px}.chip2{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer;min-height:36px}.chip2.on{color:var(--tx);border-color:var(--acc);background:#3fb6ff1f}
+.gform{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.gform label{display:block}.gform span{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}.gform input{width:100%;background:#0b1a2d;border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:16px;outline:none}.gform input:focus{border-color:var(--acc)}.gform .full{grid-column:1/-1}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-top:4px}
 .err{background:#ff6b6b22;border:1px solid #ff6b6b55;color:#ffb3b3;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:10px}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid #ffffff33;border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -158,6 +160,7 @@ main{padding:14px;max-width:1100px;margin:0 auto}
   <nav class="tabs" id="tabs" aria-label="Bölümler">
    <button class="tab on" data-t="genel">Genel</button>
    <button class="tab" data-t="oyuncu">Oyuncular</button>
+   <button class="tab" data-t="analiz">Analiz</button>
    <button class="tab" data-t="eko">Ekonomi</button>
    <button class="tab" data-t="pazar">yachtımdan.com</button>
    <button class="tab" data-t="sohbet">Sohbet</button>
@@ -256,10 +259,10 @@ function fakePlayer(p){const R=rng(p.uid),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),ki
  return{pub:null,auth:{created:new Date(Date.now()-ri(1,40)*864e5).toISOString()},save:{cash:Math.round(p.wealth*.15),gems:ri(20,400),stats:{trips:ri(5,400),earned:Math.round(p.wealth*.4)},playS:ri(20,3000)*60,home:boats[0]&&boats[0].loc?boats[0].loc.mid:'sinop',boats}}}
 
 async function load(first){if(loading)return;loading=true;$('liveTx').innerHTML='<span class="spin"></span>';
- if(DEMO){D=fakeStats();if(!D.churn)D.churn=fakeChurn(D);lastOk=Date.now();render();loading=false;$('liveDot').classList.remove('off');$('liveTx').textContent='örnek veri';return}
+ if(DEMO){D=fakeStats();if(!D.churn)D.churn=fakeChurn(D);if(!D.vis)D.vis=fakeVis(D);lastOk=Date.now();render();loading=false;$('liveDot').classList.remove('off');$('liveTx').textContent='örnek veri';return}
  try{const{data,error}=await sb.rpc('panel_stats');
   if(error){if(/not_admin|42501|JWT|401|403/i.test((error.code||'')+error.message)){clearInterval(timer);if(PK){try{localStorage.removeItem('yacht-panel-key')}catch(e){}}await sb.auth.signOut();show('vLogin');$('lMsg').textContent=PK?'Link geçersiz, e-posta ve şifreyle gir.':'Bu hesabın panele yetkisi yok.';PK=null;return}throw error}
-  D=data;try{const c=await sb.rpc('panel_churn');if(!c.error&&c.data)D.churn=c.data.list||[]}catch(e){}lastOk=Date.now();render()}
+  D=data;try{const c=await sb.rpc('panel_churn');if(!c.error&&c.data)D.churn=c.data.list||[]}catch(e){}try{const v=await sb.rpc('panel_visits');if(!v.error&&v.data)D.vis=v.data}catch(e){}lastOk=Date.now();render()}
  catch(e){if(first&&!D)$('main').innerHTML='<div class="err">Veriler alınamadı: '+esc(e.message||e)+'</div>'}
  finally{loading=false;const on=lastOk&&Date.now()-lastOk<70000;$('liveDot').classList.toggle('off',!on);$('liveTx').textContent=on?'canlı · '+new Date(lastOk).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'bağlantı yok'}}
 $('btnRef').onclick=()=>load();
@@ -312,6 +315,7 @@ function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active|
   h+=`<div class="card chat"><h3>Genel sohbet <small>son 40 mesaj</small></h3>${(D.chat||[]).length?D.chat.map(c=>`<div class="row"><div class="nm"><b><em>${esc(c.n||'?')}</em>${esc(c.m)}</b><small>${ago(c.t)}</small></div></div>`).join(''):'<div class="empty">Henüz mesaj yok.</div>'}</div>`;
  }
  else if(TAB==='birak'){h+=churnHtml()}
+ else if(TAB==='analiz'){h+=analizHtml()}
  else if(TAB==='oneri'){
   const F=D.feedback||[];
   h+=`<div class="card chat"><h3>Oyuncu önerileri ve hata bildirimleri <small>${F.length}</small></h3>${F.length?F.map(f=>`<div class="row"><div class="nm"><b><em>${esc(f.nick||'?')}</em>${esc(f.m)}</b><small>${esc(FBK[f.k]||f.k||'')} · ${ago(f.t)}</small></div></div>`).join(''):'<div class="empty">Henüz öneri yok.</div>'}</div>`;
@@ -344,6 +348,37 @@ function churnHtml(){const L=D.churn||[],now=Date.now(),lim=CHD*864e5,gone=L.fil
  return h}
 $('main').addEventListener('click',e=>{const c=e.target.closest('[data-chd]');if(c){CHD=+c.dataset.chd;render()}});
 
+
+function bars(arr,o){o=o||{};if(!arr||!arr.length)return'';const W=600,H=o.h||160,p=22,mx=Math.max(1,...arr.map(a=>a.n)),bw=(W-p)/arr.length,ev=o.every||1;
+ let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(o.label||'grafik')}" style="height:${H}px">`;
+ arr.forEach((a,i)=>{const h=(H-p-18)*a.n/mx,x=p/2+i*bw+Math.min(3,bw*.12),w=bw-Math.min(6,bw*.24),y=H-p-h,hl=o.hl&&o.hl(a,i);
+  s+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,1.5)}" rx="${Math.min(3,w/3)}" fill="${hl?'#3ddc97':(o.col||'#3fb6ff')}"><title>${esc(a.d)}: ${esc(o.fmt?o.fmt(a):a.n)}</title></rect>`;
+  if(a.n&&(o.vals!==false)&&(arr.length<=16||i%ev===0))s+=`<text x="${x+w/2}" y="${y-4}" fill="#e8f0fa" font-size="${arr.length>16?10:12}" text-anchor="middle">${esc(o.fmt?o.fmt(a):a.n)}</text>`;
+  if(i%ev===0)s+=`<text x="${x+w/2}" y="${H-5}" fill="#8ea6c4" font-size="11" text-anchor="middle">${esc(a.d)}</text>`});
+ return s+'</svg>'}
+const FREQ_L=['Günde 1’den az','Günde 1','Günde 2-3','Günde 4-6','Günde 7+'];
+function analizHtml(){const v=D.vis||{},fq=v.freq||[0,0,0,0,0],tot=fq.reduce((a,b)=>a+b,0),hr=v.hours||new Array(24).fill(0),afk=v.afk||[];let h='';
+ h+=`<div class="grid">${kpi('Son 7 gün giriş',num(v.visits7||0),'oturum')}${kpi('Giren oyuncu',num(v.players7||0),'son 7 gün')}${kpi('Kişi başı',(v.players7?(v.visits7/v.players7/7).toFixed(1).replace('.',','):'0')+' / gün','ortalama giriş')}${kpi('En yoğun saat',(()=>{const m=Math.max(...hr);return m?String(hr.indexOf(m)).padStart(2,'0')+':00':'—'})(),'İstanbul saati')}</div>`;
+ h+=`<div class="card"><h3>Giriş sıklığı <small>son 7 gün · oyuncuların yüzdesi</small></h3>${tot?bars(fq.map((n,i)=>({d:FREQ_L[i].replace('Günde ',''),n:Math.round(100*n/tot),c:n})),{label:'Giriş sıklığı',fmt:a=>'%'+a.n,col:'#7c8cff'}):'<div class="empty">Henüz giriş kaydı yok. Oyuncular oyuna girdikçe dolacak.</div>'}<div class="lg">${FREQ_L.map((l,i)=>`<span>${l}: <b>${num(fq[i])}</b> kişi</span>`).join('')}</div></div>`;
+ const mh=Math.max(...hr);h+=`<div class="card"><h3>Günün saatlerine göre yoğunluk <small>son 7 gün · giriş sayısı</small></h3>${mh?bars(hr.map((n,i)=>({d:String(i).padStart(2,'0'),n})),{label:'Saatlik yoğunluk',every:3,vals:false,hl:a=>a.n===mh}):'<div class="empty">Henüz giriş kaydı yok.</div>'}<p class="note" style="margin-top:6px">Yeşil çubuk en yoğun saat. Etkinlik ve duyuruları bu saatlere koy.</p></div>`;
+ const at=afk.reduce((a,x)=>a+x.n,0),last=afk.length-1;
+ h+=`<div class="card"><h3>O günden beri girmeyenler <small>son 30 gün</small></h3>${at?bars(afk,{label:'AFK oyuncular',every:5,hl:(a,i)=>i===last,col:'#ff9f5a',fmt:a=>a.n}):'<div class="empty">Henüz veri yok.</div>'}<p class="note" style="margin-top:6px">Her çubuk, o gün son kez oyuna girip bir daha girmeyen oyuncu sayısı. En sağdaki yeşil çubuk bugün girenler. Sola doğru gittikçe daha uzun süredir AFK olanlar.</p></div>`;
+ const G=v.gifts||[];h+=`<div class="card"><h3>Son gönderilen hediyeler <small>${G.length}</small></h3>${G.length?G.map(g=>`<div class="row"><div class="nm"><b>${esc(g.nick||'Oyuncu')}</b><small>${g.note?'“'+esc(g.note)+'” · ':''}${ago(g.t)}</small></div><div class="val">${g.cash?tl(g.cash):''}${g.cash&&g.gems?' · ':''}${g.gems?'💎 '+num(g.gems):''}<small>${g.claimed?'alındı':'bekliyor'}</small></div></div>`).join(''):'<div class="empty">Henüz hediye gönderilmedi. Oyuncular sekmesinden bir oyuncuya dokunup gönderebilirsin.</div>'}</div>`;
+ return h}
+function fakeVis(D){const R=rng('yacht-vis-5'),ri=(a,b)=>a+Math.floor(R()*(b-a+1));const prof=[2,1,1,1,1,2,4,7,9,10,11,13,15,13,12,13,15,18,22,27,30,26,16,7];
+ const hours=prof.map(x=>Math.round(x*ri(2,3)));const freq=[14,17,11,6,2];const afk=[];const now=Date.now();
+ for(let i=29;i>=0;i--){const d=new Date(now-i*864e5);afk.push({d:String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'),n:i===0?ri(30,40):Math.max(0,Math.round(7*Math.exp(-i/9)+R()*3-1))})}
+ const gifts=[{nick:'Lodos',cash:5e6,gems:50,note:'Turnuva ödülü',t:now-36e5,claimed:true},{nick:'Ece',cash:0,gems:20,note:'Hata bildirimi için teşekkürler',t:now-8e6,claimed:false}];
+ return{hours,freq,players7:50,visits7:hours.reduce((a,b)=>a+b,0),afk,gifts}}
+function giftForm(uid){if(!uid||String(uid).startsWith('demo'))return`<div class="card"><h3>Para ve elmas gönder</h3><p class="note">Örnek veride hediye gönderilemez. Gerçek veriye geçip bir oyuncu seç.</p></div>`;
+ return`<form class="card" id="gF" data-u="${esc(uid)}"><h3>Para ve elmas gönder <small>oyuncu bir sonraki girişte alır</small></h3><div class="gform"><label><span>Para (₺)</span><input id="gC" name="cash" inputmode="numeric" autocomplete="off" placeholder="ör. 1000000…" ></label><label><span>Elmas</span><input id="gG" name="gems" inputmode="numeric" autocomplete="off" placeholder="ör. 50…"></label><label class="full"><span>Not (oyuncu görür, isteğe bağlı)</span><input id="gN" name="note" maxlength="80" autocomplete="off" placeholder="ör. Turnuva ödülü…"></label></div><button class="btn" id="gB" style="margin-top:10px">Gönder</button><div class="msg" id="gM" role="status" aria-live="polite"></div></form>`}
+async function giftSubmit(e){e.preventDefault();const f=e.target,m=$('gM'),b=$('gB'),c=Math.round(+($('gC').value||'0').replace(/[^\d]/g,'')),g=Math.round(+($('gG').value||'0').replace(/[^\d]/g,'')),n=$('gN').value.trim();m.className='msg';
+ if(!(c>0||g>0)){m.textContent='Para ya da elmas yaz.';$('gC').focus();return}if(c>1e12||g>100000){m.textContent='En fazla ₺1 T ve 100.000 elmas gönderebilirsin.';return}
+ if(!f._sure){f._sure=1;b.textContent=`Onayla: ${c?tl(c):''}${c&&g?' + ':''}${g?num(g)+' elmas':''} gönder`;m.textContent='Bir kez daha bas, gönderilsin.';return}
+ b.disabled=true;b.innerHTML='<span class="spin"></span> Gönderiliyor…';try{const{data,error}=await sb.rpc('panel_gift',{p:f.dataset.u,cash:c,gems:g,note:n||null});if(error)throw error;if(data!=='ok')throw new Error(data==='nouser'?'Oyuncu bulunamadı':'Değerler geçersiz');
+  m.className='msg ok';m.textContent='Gönderildi. Oyuncu bir sonraki girişte alacak.';f._sure=0;$('gC').value=$('gG').value=$('gN').value='';b.textContent='Gönder';load()}catch(err){m.textContent='Olmadı: '+(err.message||err);b.textContent='Gönder';f._sure=0}finally{b.disabled=false}}
+document.addEventListener('submit',e=>{if(e.target&&e.target.id==='gF')giftSubmit(e)});
+
 // ---------- oyuncu detayı ----------
 let lastF=null;
 function modal(h){if($('mod').classList.contains('hide'))lastF=document.activeElement;$('sheet').innerHTML=h;$('mod').classList.remove('hide');$('sheet').focus()}
@@ -364,6 +399,7 @@ async function openPlayer(uid){const p=(D.players||[]).find(x=>x.uid===uid)||(D.
   <div><span>Ana marina</span><b>${esc(marName(s.home))}</b></div><div><span>Kulüp</span><b>${esc(p.club||pub.club||'—')}</b></div>
   <div><span>Hesap açılışı</span><b>${au.created?dt(Date.parse(au.created)):'—'}</b></div><div><span>Son görülme</span><b>${ago(p.t||pub.t)}</b></div></div>`;
  h+=`<div class="card"><h3>Tekneleri <small>${boats.length}</small></h3>${boats.length?boats.map(b=>`<div class="row"><div class="nm"><b>${esc(b.name)}${b.trip?'<span class="pill open">seferde</span>':''}</b><small>${esc(kindName(b.kind))} · ${String(Math.round((+b.len||0)*10)/10).replace('.',',')} m · bakım %${num(b.cond)}${b.loc?' · '+esc(marName(b.loc.mid)):''}</small></div><div class="val">${(b.staff||[]).length} 👤<small>motor ${b.up&&b.up.motor||0} · ekipman ${b.up&&b.up.gear||0}</small></div></div>`).join(''):'<div class="empty">Kayıt bulunamadı.</div>'}</div>`;
+ h+=giftForm(DEMO?'demo':uid);
  $('sheet').innerHTML=h}
 
 // ---------- hesap ----------
