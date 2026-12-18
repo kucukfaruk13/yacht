@@ -179,7 +179,7 @@ function statusOf(b){if(b.trip){if(now()>=b.trip.end)return{k:'ready',t:'Döndü
 function fleetValue(){return S.boats.reduce((a,b)=>a+boatValue(b),0)}
 
 /* ================= KAYIT & AĞ ================= */
-const LSK='yacht.v2';setInterval(()=>{if(S&&!document.hidden&&$('#splash')&&$('#splash').hidden&&(S.playS||0)<FAST_S+5){S.playS=(S.playS||0)+1;if(S.playS===FAST_S){toast('Hızlı başlangıç bitti; süreler artık normal');refreshSheet()}}},1000);
+const LSK='yacht.v2';setInterval(()=>{if(S&&!document.hidden&&$('#splash')&&$('#splash').hidden){S.playS=(S.playS||0)+1;if(S.playS===FAST_S){toast('Hızlı başlangıç bitti; süreler artık normal');refreshSheet()}}},1000);
 function loadLocal(){try{const s=localStorage.getItem(LSK);return s?fixSave(JSON.parse(s)):null}catch(e){return null}}
 function saveLocal(){if(!S)return;try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}}
 const Net={state:'connecting',db:null,user:null,uid:null,ro:false,board:[],chat:[],chatNew:false,slots:{},shares:{},lots:{},subs:{},chain:Promise.resolve(),lastSave:0,lastPub:0,pubW:0,saveT:0,pubT:0};
@@ -1302,6 +1302,29 @@ let autoT=0;function tick(){if(!S)return;if(now()-autoT>3000){autoT=now();try{au
  hud();liveSheet();if(t-lastPeriodic>30000){lastPeriodic=t;saveLocal();if(online()&&now()-(S.hb||0)>6*3600e3){S.hb=now();for(const b of S.boats)if(b.loc)syncSlot(b)}if(online()&&(!Net.frT||now()-Net.frT>45000))frPoll();if(online()){if(t-Net.lastSave>29000)saveServer();const w=wealth();if(t-Net.lastPub>55000&&Math.abs(w-Net.pubW)>Math.max(1000,Net.pubW*.004))publish()}}}
 function offCap(){const base=vipOn()?12:6,ext=(S&&S.offh>now())?(S.offv||12):0;return Math.max(base,ext)*3600}
 function offlineInc(sec){let p=shareIpm()*fameMul(),n=0;for(const b of S.boats){if(b.loc){if(!b.trip){p+=boatPos(b,1);n+=salOf(b)}else{const away=Math.max(0,Math.min(sec,(b.trip.end-(now()-sec*1000))/1000)),f=1-away/sec;p+=boatPos(b,1)*f;n+=salOf(b)*f}}}let bs=0;if(S.boost>now()-sec*1000){bs=Math.min(sec,(S.boost-(now()-sec*1000))/1000)}return(p*(sec+bs)-n*sec)/60}
+/* ================= DENİZ OLAYLARI (oyunda beklerken) ================= */
+const SEA={next:{fish:0,bottle:0,gull:0},live:[]};
+const SEA_DEF={
+ fish:{every:60,life:4000,emoji:'🐟',tip:'Balık!'},
+ bottle:{every:240,life:6000,emoji:'🍾',tip:'Şişede mesaj!'},
+ gull:{every:180,life:6000,emoji:'🐦',tip:'Martı!'}};
+function seaOk(){return S&&$('#splash').hidden&&$('#modal').hidden&&!document.hidden&&!tutActive()&&!covered()&&(V.mode==='map'||V.mode==='marina')&&!V.pick}
+function seaSpot(){const cvr=cv.getBoundingClientRect(),hb=$('#hud').getBoundingClientRect().bottom,sh=$('#sheet'),shTop=sh.classList.contains('open')?sh.getBoundingClientRect().top:cvr.bottom,y0=Math.max(hb+110,cvr.top+110),y1=Math.min(shTop,cvr.bottom)-110;if(y1-y0<40)return null;
+ const g=cv.getContext('2d'),kx=cv.width/cvr.width,ky=cv.height/cvr.height,water=(x,y)=>{try{const d=g.getImageData(Math.round((x-cvr.left)*kx),Math.round((y-cvr.top)*ky),1,1).data;return d[2]>d[0]+60&&d[2]>d[1]+8}catch(e){return false}};
+ for(let k=0;k<40;k++){const x=cvr.left+50+Math.random()*(cvr.width-100),y=y0+Math.random()*(y1-y0);if(water(x,y)&&water(x-22,y)&&water(x+22,y)&&water(x,y-22)&&water(x,y+22))return[x,y]}
+ return null}
+function seaReward(kind){
+ if(kind==='fish'){const v=10000;S.cash+=v;S.stats.earned+=v;S.seaN=(S.seaN||0)+1;return'+'+money(v)}
+ if(kind==='bottle'){const dk=new Date().toDateString();if(!S.btl||S.btl.d!==dk)S.btl={d:dk,n:0};if(S.btl.n<5){S.btl.n++;S.gems+=1;return'+1 💎 · şişeden elmas çıktı'}const v=25000;S.cash+=v;S.stats.earned+=v;return'+'+money(v)+' · şişeden para çıktı'}
+ if(kind==='gull'){const v=Math.max(15000,Math.round(Math.max(0,totalIpm())*3/1000)*1000);S.cash+=v;S.stats.earned+=v;return'+'+money(v)+' · martının kesesi'}}
+function seaSpawn(kind){const p=seaSpot();if(!p)return false;const D=SEA_DEF[kind],e=document.createElement('button');e.className='seaev '+kind;e.setAttribute('aria-label',D.tip);
+ e.innerHTML=kind==='gull'?`<span class="g">🐦</span><span class="bag">💰</span>`:`<span>${D.emoji}</span>`+(kind==='fish'?'<i class="spl"></i>':'');
+ let x=p[0],y=p[1];if(kind==='gull'){const cvr=cv.getBoundingClientRect(),fromL=Math.random()<.5;e.style.setProperty('--dx',(fromL?1:-1)*(cvr.width+120)+'px');x=fromL?cvr.left-60:cvr.right+60;if(!fromL)e.classList.add('rtl')}
+ e.style.left=x+'px';e.style.top=y+'px';document.body.appendChild(e);let an=null;if(kind==='gull'){const dx=parseFloat(e.style.getPropertyValue('--dx'));an=e.animate([{transform:'translate(-50%,-50%)'},{transform:`translate(calc(-50% + ${dx}px),-50%)`}],{duration:D.life,easing:'linear',fill:'forwards'})}
+ let done=false;const kill=()=>{if(e.parentNode)e.remove()};
+ e.addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault();if(done)return;done=true;const t=seaReward(kind);mark();hud();floatTxt(t);const m=getComputedStyle(e).transform;if(an)an.cancel();e.style.transform=m;e.animate([{transform:m,opacity:1},{transform:m+' translateY(-30px) scale(1.6)',opacity:0}],{duration:450,easing:'ease-out',fill:'forwards'});setTimeout(kill,460)},{passive:false});
+ setTimeout(()=>{if(!done){done=true;e.classList.add('gone');setTimeout(kill,400)}},D.life);return true}
+setInterval(()=>{if(!seaOk())return;const t=(S.playS||0);for(const k of Object.keys(SEA_DEF)){if(!SEA.next[k])SEA.next[k]=t+(k==='fish'?20:SEA_DEF[k].every*(.6+Math.random()*.4));if(t>=SEA.next[k]){if(seaSpawn(k))SEA.next[k]=t+SEA_DEF[k].every*(k==='fish'?1:.75+Math.random()*.5);else SEA.next[k]=t+5}}},1000);
 function needName(){if(!S||!S.boats[0]||S.boats[0].name!=='Martı'||!$('#splash').hidden)return;if(!$('#modal').hidden)return setTimeout(needName,1500);
  modal(`<h2>Teknene isim ver</h2><p>İlk teknenin adını sen koy. Bu isim marinada ve profilinde görünecek.</p><input type="text" id="nfIn" maxlength="20" placeholder="ör. Yakamoz"><button class="btn wide" data-a="nfirst" style="margin-top:12px">Kaydet</button>`);setTimeout(()=>{const i=$('#nfIn');if(i)i.focus()},60)}
 function afterLoad(wasRunning,fromCloud){setTimeout(needName,1200);const t=now(),dt=(t-S.t)/1000;evictIdle(dt);if(dt>30){const cap=Math.min(dt,offCap()),inc=Math.max(0,offlineInc(cap));S.cash+=inc;S.stats.earned+=Math.max(0,inc);S.t=t;const rd=S.boats.filter(b=>b.trip&&t>=b.trip.end).length;if(inc>1||rd)welcomeBack(inc,rd,cap)}S.t=t;reindex();hud();showHint();uiMode();if(SH.stack.length)renderSheet();dirty=true;if(wasRunning&&fromCloud)toast('Bulut kaydın yüklendi');if(tutActive())setTimeout(tutStart,1200)}
