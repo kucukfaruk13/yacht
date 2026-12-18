@@ -964,6 +964,7 @@ const sBoat=shKey(function(ref){
   <label class="lbl">Yazı rengi</label><div class="opts">${CUST_TXT.map(c2=>`<button class="sw ${cu.c===c2?'on':''}" style="background:${c2}" data-a="cust" data-b="${b.id}" data-k="c" data-v="${c2}" aria-label="Yazı rengi"></button>`).join('')}</div>
   <label class="lbl">Gövde şeridi</label><div class="opts">${CUST_STR.map(c2=>`<button class="sw ${(cu.s||'')===c2?'on':''}" style="background:${c2||'repeating-linear-gradient(45deg,#fff 0 4px,#dfe8ec 4px 8px)'}" data-a="cust" data-b="${b.id}" data-k="s" data-v="${c2}" aria-label="${c2?'Şerit rengi':'Şerit yok'}"></button>`).join('')}</div>
   <button class="btn wide" data-a="custsave" data-b="${b.id}">Yazıyı kaydet</button><small class="muted">Görünümü yukarıdaki 3B ekranda parmağınla sağa sola kaydırarak incele.</small></div>`;
+  h+=`<button class="btn alt wide" data-a="ilsell" data-b="${b.id}" style="margin-bottom:8px">🌐 yachtımdan.com'da sat</button>`;
   h+=`<button class="btn alt wide danger" data-a="sell" data-b="${b.id}">Tekneyi sat · ${money(boatValue(b)+(b.loc?(b.loc.price||0)*.5:0))}</button>`}
  }
  else if(tab==='sefer'){
@@ -1056,7 +1057,7 @@ const sBiz=shKey(function(mid,zid){const z=bizOf(mid,zid),m=MARINA[mid];if(!z||z
 const sLot=shKey(function(mid,zid){const m=MARINA[mid];return{title:'Boş arsa',sub:`${m.name} · Bölüm ${zid.split('-')[0]}`,html:`<p class="muted">Arsaya bir tesis kur: şirketin %60'ı (60 hisse) senin olur, kalan 40 hisseyi diğer oyuncular satın alabilir.</p><div class="list">${Object.keys(BIZ).filter(t=>!BIZ[t].special).map(t=>{const v=Math.round(BIZ[t].v*TIER_PRICE[m.tier]/1000)*1000,c=Math.round(v*.6);return`<div class="li"><span class="dot" style="background:${BIZ[t].c}"></span><span class="t"><b>${BIZ[t].name}</b><small>Değer ${money(v)} · senin temettün ${money(60*v/100*DIV_RATE)}/dk</small></span><button class="btn sm" data-a="buildlot" data-m="${mid}" data-z="${zid}" data-t="${t}" ${S.cash<c?'disabled':''}>${money(c)}</button></div>`}).join('')}</div>`}},'lot');
 
 /* --- Tersane --- */
-const sYard=shKey(function(){MINI={};const n=S.prod.length;let h=`<div class="seg">${[['tasarla','Tasarla'],['pazar','Hazır'],['uretim',`Üretim${n?' ('+n+')':''}`],['muh','Mühendislik']].map(([k,t])=>`<button class="${YT===k?'on':''}" data-a="yt" data-t="${k}">${t}</button>`).join('')}</div>`;
+const sYard=shKey(function(){MINI={};const n=S.prod.length;let h=`<button class="webad" data-a="ilan"><span class="wa-l">🌐</span><span><b>yachtımdan.com</b><small>Kaptanlardan ikinci el tekne al, kendi tekneni sat</small></span><span class="wa-go">›</span></button><div class="seg">${[['tasarla','Tasarla'],['pazar','Hazır'],['uretim',`Üretim${n?' ('+n+')':''}`],['muh','Mühendislik']].map(([k,t])=>`<button class="${YT===k?'on':''}" data-a="yt" data-t="${k}">${t}</button>`).join('')}</div>`;
  if(YT==='tasarla'){fixDesign();const R=DESIGN[D.kind],b=designBoat(),cap=deckCap(b),used=D.amen.reduce((a,x)=>a+AMEN[x].size,0),price=orderPrice(D),tm=prodTime(D),est=ECO*nbMul()*boatGross(b)*TIER_INC[3];
   h+=`<div class="seg sm"><button class="${dvOf(b)==='3d'?'on':''}" data-a="dv" data-v="3d">3B · döndür</button><button class="${dvOf(b)==='top'?'on':''}" data-a="dv" data-v="top">Kuş bakışı</button><button class="${dvOf(b)==='cut'?'on':''}" data-a="dv" data-v="cut">Yan görünüş</button></div><div class="cvwrap"><canvas class="boatcv" data-det="1"></canvas></div>
   <h3>Tip</h3><div class="opts">${Object.keys(DESIGN).map(k=>`<button class="opt ${D.kind===k?'on':''}" data-a="dk" data-k="${k}">${KINDS[k].name}</button>`).join('')}</div>
@@ -1262,6 +1263,14 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   case'vipbuy':{break;S.vip=Math.max(now(),S.vip||0)+30*864e5;mark();for(const b of S.boats)if(b.loc)syncSlot(b);publish();refreshSheet();floatTxt('VIP!');toast(d.m==='gem'?'VIP 30 gün aktif':'VIP 30 gün aktif (demo, ödeme alınmadı)');break}
   case'fbsend':sendFeedback();break;
   case'clubnew':createClub();break;case'clubjoin':joinClub(d.c);break;case'clubsend':sendClub($('#clubI').value);break;case'clubleave':if(confirm2('clubleave'))leaveClub();break;case'clubkick':if(confirm2('kick'+d.u))leaveClub(d.u);break;case'fbload':loadFeedback();break;
+  case'ilan':ILT='liste';closeSheet();openSheet(sIlan,[],{size:'full'});break;
+  case'ilsell':ILT='ver';ILB=d.b;openSheet(sIlan,[],{size:'full',push:true});break;
+  case'ilt':ILT=d.t;if(d.t!=='ver')ILB=null;renderSheet(true);break;
+  case'ils':ILS=d.t;renderSheet(true);break;
+  case'ilsel':ILB=d.b||null;renderSheet(true);break;
+  case'ilpost':ilanPost(d.b);break;
+  case'ilcancel':ilanCancel(d.l);break;
+  case'ilbuy':ilanBuy(d.l);break;
   case'rank':LBT='servet';closeSheet();openSheet(sBoard,[],{size:'full'});break;
   case'lbt2':LBT='oneri';SOCT='oneri';openSheet(sBoard,[],{size:'full'});break;
   case'dock':{const n=(S.dock||0)+1;if(n>=DOCK.length)break;const c2=DOCK[n].cost;if(S.cash<c2){toast('Bakiye yetersiz');break}S.cash-=c2;S.dock=n;mark();refreshSheet();floatTxt(DOCK[n].name);toast(`${DOCK[n].name} hazır · artık ${DOCK[n].len} m yat yapabilirsin`);break}
@@ -1356,10 +1365,63 @@ function seaSpawn(kind){const p=seaSpot();if(!p)return false;const D=SEA_DEF[kin
  let done=false;const kill=()=>{if(e.parentNode)e.remove()};
  e.addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault();if(done)return;done=true;const t=seaReward(kind);mark();hud();floatTxt(t);const m=getComputedStyle(e).transform;if(an)an.cancel();e.style.transform=m;e.animate([{transform:m,opacity:1},{transform:m+' translateY(-30px) scale(1.6)',opacity:0}],{duration:450,easing:'ease-out',fill:'forwards'});setTimeout(kill,460)},{passive:false});
  setTimeout(()=>{if(!done){done=true;e.classList.add('gone');setTimeout(kill,400)}},D.life);return true}
+setInterval(()=>{const evs=document.querySelectorAll('.seaev');if(evs.length){const sh=$('#sheet'),top=sh.classList.contains('open')?sh.getBoundingClientRect().top:1e9,bad=!$('#modal').hidden||(S&&tutActive());evs.forEach(e=>{const r=e.getBoundingClientRect();if(bad||r.top+r.height*.3>top)e.remove()})}},250);
 setInterval(()=>{if(!seaOk())return;const t=(S.playS||0);for(const k of Object.keys(SEA_DEF)){if(!SEA.next[k])SEA.next[k]=t+(k==='fish'?20:SEA_DEF[k].every*(.6+Math.random()*.4));if(t>=SEA.next[k]){if(seaSpawn(k))SEA.next[k]=t+SEA_DEF[k].every*(k==='fish'?1:.75+Math.random()*.5);else SEA.next[k]=t+5}}},1000);
+/* ================= yachtımdan.com — oyuncudan oyuncuya ikinci el ================= */
+const ILAN_FEE=.05,ILAN_DESC=20;let ILT='liste',ILS='yeni',ILB=null;
+function ilanRange(b){const v=Math.max(1000,boatValue(b));return[Math.round(v*.5/1000)*1000,Math.round(v*3/1000)*1000]}
+function ilanParse(id,x){if(!x||x.st!=='open'&&x.st!=='sold')return null;let b=null;try{b=JSON.parse(x.bs)}catch(e){}if(!b||!KINDS[b.kind])return null;
+ return{id,uid:isStr(x.uid,80),nick:isStr(x.nick,20)||'Kaptan',price:Math.max(0,+x.price||0),desc:isStr(x.desc,ILAN_DESC),st:x.st,t:+x.t||0,b,buyer:isStr(x.buyer,80),bn:isStr(x.bn,20)}}
+function ilanLoad(){if(!online())return;Net.ilanT=now();Net.db.collection('ilan').orderBy('t','desc').limit(150).get().then(sn=>{Net.ilan=sn.docs.map(d=>ilanParse(d.id,d.data())).filter(Boolean);if(topSheet()==='ilan')refreshSheet()}).catch(netErr)}
+function ilanClaim(){if(!online()||!S)return;S.ilan=S.ilan||{};S.ilanPaid=S.ilanPaid||{};
+ Net.db.collection('ilan').where('uid','==',Net.uid).limit(50).get().then(sn=>{for(const d of sn.docs){const x=ilanParse(d.id,d.data());if(!x||x.st!=='sold'||S.ilanPaid[d.id])continue;
+  const net=Math.round(x.price*(1-ILAN_FEE));S.ilanPaid[d.id]=now();S.cash+=net;S.stats.earned+=net;delete S.ilan[d.id];mark();hud();
+  toast(`💸 ${x.b.name} yachtımdan.com'da ${x.bn||'bir kaptana'} satıldı: +${money(net)}`);Net.db.doc('ilan/'+d.id).delete().catch(()=>{})}
+  if(topSheet()==='ilan')refreshSheet()}).catch(netErr)}
+setInterval(()=>{if(S&&online()&&S.ilan&&Object.keys(S.ilan).length)ilanClaim()},45000);
+function adoptBoat(x){if(!x||!KINDS[x.kind])return null;const b=JSON.parse(JSON.stringify(x));b.id=bid();b.loc=null;b.trip=null;b.home=S.home;b.name=isStr(b.name,20)||'Tekne';b.up=b.up&&typeof b.up==='object'?b.up:{};
+ b.amen=Array.isArray(b.amen)?b.amen.filter(k=>AMEN[k]):[];b.staff=Array.isArray(b.staff)?b.staff.filter(k=>STAFF[k]):[];b.paid=clamp(+b.paid||0,0,1e15);if(b.p0)b.p0=clamp(+b.p0||0,0,1e15);return b}
+function ilanPost(id){const b=boatById(id),pi=$('#ilP'),di=$('#ilD');if(!b)return;if(!online())return toast('İlan vermek için çevrim içi olmalısın');
+ if(S.boats.length<=1)return toast('Son tekneni satışa koyamazsın');if(b.trip)return toast('Tekne seferde; dönünce ilan verebilirsin');
+ const[lo,hi]=ilanRange(b),price=Math.round(+String(pi&&pi.value||'').replace(/[^\d]/g,'')||0),desc=String(di&&di.value||'').replace(/[\r\n\t]/g,' ').trim().slice(0,ILAN_DESC);
+ if(!(price>=lo&&price<=hi))return toast(`Fiyat ${money(lo)} ile ${money(hi)} arasında olmalı`);
+ confirmBox(`${b.name} yachtımdan.com'da ${money(price)} fiyatla satışa çıkacak. Satılınca %5 komisyon düşülür, eline ${money(price*(1-ILAN_FEE))} geçer. İlan sürerken tekne filonda olmaz.`,'İlanı yayınla',()=>{
+  const lid=Net.uid.slice(0,12)+'-'+bid();if(b.loc){S.cash+=Math.round((b.loc.price||0)*.5);releaseSlot(b.loc);b.loc=null}
+  const copy=JSON.parse(JSON.stringify(b));S.boats=S.boats.filter(x=>x!==b);S.ilan=S.ilan||{};S.ilan[lid]={b:copy,price,desc,t:now()};reindex();mark();
+  Net.db.doc('ilan/'+lid).set({uid:Net.uid,nick:S.nick,st:'open',price,desc,bs:JSON.stringify(copy),t:now()}).then(()=>{toast('İlanın yayında 🌐');ILT='benim';ilanLoad();refreshSheet()})
+   .catch(e=>{netErr(e);const r=S.ilan[lid];if(r){S.boats.push(adoptBoat(r.b)||r.b);delete S.ilan[lid];reindex();mark()}toast('İlan yayınlanamadı, tekne geri geldi');refreshSheet()})})}
+async function ilanCancel(lid){if(!online())return toast('Çevrim içi olmalısın');const r=S.ilan&&S.ilan[lid];let ok=false;
+ try{if(Net.db.rpc){ok=!!(await Net.db.rpc('ilan_cancel',{lid}))}else{const sn=await Net.db.doc('ilan/'+lid).get();const x=sn.exists?sn.data():null;if(x&&x.st==='open'&&x.uid===Net.uid){await Net.db.doc('ilan/'+lid).delete();ok=true}}}catch(e){netErr(e)}
+ if(!ok){ilanClaim();return toast('İlan kaldırılamadı: tekne az önce satılmış olabilir')}
+ if(r){const nb=adoptBoat(r.b);if(nb){nb.name=r.b.name;S.boats.push(nb)}delete S.ilan[lid]}reindex();mark();toast('İlan kaldırıldı, teknen filona döndü');ilanLoad();refreshSheet()}
+async function ilanBuy(lid){const x=(Net.ilan||[]).find(i=>i.id===lid);if(!x||!online())return;if(x.uid===Net.uid)return toast('Kendi ilanını alamazsın');if(S.cash<x.price)return toast(`${money(x.price-S.cash)} daha lazım`);
+ confirmBox(`${x.b.name} (${KINDS[x.b.kind].name} · ${x.b.len} m) ${x.nick} kaptandan ${money(x.price)} karşılığında alınsın mı?`,'Satın al',async()=>{if(S.cash<x.price)return toast('Paran yetmiyor');let got=null;
+  try{if(Net.db.rpc){got=await Net.db.rpc('ilan_buy',{lid,bnick:S.nick})}else{const ref=Net.db.doc('ilan/'+lid),sn=await ref.get(),d=sn.exists?sn.data():null;if(d&&d.st==='open'&&d.uid!==Net.uid){await ref.set(Object.assign({},d,{st:'sold',buyer:Net.uid,bn:S.nick,bt:now()}));await new Promise(r=>setTimeout(r,900));const s2=await ref.get(),d2=s2.exists?s2.data():null;if(d2&&d2.buyer===Net.uid)got=d2}}}catch(e){netErr(e)}
+  const p=got&&ilanParse(lid,got);if(!p){ilanLoad();return toast('Bu tekne az önce satıldı ya da ilan kaldırıldı')}
+  const nb=adoptBoat(p.b);if(!nb)return toast('Tekne alınamadı');nb.name=p.b.name;S.cash-=p.price;S.boats.push(nb);reindex();mark();hud();Net.ilan=(Net.ilan||[]).filter(i=>i.id!==lid);
+  toast(`⛵ ${nb.name} artık senin! Bir marinaya bağlamayı unutma.`);closeSheet();openBoat(nb.id,'genel')})}
+const sIlan=shKey(function(){if(online()&&(!Net.ilanT||now()-Net.ilanT>15000))ilanLoad();S.ilan=S.ilan||{};MINI={};
+ const on=online(),all=(Net.ilan||[]).filter(x=>x.st==='open'),others=all.filter(x=>x.uid!==Net.uid),mine=Object.keys(S.ilan);
+ let h=`<div class="webbar"><span class="lock">🔒</span><b>yachtımdan.com</b><span class="wb-sub">Kaptandan kaptana ikinci el</span></div>`;
+ h+=`<div class="seg">${[['liste',`İlanlar${others.length?' ('+others.length+')':''}`],['ver','İlan ver'],['benim',`İlanlarım${mine.length?' ('+mine.length+')':''}`]].map(([k,t])=>`<button class="${ILT===k?'on':''}" data-a="ilt" data-t="${k}">${t}</button>`).join('')}</div>`;
+ if(!on)h+=`<div class="note">yachtımdan.com için çevrim içi olmalısın.</div>`;
+ if(ILT==='liste'){const arr=others.slice();if(ILS==='ucuz')arr.sort((a,b)=>a.price-b.price);else if(ILS==='pahali')arr.sort((a,b)=>b.price-a.price);
+  h+=`<div class="seg sm">${[['yeni','En yeni'],['ucuz','En ucuz'],['pahali','En pahalı']].map(([k,t])=>`<button class="${ILS===k?'on':''}" data-a="ils" data-t="${k}">${t}</button>`).join('')}</div>`;
+  h+=arr.length?`<div class="ilist">${arr.map(x=>{const k='il'+x.id;MINI[k]=x.b;const b=x.b;return`<div class="ilcard"><canvas class="mini" data-mini="${k}"></canvas><div class="ilbody"><div class="row between"><b>${esc(b.name)}</b><b class="ilp">${money(x.price)}</b></div><small class="muted">${KINDS[b.kind].name} · ${b.len} m · ${b.year||''} · Sv ${(b.up&&b.up.motor||0)}/${(b.up&&b.up.gear||0)} · ${esc(x.nick)}</small>${x.desc?`<div class="ildesc">“${esc(x.desc)}”</div>`:''}<button class="btn sm" data-a="ilbuy" data-l="${esc(x.id)}" ${S.cash<x.price?'disabled':''}>${S.cash<x.price?'Para yetmez':'Satın al'}</button></div></div>`}).join('')}</div>`:`<div class="note">Şu an satışta tekne yok. İlk ilanı sen ver!</div>`}
+ else if(ILT==='ver'){const b=ILB&&boatById(ILB);
+  if(!b){h+=`<p class="muted">Satmak istediğin tekneyi seç. Satılınca fiyatın %5'i yachtımdan.com komisyonu olarak düşülür.</p><div class="list">${S.boats.map(b=>{const k='iv'+b.id;MINI[k]=b;const why=S.boats.length<=1?'Son teknen':b.trip?'Seferde':'';return`<button class="li" data-a="ilsel" data-b="${b.id}" ${why?'disabled':''}><canvas class="mini" data-mini="${k}"></canvas><span class="t"><b>${esc(b.name)}</b><small>${KINDS[b.kind].name} · ${b.len} m · değeri ${money(boatValue(b))}${why?` · <b class="bad">${why}</b>`:''}</small></span></button>`}).join('')}</div>`}
+  else{const[lo,hi]=ilanRange(b),def=Math.round(boatValue(b)*1.1/1000)*1000;MINI['ivs']=b;
+   h+=`<div class="ilcard"><canvas class="mini" data-mini="ivs"></canvas><div class="ilbody"><b>${esc(b.name)}</b><small class="muted">${KINDS[b.kind].name} · ${b.len} m · değeri ${money(boatValue(b))}</small></div></div>
+   <label class="lbl">Fiyat (₺)</label><input type="text" inputmode="numeric" id="ilP" value="${def}"><small class="muted">${money(lo)} ile ${money(hi)} arası</small>
+   <label class="lbl">Açıklama <small class="muted" id="ilC">0/${ILAN_DESC}</small></label><input type="text" id="ilD" maxlength="${ILAN_DESC}" placeholder="ör. Bakımlı, acil satılık">
+   <div class="ildesc prev" id="ilPrev">Açıklaman burada böyle görünecek</div>
+   <div class="row" style="margin-top:12px"><button class="btn alt" data-a="ilsel" data-b="">Geri</button><button class="btn" data-a="ilpost" data-b="${b.id}">İlanı yayınla</button></div>`}}
+ else{h+=mine.length?`<div class="ilist">${mine.map(l=>{const r=S.ilan[l],k='im'+l;MINI[k]=r.b;return`<div class="ilcard"><canvas class="mini" data-mini="${k}"></canvas><div class="ilbody"><div class="row between"><b>${esc(r.b.name)}</b><b class="ilp">${money(r.price)}</b></div><small class="muted">Satışta · satılınca eline ${money(r.price*(1-ILAN_FEE))} geçer</small>${r.desc?`<div class="ildesc">“${esc(r.desc)}”</div>`:''}<button class="btn alt sm" data-a="ilcancel" data-l="${esc(l)}">İlanı kaldır</button></div></div>`}).join('')}</div>`:`<div class="note">Satışta teknen yok. "İlan ver" sekmesinden teknelerini başka kaptanlara satabilirsin.</div>`;
+  if(on)ilanClaim()}
+ return{title:'yachtımdan.com',sub:on?'<span class="live"></span> Canlı ilanlar':'Çevrim dışı',size:'full',html:h,after:body=>{const d=body.querySelector('#ilD'),c=body.querySelector('#ilC'),pv=body.querySelector('#ilPrev');if(d)d.addEventListener('input',()=>{c.textContent=d.value.length+'/'+ILAN_DESC;pv.textContent=d.value?'“'+d.value+'”':'Açıklaman burada böyle görünecek'})}}},'ilan');
 function needName(){if(!S||!S.boats[0]||S.boats[0].name!=='Martı'||!$('#splash').hidden)return;if(!$('#modal').hidden)return setTimeout(needName,1500);
  modal(`<h2>Teknene isim ver</h2><p>İlk teknenin adını sen koy. Bu isim marinada ve profilinde görünecek.</p><input type="text" id="nfIn" maxlength="20" placeholder="ör. Yakamoz"><button class="btn wide" data-a="nfirst" style="margin-top:12px">Kaydet</button>`);setTimeout(()=>{const i=$('#nfIn');if(i)i.focus()},60)}
-function afterLoad(wasRunning,fromCloud){setTimeout(needName,1200);const t=now(),dt=(t-S.t)/1000;evictIdle(dt);if(dt>30){const cap=Math.min(dt,offCap()),inc=Math.max(0,offlineInc(cap));S.cash+=inc;S.stats.earned+=Math.max(0,inc);S.t=t;const rd=S.boats.filter(b=>b.trip&&t>=b.trip.end).length;if(inc>1||rd)welcomeBack(inc,rd,cap)}S.t=t;reindex();hud();showHint();uiMode();if(SH.stack.length)renderSheet();dirty=true;if(wasRunning&&fromCloud)toast('Bulut kaydın yüklendi');if(tutActive())setTimeout(tutStart,1200)}
+function afterLoad(wasRunning,fromCloud){setTimeout(needName,1200);setTimeout(()=>{if(online())ilanClaim()},4000);const t=now(),dt=(t-S.t)/1000;evictIdle(dt);if(dt>30){const cap=Math.min(dt,offCap()),inc=Math.max(0,offlineInc(cap));S.cash+=inc;S.stats.earned+=Math.max(0,inc);S.t=t;const rd=S.boats.filter(b=>b.trip&&t>=b.trip.end).length;if(inc>1||rd)welcomeBack(inc,rd,cap)}S.t=t;reindex();hud();showHint();uiMode();if(SH.stack.length)renderSheet();dirty=true;if(wasRunning&&fromCloud)toast('Bulut kaydın yüklendi');if(tutActive())setTimeout(tutStart,1200)}
 function welcomeBack(inc,rd,sec){modal(`<h2>Tekrar hoş geldin, kaptan!</h2><p>${dl(Math.round(sec))} boyunca uzaktaydın.</p><div class="stats"><div class="stat"><small>Pasif kazanç</small><b class="okc">${money(inc)}</b></div><div class="stat"><small>Dönen tekne</small><b>${rd}</b></div><div class="stat"><small>Bakiye</small><b>${money(S.cash)}</b></div></div>${rd?'<p class="muted">Dönen teknelerinin kazancını Teknelerim\'den topla.</p>':''}<button class="btn wide" data-a="mclose">Devam</button>`)}
 
 /* ================= HİKÂYE GİRİŞİ ================= */
