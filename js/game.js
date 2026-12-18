@@ -159,7 +159,7 @@ function totalIpm(){let p=shareIpm()*fameMul(),n=0;for(const b of S.boats){p+=bo
 function boatValue(b){return(b.paid||0)*(.55+.3*condOf(b)/100)}
 function wealth(){if(!S)return 0;let w=S.cash;for(const b of S.boats){w+=boatValue(b);if(b.loc)w+=(b.loc.price||0)*.5}for(const k in S.shares){const n=S.shares[k];if(!n)continue;const[mid,zid]=k.split('|');const z=bizOf(mid,zid);if(z&&!z.empty)w+=n*z.price}for(const p of S.prod)w+=(p.price||0)*.85;w+=luxValue();return Math.round(w)}
 const tripsOf=b=>TRIPS[KINDS[b.kind].trips];
-function tripPay(b,tr){const sb=clamp(Math.pow(Math.max(1,b.paid||2e6)/2e6,-.65),1,5);let p=boatGross(b)*(tr.dur/TSCALE)*tr.mult*sb*(b.pm||1);p*=ECO*nbMul()*fishMul(b)*(1+.08*(b.up.gear||0));for(const st of b.staff)if(STAFF[st].trip&&staffOn(b,st))p*=1+STAFF[st].trip;p*=fameMul()*tUp('tahrik');return Math.round(p*(boostOn()?2:1))}
+function tripPay(b,tr){const sb=clamp(Math.pow(Math.max(1,b.paid||2e6)/2e6,-.5),1,3.5);let p=boatGross(b)*(tr.dur/TSCALE)*tr.mult*sb*(b.pm||1);p*=ECO*nbMul()*fishMul(b)*(1+.08*(b.up.gear||0));for(const st of b.staff)if(STAFF[st].trip&&staffOn(b,st))p*=1+STAFF[st].trip;p*=fameMul()*tUp('tahrik');return Math.round(p*(boostOn()?2:1))}
 function tripDur(b,tr){let d=tr.dur*60/(1+.12*(b.up.motor||0))/Math.pow(b.eng.mult||1,.5);for(const st of b.staff)if(STAFF[st].tdur)d*=STAFF[st].tdur;d*=tDn('govde');return Math.max(8,Math.round(d/TSCALE))}
 const TSCALE=3,ECO=.056,NB_K=8,NB_W=4e5,NB_E=.62,NB_END=Math.round(NB_W*Math.pow(NB_K,1/NB_E)/1e5)*1e5;
 let NBC={t:0,v:1};
@@ -167,7 +167,8 @@ function nbAt(w){return clamp(NB_K*Math.pow(Math.max(1,w)/NB_W,-NB_E),1,NB_K)}
 function nbMul(){if(!S)return 1;const t=performance.now();if(t-NBC.t<1500)return NBC.v;NBC.t=t;NBC.v=nbAt(wealth());return NBC.v}
 const fishSea=mid=>{const m=MARINA[mid];return!!m&&m.lat>41&&m.lon>29};
 const fishMul=b=>(KINDS[b.kind].trips==='fish'&&fishSea(b.loc?b.loc.mid:b.home))?1.5:1;
-const upCost=(b,k)=>{const p=b.paid||50000,f=clamp(.1+.075*Math.log10(Math.max(1,p/2e5)),.1,.25);return Math.round(Math.max(15000,p*f)*Math.pow(((b.up[k]||0)+1),1.6)/1000)*1000};
+function baseP(b){if(b.p0)return b.p0;let p=b.paid||50000;const n=((b.up&&b.up.motor)||0)+((b.up&&b.up.gear)||0);for(let i=0;i<n;i++)p/=1.12;return p}
+const upCost=(b,k)=>{const p=baseP(b),f=clamp(.1+.075*Math.log10(Math.max(1,p/2e5)),.1,.25);return Math.round(Math.max(15000,p*f)*Math.pow(((b.up[k]||0)+1),1.6)/1000)*1000};
 const usedCap=b=>b.amen.reduce((a,x)=>a+AMEN[x].size,0);
 function locText(loc){if(!loc)return'';const L=lay(loc.mid,loc.sec),sl=L.byId[loc.slot];const pier=sl?(sl.pier==='R'?'Mega rıhtım':sl.pier+' iskelesi'):'';return`${MARINA[loc.mid].short} · Bölüm ${loc.sec} · ${pier} ${sl?sl.num:''}`}
 function statusOf(b){if(b.trip){if(now()>=b.trip.end)return{k:'ready',t:'Döndü, kazanç hazır'};return{k:'trip',t:b.trip.name}}if(b.loc)return{k:'moor',t:locText(b.loc)};return{k:'anchor',t:'Açıkta · '+MARINA[b.home].short+' açıkları'}}
@@ -826,7 +827,7 @@ async function doMoor0(id,mid,sec,slot){const b=boatById(id);if(!b)return;const 
  S.cash-=price;if(old){S.cash+=Math.round((old.price||0)*.5);releaseSlot(old)}b.loc=loc;b.home=mid;if(S.tut<3)S.tut=3;reindex();V.pick=null;$('#pickBar').hidden=true;closeSheet();uiMode();mark();focusBoat(b.id);toast(`${b.name} ${MARINA[mid].short}'a bağlandı`);floatTxt('−'+money(price))}
 function unmoor(id){const b=boatById(id);if(!b||!b.loc)return;confirmBox(`${b.name} iskeleden ayrılsın mı? Yer bedelinin yarısı (${money((b.loc.price||0)*.5)}) iade edilir ve pasif gelir durur.`,'Ayrıl',()=>{S.cash+=Math.round((b.loc.price||0)*.5);releaseSlot(b.loc);b.home=b.loc.mid;b.loc=null;reindex();mark();refreshSheet();uiMode()})}
 function sellBoat(id){const b=boatById(id);if(!b)return;if(S.boats.length<=1)return toast('Son tekneni satamazsın');const v=Math.round(boatValue(b)+(b.loc?(b.loc.price||0)*.5:0));confirmBox(`${b.name} ${money(v)} karşılığında satılsın mı? Bu geri alınamaz.`,'Sat',()=>{if(b.loc)releaseSlot(b.loc);S.boats=S.boats.filter(x=>x!==b);S.cash+=v;reindex();closeSheet();mark();toast(`${b.name} satıldı: ${money(v)}`)})}
-function upgrade(id,k){const b=boatById(id);if(!b||(b.up[k]||0)>=5)return;const c=upCost(b,k);if(!spend(c,'geliştirme'))return;b.up[k]=(b.up[k]||0)+1;task('up');b.paid=(b.paid||0)+c*.6;syncSlot(b);mark();refreshSheet();toast(k==='motor'?`Motor güçlendi: ${num(totalHp(b))} HP`:'Ekipman geliştirildi')}
+function upgrade(id,k){const b=boatById(id);if(!b||(b.up[k]||0)>=5)return;const c=upCost(b,k);if(!spend(c,'geliştirme'))return;if(!b.p0)b.p0=Math.round(baseP(b));b.up[k]=(b.up[k]||0)+1;task('up');b.paid=(b.paid||0)+c*.6;syncSlot(b);mark();refreshSheet();toast(k==='motor'?`Motor güçlendi: ${num(totalHp(b))} HP`:'Ekipman geliştirildi')}
 function addAmen(id,a){const b=boatById(id);if(!b||b.amen.includes(a))return;const A=AMEN[a];if(b.len<A.min)return toast(`${A.name} için en az ${A.min} m boy gerekir`);if(usedCap(b)+A.size>deckCap(b))return toast('Güvertede yer kalmadı');const c=amenCost(b,a);if(!spend(c,A.name))return;b.amen.push(a);b.paid=(b.paid||0)+Math.round(c*.5);syncSlot(b);mark();refreshSheet();toast(`${A.name} kuruldu · gelir +%${Math.round(A.pct*100)}, ün +${A.fame}`)}
 function remAmen(id,a){const b=boatById(id);if(!b)return;b.amen=b.amen.filter(x=>x!==a);S.cash+=Math.round(amenCost(b,a)*.35);syncSlot(b);mark();refreshSheet()}
 function hire(id,s){const b=boatById(id);if(!b||b.staff.includes(s))return;if(b.staff.length>=crewOf(b))return toast(`Mürettebat kapasitesi dolu (${crewOf(b)} kişi). Daha uzun tekne daha çok personel alır.`);
