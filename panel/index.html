@@ -103,7 +103,7 @@ main{padding:14px;max-width:1100px;margin:0 auto}
  <form class="box" id="fLogin" autocomplete="on">
   <div class="logo">YACHT<small>YÖNETİM PANELİ</small></div>
   <h2>Giriş yap</h2>
-  <label class="f"><span>E-posta</span><input id="lEm" type="email" autocomplete="username" required></label>
+  <label class="f"><span>Kullanıcı adı veya e-posta</span><input id="lEm" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
   <label class="f"><span>Şifre</span><input id="lPw" type="password" autocomplete="current-password" required></label>
   <button class="btn" id="lBtn">Giriş</button>
   <div class="msg" id="lMsg"></div>
@@ -117,7 +117,7 @@ main{padding:14px;max-width:1100px;margin:0 auto}
   <div class="logo">YACHT<small>İLK KURULUM</small></div>
   <h2>Panel hesabını oluştur</h2>
   <label class="f"><span>Kurulum kodu</span><input id="sCode" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" required></label>
-  <label class="f"><span>E-posta (panele sadece bu girebilecek)</span><input id="sEm" type="email" autocomplete="username" required></label>
+  <label class="f"><span>Kullanıcı adı veya e-posta (panele sadece bu girebilecek)</span><input id="sEm" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
   <label class="f"><span>Şifre (en az 8 karakter)</span><input id="sPw" type="password" autocomplete="new-password" minlength="8" required></label>
   <label class="f"><span>Şifre tekrar</span><input id="sPw2" type="password" autocomplete="new-password" minlength="8" required></label>
   <button class="btn" id="sBtn">Hesabı oluştur</button>
@@ -161,6 +161,7 @@ const sb=supabase.createClient(URL,KEY,{auth:{storageKey:'yacht-panel-auth',pers
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('tr-TR');
+const toEm=v=>{v=String(v||'').trim().toLowerCase();return v.includes('@')?v:v.replace(/[^a-z0-9._-]/g,'')+'@yacht.panel'};
 const num=v=>nf.format(Math.round(+v||0));
 const tl=v=>'₺'+short(v);
 function short(v){v=+v||0;const a=Math.abs(v),f=(x,u)=>{const ax=Math.abs(x);return x.toFixed(ax<10?2:ax<100?1:0).replace('.',',')+' '+u};if(a>=1e12)return f(v/1e12,'T');if(a>=1e9)return f(v/1e9,'Mr');if(a>=1e6)return f(v/1e6,'Mn');if(a>=1e4)return nf.format(Math.round(v/1e3))+' B';return nf.format(Math.round(v))}
@@ -178,17 +179,17 @@ function show(v){for(const x of['vLogin','vSetup','vApp'])$(x).classList.toggle(
 $('toSetup').onclick=()=>{show('vSetup');$('sMsg').textContent=''};
 $('toLogin').onclick=()=>show('vLogin');
 $('fLogin').onsubmit=async e=>{e.preventDefault();const m=$('lMsg');m.className='msg';m.textContent='';$('lBtn').disabled=true;
- try{const{error}=await sb.auth.signInWithPassword({email:$('lEm').value.trim(),password:$('lPw').value});
-  if(error){m.textContent=/invalid/i.test(error.message)?'E-posta veya şifre yanlış.':'Giriş olmadı: '+error.message;return}
+ try{const{error}=await sb.auth.signInWithPassword({email:toEm($('lEm').value),password:$('lPw').value});
+  if(error){m.textContent=/invalid/i.test(error.message)?'Kullanıcı adı veya şifre yanlış.':'Giriş olmadı: '+error.message;return}
   $('lPw').value='';await enter()}catch(err){m.textContent='Bağlantı hatası, tekrar dene.'}finally{$('lBtn').disabled=false}};
 $('fSetup').onsubmit=async e=>{e.preventDefault();const m=$('sMsg');m.className='msg';m.textContent='';
- const em=$('sEm').value.trim(),pw=$('sPw').value;
+ const em=toEm($('sEm').value),pw=$('sPw').value;
  if(pw!==$('sPw2').value){m.textContent='Şifreler aynı değil.';return}
  if(pw.length<8){m.textContent='Şifre en az 8 karakter olmalı.';return}
  $('sBtn').disabled=true;
  try{const{data,error}=await sb.rpc('panel_setup',{code:$('sCode').value,em,pw});
   if(error)throw error;
-  const R={badcode:'Kurulum kodu yanlış.',used:'Kurulum zaten yapılmış. Girişe dön.',bademail:'E-posta geçersiz.',shortpw:'Şifre en az 8 karakter olmalı.',exists:'Bu e-posta zaten kayıtlı.'};
+  const R={badcode:'Kurulum kodu yanlış.',used:'Kurulum zaten yapılmış. Girişe dön.',bademail:'Kullanıcı adı geçersiz.',shortpw:'Şifre en az 8 karakter olmalı.',exists:'Bu kullanıcı adı zaten kayıtlı.'};
   if(data!=='ok'){m.textContent=R[data]||('Olmadı: '+data);return}
   m.className='msg ok';m.textContent='Hesap oluştu, giriş yapılıyor…';
   const r=await sb.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;
@@ -281,7 +282,7 @@ async function openPlayer(uid){const p=(D.players||[]).find(x=>x.uid===uid)||{};
 
 // ---------- hesap ----------
 $('btnMe').onclick=async()=>{const{data}=await sb.auth.getUser();
- modal(`<h2>Panel hesabı<button class="x">✕</button></h2><p class="note" style="margin-top:6px">${esc(data&&data.user&&data.user.email||'')}</p>
+ modal(`<h2>Panel hesabı<button class="x">✕</button></h2><p class="note" style="margin-top:6px">${esc(String(data&&data.user&&data.user.email||'').replace('@yacht.panel',''))}</p>
   <form id="fPw" style="margin-top:14px"><label class="f"><span>Yeni şifre (en az 8 karakter)</span><input id="nPw" type="password" autocomplete="new-password" minlength="8" required></label>
   <button class="btn">Şifreyi değiştir</button><div class="msg" id="pMsg"></div></form>
   <button class="btn ghost" id="btnOut">Çıkış yap</button>`);
