@@ -286,8 +286,7 @@ function pRow(p,i){return`<button type="button" class="row tap" data-u="${esc(p.
 function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active||{},e=D.economy||{};let h=D.demo?'<div class="demobar" role="status">Örnek veriler gösteriliyor. Bunlar sahte, oyuna yazılmaz. Gerçek veriler için üstteki ÖRNEK düğmesine bas.</div>':'';
  if(TAB==='genel'){
   const tr=e.saves?Math.round(100*e.tutdone/e.saves):0;
-  h+=`<div class="card" style="margin:0 0 12px"><h3>🏁 Yarış başlat <small>sadece sen görürsün</small></h3><p class="note" style="margin:0 0 10px">Basınca o an oyunda olan herkesin ekranında yarış açılır: 1 dk lobi, sonra 2,5 dk yarış. Ödüller saatlik yarışla aynı. Oyuncunun öğreticiyi bitirmiş olması gerekir.</p><button class="btn" id="raceNow" type="button">Şimdi yarış başlat</button><div class="msg" id="raceMsg" role="status" aria-live="polite"></div></div>`;
-  h+=`<div class="grid">${kpi('Şu an çevrimiçi',num(a.m5),'son 5 dakika',1)}${kpi('Son 1 saat',num(a.h1),'aktif oyuncu')}${kpi('Bugün aktif',num(a.d1),'son 24 saat')}${kpi('7 gün aktif',num(a.d7),'haftalık')}
+    h+=`<div class="grid">${kpi('Şu an çevrimiçi',num(a.m5),'son 5 dakika',1)}${kpi('Son 1 saat',num(a.h1),'aktif oyuncu')}${kpi('Bugün aktif',num(a.d1),'son 24 saat')}${kpi('7 gün aktif',num(a.d7),'haftalık')}
    ${kpi('Toplam hesap',num(u.total),num(a.all)+' profil oluşturdu')}${kpi('Bugün yeni',num(u.new1d),'7 günde '+num(u.new7d))}${kpi('Öğreticiyi bitiren',tr+'%',num(e.tutdone)+' / '+num(e.saves))}${kpi('Ort. oyun süresi',num(e.playmin)+' dk','oyuncu başına')}</div>`;
   h+=`<div class="card"><h3>Yeni kayıtlar <small>son 14 gün</small></h3>${barChart(D.signups)}</div>`;
   const on=(D.players||[]).filter(online);
@@ -324,7 +323,7 @@ function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active|
  m.innerHTML=h;
  const s=$('srch');if(s){s.oninput=()=>{Q=s.value.trim().toLocaleLowerCase('tr');const p=s.selectionStart;render();const n=$('srch');n.focus();n.setSelectionRange(p,p)}}
 }
-$('main').onclick=e=>{if(e.target.closest('#raceNow'))return raceNow();const r=e.target.closest('[data-u]');if(r)openPlayer(r.dataset.u)};
+$('main').onclick=e=>{const r=e.target.closest('[data-u]');if(r)openPlayer(r.dataset.u)};
 async function raceNow(){const b=$('raceNow'),m=$('raceMsg');if(!b)return;b.disabled=true;b.innerHTML='<span class="spin"></span> Başlatılıyor…';m.className='msg';
  try{const{data,error}=await sb.rpc('panel_race_now');if(error)throw error;const left=Math.max(0,Math.round((data.hs+180000-Date.now())/1000));m.className='msg ok';m.textContent=data.already?`Zaten bir yarış açık · ${left} sn sonra bitiyor.`:'Yarış açıldı! Oyuncular 10 sn içinde ekranda turuncu şeridi görecek, 1 dk sonra yarış başlıyor.'}
  catch(err){m.textContent='Başlatılamadı: '+(err.message||err)}finally{b.disabled=false;b.textContent='Şimdi yarış başlat'}}
