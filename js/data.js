@@ -228,43 +228,43 @@ function specsOf(b){
 
 /* ---------- AKTİVİTE / PERSONEL ---------- */
 const AMEN={
- jakuzi:{name:'Jakuzi',pct:.06,base:700000,size:1,min:10,open:1,fame:4},
- bar:{name:'Bar',pct:.08,base:900000,size:2,min:10,open:1,fame:5},
- havuz:{name:'Havuz',pct:.10,base:2000000,size:3,min:14,open:1,fame:8},
- parti:{name:'Parti güvertesi',pct:.15,base:2600000,size:3,min:14,open:1,fame:12},
- helipad:{name:'Helikopter pisti',pct:0,base:9000000,size:4,min:70,open:1,fame:30},
- spor:{name:'Spor salonu',pct:.05,base:800000,size:2,min:18,fame:4},
- sinema:{name:'Sinema',pct:.12,base:2200000,size:3,min:16,fame:10},
- restoran:{name:'Restoran',pct:.12,base:1900000,size:3,min:16,fame:9},
- spa:{name:'Spa',pct:.12,base:2400000,size:2,min:20,fame:11},
+ jakuzi:{name:'Jakuzi',pct:.05,base:600000,size:1,min:10,open:1,fame:3},
+ spor:{name:'Spor salonu',pct:.06,base:750000,size:2,min:18,fame:4},
+ bar:{name:'Bar',pct:.07,base:900000,size:2,min:10,open:1,fame:5},
+ havuz:{name:'Havuz',pct:.10,base:1600000,size:3,min:14,open:1,fame:8},
+ sinema:{name:'Sinema',pct:.11,base:1850000,size:3,min:16,fame:9},
+ restoran:{name:'Restoran',pct:.12,base:2100000,size:3,min:16,fame:10},
+ spa:{name:'Spa',pct:.13,base:2400000,size:2,min:20,fame:11},
+ parti:{name:'Parti güvertesi',pct:.15,base:2800000,size:3,min:14,open:1,fame:12},
  kulup:{name:'Gece kulübü',pct:.25,base:7000000,size:4,min:28,fame:22},
- sauna:{name:'Sauna ve hamam',pct:.09,base:3000000,size:2,min:35,fame:9,sy:1},
- jetski:{name:'Jet ski garajı',pct:.07,base:3500000,size:2,min:35,fame:9,sy:1},
- dalis:{name:'Dalış merkezi',pct:.08,base:4000000,size:2,min:40,fame:10,sy:1},
- cocuk:{name:'Çocuk kulübü',pct:.07,base:2500000,size:2,min:40,fame:7,sy:1},
- beach:{name:'Beach club',pct:.14,base:6000000,size:3,min:45,fame:16,sy:1},
- kort:{name:'Spor kortu',pct:.10,base:8000000,size:4,min:60,open:1,fame:18,sy:1},
+ helipad:{name:'Helikopter pisti',pct:0,base:9000000,size:4,min:70,open:1,fame:30},
+ cocuk:{name:'Çocuk kulübü',pct:.06,base:2500000,size:2,min:40,fame:5,sy:1},
+ sauna:{name:'Sauna ve hamam',pct:.08,base:3000000,size:2,min:35,fame:7,sy:1},
+ dalis:{name:'Dalış merkezi',pct:.08,base:3200000,size:2,min:40,fame:8,sy:1},
+ jetski:{name:'Jet ski garajı',pct:.09,base:3500000,size:2,min:35,fame:9,sy:1},
+ beach:{name:'Beach club',pct:.16,base:6000000,size:3,min:45,fame:16,sy:1},
+ kort:{name:'Spor kortu',pct:.17,base:8000000,size:4,min:60,open:1,fame:18,sy:1},
  denizalti:{name:'Mini denizaltı',pct:.18,base:40000000,size:4,min:90,fame:40,sy:1},
- fly:{name:'Flybridge',pct:.07,base:1800000,size:0,min:12,fame:6,fly:1,only:['motoryat','superyat']},
+ fly:{name:'Flybridge',pct:.09,base:1200000,size:0,min:12,fame:7,fly:1,only:['motoryat','superyat']},
 };
 /* Süper yat donanımlarının gerçekçi fiyatları (ABD doları, 60 m'lik bir süper yat için; ₺ ≈ 43 $) */
-const SY_USD={jakuzi:180e3,bar:320e3,havuz:2.2e6,parti:1.1e6,helipad:3.2e6,spor:380e3,sinema:850e3,restoran:1.3e6,spa:1.9e6,kulup:2.6e6,sauna:650e3,jetski:1.4e6,dalis:620e3,cocuk:340e3,beach:3.8e6,kort:2.1e6,denizalti:3.6e6,fly:2.4e6};
+const SY_USD={jakuzi:180e3,spor:300e3,cocuk:340e3,bar:450e3,sauna:650e3,dalis:700e3,fly:900e3,jetski:1.4e6,havuz:1.8e6,sinema:1.9e6,restoran:2.1e6,spa:2.4e6,parti:2.8e6,helipad:3.2e6,beach:3.8e6,kort:4.2e6,denizalti:4.6e6,kulup:5.0e6};
 const USD_TL=43;
 const amenOk=(kind,a)=>!!AMEN[a]&&(!AMEN[a].sy||kind==='superyat')&&(!AMEN[a].only||AMEN[a].only.includes(kind));
 const amenMulti=(b,a)=>b.kind==='superyat'&&a!=='helipad'&&a!=='fly'&&b.amen.filter(x=>x===a).length<3;
-function amenCost(b,a){if(a==='fly'&&b.kind!=='superyat'){const h=b.paid>0?b.paid:hullPrice({kind:b.kind,len:b.len,decks:b.decks||1,eng:'std'});return Math.round(Math.max(2e6,h*.12)/100000)*100000}if(b.kind==='superyat'&&SY_USD[a]){const sc=a==='denizalti'?Math.pow(Math.max(30,b.len)/60,.25):Math.pow(Math.max(30,b.len)/60,.6);return Math.round(SY_USD[a]*USD_TL*sc/100000)*100000}const A=AMEN[a],ref=b.paid>0?b.paid:(b.kind&&DESIGN[b.kind]?hullPrice({kind:b.kind,len:b.len,decks:b.decks||1,eng:'std'}):0);return Math.round(Math.max(A.base*Math.pow(Math.max(8,b.len)/15,1.6),ref*(A.pct||.06)*.5)/1000)*1000}
+function amenCost(b,a){if(b.kind==='superyat'&&SY_USD[a]){const sc=Math.pow(Math.max(30,b.len)/60,.6);return Math.round(SY_USD[a]*USD_TL*sc/100000)*100000}const A=AMEN[a],ref=b.paid>0?b.paid:(b.kind&&DESIGN[b.kind]?hullPrice({kind:b.kind,len:b.len,decks:b.decks||1,eng:'std'}):0);return Math.round(Math.max(A.base*Math.pow(Math.max(8,b.len)/15,1.6),ref*(A.pct||.06)*.5)/1000)*1000}
 const STAFF={
  kaptan:{name:'Kaptan',base:120000,sal:.04,inc:.12,trip:.15,fame:3,all:1,d:'Gelir +%12, sefer kazancı +%15'},
  makinist:{name:'Makinist',base:90000,sal:.03,fame:2,all:1,tdur:.85,wear:.5,d:'Seferler %15 kısa, yıpranma yarıya iner'},
  temizlik:{name:'Temizlik görevlisi',base:40000,sal:.02,inc:.04,fame:1,all:1,wear:.75,d:'Yıpranma %25 azalır'},
- guvenlik:{name:'Güvenlik',base:70000,sal:.025,inc:.06,fame:2,all:1,d:'Gelir +%6'},
- hostes:{name:'Hostes',base:60000,sal:.025,inc:.08,fame:2,all:1,d:'Gelir +%8'},
- asci:{name:'Aşçı',base:80000,sal:.03,inc:.10,fame:3,req:['restoran'],d:'Restoran gerekli'},
- barmen:{name:'Barmen',base:55000,sal:.02,inc:.08,fame:2,req:['bar'],d:'Bar gerekli'},
- dj:{name:'DJ',base:150000,sal:.04,inc:.15,fame:5,req:['parti','kulup'],d:'Parti güvertesi veya gece kulübü gerekli'},
- cankurtaran:{name:'Cankurtaran',base:50000,sal:.02,inc:.06,fame:1,req:['havuz','jakuzi'],d:'Havuz veya jakuzi gerekli'},
- terapist:{name:'Spa terapisti',base:90000,sal:.03,inc:.10,fame:3,req:['spa'],d:'Spa gerekli'},
- operator:{name:'Sinema operatörü',base:45000,sal:.02,inc:.07,fame:2,req:['sinema'],d:'Sinema gerekli'},
+ guvenlik:{name:'Güvenlik',base:50000,sal:.02,inc:.06,fame:2,all:1,not:['balikci','trol'],d:'Gelir +%6'},
+ hostes:{name:'Hostes',base:65000,sal:.025,inc:.08,fame:2,all:1,not:['balikci','trol'],d:'Gelir +%8'},
+ asci:{name:'Aşçı',base:85000,sal:.03,inc:.10,fame:3,req:['restoran'],d:'Restoran gerekli'},
+ barmen:{name:'Barmen',base:65000,sal:.025,inc:.08,fame:2,req:['bar'],d:'Bar gerekli'},
+ dj:{name:'DJ',base:150000,sal:.045,inc:.15,fame:5,req:['parti','kulup'],d:'Parti güvertesi veya gece kulübü gerekli'},
+ cankurtaran:{name:'Cankurtaran',base:45000,sal:.02,inc:.06,fame:1,req:['havuz','jakuzi'],d:'Havuz veya jakuzi gerekli'},
+ terapist:{name:'Spa terapisti',base:85000,sal:.03,inc:.10,fame:3,req:['spa'],d:'Spa gerekli'},
+ operator:{name:'Sinema operatörü',base:55000,sal:.022,inc:.07,fame:2,req:['sinema'],d:'Sinema gerekli'},
  pilot:{name:'Helikopter pilotu',base:300000,sal:.06,fame:8,req:['helipad'],d:'Helikopter pisti gerekli'},
 };
 function staffCost(b,s){return Math.round(STAFF[s].base*Math.pow(Math.max(8,b.len)/15,1.2)/1000)*1000}
