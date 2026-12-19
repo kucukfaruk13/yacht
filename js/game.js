@@ -795,7 +795,6 @@ const SDOT={moor:'#14a874',ready:'#ffc83d',trip:'#2f8fe0',anchor:'#8aa0aa'};
 function closeFind(){const e=$('#findList');if(e&&!e.hidden){e.hidden=true;e.innerHTML='';if(S)showHint()}}
 function toggleFind(){if(!S)return;const e=$('#findList');if(!e)return;
  if(!e.hidden){closeFind();showHint();return}
- if(S.boats.length===1)return goBoat(S.boats[0].id);
  const rank={ready:0,trip:1,moor:2,anchor:3};
  const rows=S.boats.slice().sort((a,b)=>(rank[statusOf(a).k]-rank[statusOf(b).k])||(b.len-a.len));
  e.innerHTML=rows.map(b=>{const st=statusOf(b);const sub=st.k==='trip'?'Seferde · '+cd((b.trip.end-now())/1000):st.k==='ready'?'Kazanç hazır · '+money(b.trip.reward):st.k==='moor'?MARINA[b.loc.mid].short:'Açıkta · '+MARINA[b.home].short;
