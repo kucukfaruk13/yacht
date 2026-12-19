@@ -316,7 +316,7 @@ const RIVALS=['Kaptan Rıza','Selin Akdeniz','Murat Lodos','Defne Yalı','Kemal 
 const BUILDERS=['Bodrum Ahşap Tersanesi','Tuzla Yat Tersanesi','Antalya Serbest Bölge Tersanesi','Ege Marin Tersanesi','Marmaris Gulet Atölyesi','Yalova Tersaneler Bölgesi'];
 const YACHT_COLORS=['#1d2b3a','#2c3e50','#8a99a6','#0d5c63','#b0bec5','#14213d','#5d1a1a'];
 const WORK_COLORS=['#2f80c3','#c0392b','#27ae60','#f39c12','#16a085','#d35400','#1e5f8c','#e8e2d0'];
-const HULL_SWATCH=['#ffffff','#1d2b3a','#8a99a6','#0d5c63','#2f80c3','#c0392b','#d48a3c','#8d5a35','#14213d','#f1c40f','#e8e2d0'];
+const HULL_SWATCH=['#ffffff','#1d2b3a','#8a99a6','#0d5c63','#2f80c3','#c0392b','#d48a3c','#8d5a35','#14213d','#f1c40f','#e8e2d0','#ec7fb4','#7d3fa3','#bfa6e3'];
 
 /* ---------- PAZAR / TASARIM ---------- */
 const MARKET=[

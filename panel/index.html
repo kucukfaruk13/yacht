@@ -107,7 +107,7 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 .nm b,.logo{text-wrap:balance}
-</style>
+.modr{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sbtn{font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #cfd8e3;background:#fff;cursor:pointer}.sbtn.red{border-color:#e7a0a0;color:#b42318}</style>
 </head>
 <body>
 
@@ -193,7 +193,7 @@ function ago(t){if(!t)return'—';const s=(Date.now()-t)/1e3;if(s<60)return'şim
 function dt(t){if(!t)return'—';const d=new Date(t);return d.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
 const kindName=k=>(typeof KINDS!=='undefined'&&KINDS[k]&&KINDS[k].name)||k||'?';
 const marName=m=>(typeof MARINA!=='undefined'&&MARINA[m]&&MARINA[m].name)||m||'?';
-const FBK={hata:'🐞 Hata',oneri:'💡 Öneri',diger:'💬 Diğer'};
+const FBK={hata:'🐞 Hata',oneri:'💡 Öneri',sikayet:'😕 Şikayet',diger:'💬 Diğer',rapor:'⚑ Oyuncu bildirimi'};
 
 let D=null,TAB='genel',Q='',timer=null,loading=false,lastOk=0;
 
@@ -245,6 +245,7 @@ function fakeStats(){if(FK){FK.now=Date.now();return FK}
  const chat=CH.map((m,i)=>({n:players[(i*7)%players.length].nick,m,t:now-i*ri(60,900)*1000}));
  const FB=[['oneri','Gece modu olsun'],['hata','Marinada tekneyi bağlarken bazen ekran donuyor'],['oneri','Tekne yarışları gelsin'],['oneri','Kulüpler arası turnuva'],['diger','Oyun çok güzel olmuş'],['hata','Hisse satarken para geç geldi'],['oneri','Daha fazla marina ekleyin']];
  const feedback=FB.map(([k,m],i)=>({nick:players[(i*5+3)%players.length].nick,k,m,t:now-i*ri(2,9)*3600e3}));
+ feedback.unshift({nick:players[2].nick,k:'rapor',m:'[kufur] '+players[7].nick+': “*** ne biçim oyun bu”',t:now-40*60e3,ru:players[7].uid||'demo',mid:'mdemo',banned:false});
  const il=[];for(let i=0;i<16;i++){const st=i<5?'open':i<13?'sold':'cancel',p=pk(players);il.push({nick:p.nick,st,price:ri(3,900)*1e5,desc:pk(['Bakımlı','Acil satılık','Az kullanılmış','Takas olur','Fırsat','']),buyer:st==='sold'?pk(players).nick:null,t:now-i*ri(1,8)*3600e3})}
  const vol=il.filter(x=>x.st==='sold').reduce((a,x)=>a+x.price,0);
  const total=players.length+ri(60,90),act=p=>players.filter(x=>now-x.t<p).length;
@@ -318,12 +319,15 @@ function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active|
  else if(TAB==='analiz'){h+=analizHtml()}
  else if(TAB==='oneri'){
   const F=D.feedback||[];
-  h+=`<div class="card chat"><h3>Oyuncu önerileri ve hata bildirimleri <small>${F.length}</small></h3>${F.length?F.map(f=>`<div class="row"><div class="nm"><b><em>${esc(f.nick||'?')}</em>${esc(f.m)}</b><small>${esc(FBK[f.k]||f.k||'')} · ${ago(f.t)}</small></div></div>`).join(''):'<div class="empty">Henüz öneri yok.</div>'}</div>`;
+  h+=`<div class="card chat"><h3>Oyuncu önerileri ve hata bildirimleri <small>${F.length}</small></h3>${F.length?F.map(f=>`<div class="row"><div class="nm"><b><em>${esc(f.nick||'?')}</em>${esc(f.m)}</b><small>${esc(FBK[f.k]||f.k||'')} · ${ago(f.t)}</small>${f.k==='rapor'&&f.ru?`<div class="modr">${f.mid?`<button class="sbtn" data-mod="delmsg" data-mid="${esc(f.mid)}">Mesajı sil</button>`:''}${f.banned?`<button class="sbtn" data-mod="unban" data-ru="${esc(f.ru)}">Men'i kaldır</button>`:`<button class="sbtn red" data-mod="ban" data-ru="${esc(f.ru)}">Sohbetten men et</button>`}<button class="sbtn" data-mod="see" data-ru="${esc(f.ru)}">Oyuncuyu aç</button></div>`:''}</div></div>`).join(''):'<div class="empty">Henüz öneri yok.</div>'}</div>`;
  }
  m.innerHTML=h;
  const s=$('srch');if(s){s.oninput=()=>{Q=s.value.trim().toLocaleLowerCase('tr');const p=s.selectionStart;render();const n=$('srch');n.focus();n.setSelectionRange(p,p)}}
 }
-$('main').onclick=e=>{const r=e.target.closest('[data-u]');if(r)openPlayer(r.dataset.u)};
+$('main').onclick=e=>{const md=e.target.closest('[data-mod]');if(md){modAct(md);return}const r=e.target.closest('[data-u]');if(r)openPlayer(r.dataset.u)};
+async function modAct(b){const a=b.dataset.mod;if(a==='see')return openPlayer(b.dataset.ru);if(DEMO){alert('ÖRNEK modundasın. Gerçek veride çalışır.');return}
+ if(a==='ban'&&!confirm('Bu oyuncu sohbete yazamayacak ve tüm mesajları silinecek. Emin misin?'))return;
+ b.disabled=true;try{const{data,error}=await sb.rpc('panel_mod',{act:a,target:b.dataset.ru||null,msg:a==='ban'?'bildirim':(b.dataset.mid||null)});if(error)throw error;if(data!=='ok')throw new Error(data);b.textContent='✓ Yapıldı';await load()}catch(err){alert('Olmadı: '+(err.message||err));b.disabled=false}}
 async function raceNow(){const b=$('raceNow'),m=$('raceMsg');if(!b)return;b.disabled=true;b.innerHTML='<span class="spin"></span> Başlatılıyor…';m.className='msg';
  try{const{data,error}=await sb.rpc('panel_race_now');if(error)throw error;const left=Math.max(0,Math.round((data.hs+180000-Date.now())/1000));m.className='msg ok';m.textContent=data.already?`Zaten bir yarış açık · ${left} sn sonra bitiyor.`:'Yarış açıldı! Oyuncular 10 sn içinde ekranda turuncu şeridi görecek, 1 dk sonra yarış başlıyor.'}
  catch(err){m.textContent='Başlatılamadı: '+(err.message||err)}finally{b.disabled=false;b.textContent='Şimdi yarış başlat'}}
