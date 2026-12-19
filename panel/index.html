@@ -178,7 +178,10 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 <script>
 'use strict';
 (()=>{
-const URL='https://vlmdgshlkovdhlntyuyl.supabase.co',KEY='sb_publishable_VtofXQnF4oKJGsEb1CGJpg_K58kd-GN';
+let URL='https://vlmdgshlkovdhlntyuyl.supabase.co',KEY='sb_publishable_VtofXQnF4oKJGsEb1CGJpg_K58kd-GN';
+{const okS=o=>!!(o&&typeof o.url==='string'&&/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o.url)&&typeof o.key==='string'&&o.key.length>10);
+ try{const c=JSON.parse(localStorage.getItem('yacht.srv')||'null');if(okS(c)){URL=c.url;KEY=c.key}}catch(e){}
+ fetch('../server.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(o=>{if(okS(o)&&(o.url!==URL||o.key!==KEY)){localStorage.setItem('yacht.srv',JSON.stringify({url:o.url,key:o.key}));location.reload()}}).catch(()=>{})}
 // Oyunun oturumuyla karışmasın diye ayrı anahtar
 let PK=null;try{const m=(location.hash||'').match(/^#k?=?([A-Za-z0-9]{16,})$/);if(m){localStorage.setItem('yacht-panel-key',m[1]);history.replaceState(null,'',location.pathname+location.search)}PK=localStorage.getItem('yacht-panel-key')}catch(e){}
 const sb=supabase.createClient(URL,KEY,{global:{headers:PK?{'x-panel-key':PK}:{}},auth:{storageKey:'yacht-panel-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,lock:async(n,t,fn)=>await fn()}});

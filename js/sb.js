@@ -4,12 +4,20 @@
    arayüzünü Supabase'deki "docs" tablosunun üstüne kurar. */
 (function(){
 'use strict';
-const URL='https://vlmdgshlkovdhlntyuyl.supabase.co';
-const KEY='sb_publishable_VtofXQnF4oKJGsEb1CGJpg_K58kd-GN';
+/* Sunucu adresi uzaktan değiştirilebilir: oyun açılırken GitHub'daki server.json okunur.
+   Okunamazsa son bilinen adres, o da yoksa aşağıdaki varsayılan kullanılır. */
+const DEF={url:'https://vlmdgshlkovdhlntyuyl.supabase.co',key:'sb_publishable_VtofXQnF4oKJGsEb1CGJpg_K58kd-GN'};
+const REMOTE='https://kucukfaruk13.github.io/yacht/server.json';
+const okSrv=o=>!!(o&&typeof o.url==='string'&&/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o.url)&&typeof o.key==='string'&&o.key.length>10&&o.key.length<1000);
+let SRV=DEF;try{const c=JSON.parse(localStorage.getItem('yacht.srv')||'null');if(okSrv(c))SRV={url:c.url,key:c.key}}catch(e){}
+let srvP=null;
+function srvCheck(){if(srvP)return srvP;srvP=(async()=>{try{const ac=typeof AbortController!=='undefined'?new AbortController():null;const tm=setTimeout(()=>{try{ac&&ac.abort()}catch(e){}},2500);
+  const r=await fetch(REMOTE+'?t='+Date.now(),{cache:'no-store',signal:ac?ac.signal:undefined});clearTimeout(tm);if(!r.ok)return;const o=await r.json();
+  if(okSrv(o)&&(o.url!==SRV.url||o.key!==SRV.key)){SRV={url:o.url,key:o.key};try{localStorage.setItem('yacht.srv',JSON.stringify(SRV))}catch(e){}}}catch(e){}})();return srvP}
 let sb=null,uid=null,ready=null,chN=0;
 
 function client(){
-  if(!sb)sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'yacht.sb',lock:async(name,timeout,fn)=>await fn()}});
+  if(!sb)sb=window.supabase.createClient(SRV.url,SRV.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'yacht.sb',lock:async(name,timeout,fn)=>await fn()}});
   return sb;
 }
 function fail(e){
@@ -110,10 +118,11 @@ async function signIn(){
 window.SBDB={
   async use(name){
     if(!window.supabase||!window.supabase.createClient)return null;
-    if(!ready)ready=signIn().catch(e=>{ready=null;throw e});
+    if(!ready)ready=srvCheck().then(signIn).catch(e=>{ready=null;throw e});
     await ready;
     if(name==='db')return{doc:p=>new Doc(p),collection:c=>new Query(c),rpc:async(fn,args)=>{const{data,error}=await run(()=>client().rpc(fn,args||{}));if(error)throw fail(error);return data},channel:n=>client().channel(n,{config:{broadcast:{self:false}}}),unchannel:c=>{try{client().removeChannel(c)}catch(e){}}};
     if(name==='user')return{id:async()=>uid};
+    if(name==='srv')return{url:SRV.url};
     return null;
   }
 };
