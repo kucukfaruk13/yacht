@@ -204,7 +204,7 @@ function cabinsOf(b){if(b.kind==='balikci'||b.kind==='gezi')return 0;if(b.kind==
 function guestCap(b){if(b.kind==='gezi')return Math.round(b.len*3);if(b.kind==='balikci'||b.kind==='trol')return 2;return cabinsOf(b)*2}
 function crewOf(b){return 3+Math.floor(b.len/4)}
 function deckCap(b){if(!AMEN_KINDS.has(b.kind))return 0;return b.kind==='yelkenli'?Math.floor(b.len/6):Math.floor(b.len/4)+((b.decks||1)-1)*2}
-function decksMax(kind){return{motoryat:3,superyat:5,katamaran:2,gulet:2,yelkenli:1}[kind]||1}
+function decksMax(kind){return{motoryat:3,superyat:5}[kind]||1}
 function totalHp(b){return Math.round(b.eng.n*b.eng.hp*(1+.15*((b.up&&b.up.motor)||0)))}
 function navalOf(b,sp){
  sp=sp||specsOf(b);const k=b.kind,L=sp.L,B=sp.B;
@@ -245,10 +245,14 @@ const AMEN={
  beach:{name:'Beach club',pct:.14,base:6000000,size:3,min:45,fame:16,sy:1},
  kort:{name:'Spor kortu',pct:.10,base:8000000,size:4,min:60,open:1,fame:18,sy:1},
  denizalti:{name:'Mini denizaltı',pct:.18,base:40000000,size:4,min:90,fame:40,sy:1},
+ fly:{name:'Flybridge',pct:.07,base:1800000,size:0,min:12,fame:6,fly:1,only:['motoryat','superyat']},
 };
-const amenOk=(kind,a)=>!!AMEN[a]&&(!AMEN[a].sy||kind==='superyat');
-const amenMulti=(b,a)=>b.kind==='superyat'&&a!=='helipad'&&b.amen.filter(x=>x===a).length<3;
-function amenCost(b,a){const A=AMEN[a],ref=b.paid>0?b.paid:(b.kind&&DESIGN[b.kind]?hullPrice({kind:b.kind,len:b.len,decks:b.decks||1,eng:'std'}):0);return Math.round(Math.max(A.base*Math.pow(Math.max(8,b.len)/15,1.6),ref*(A.pct||.06)*.5)/1000)*1000}
+/* Süper yat donanımlarının gerçekçi fiyatları (ABD doları, 60 m'lik bir süper yat için; ₺ ≈ 43 $) */
+const SY_USD={jakuzi:180e3,bar:320e3,havuz:2.2e6,parti:1.1e6,helipad:3.2e6,spor:380e3,sinema:850e3,restoran:1.3e6,spa:1.9e6,kulup:2.6e6,sauna:650e3,jetski:1.4e6,dalis:620e3,cocuk:340e3,beach:3.8e6,kort:2.1e6,denizalti:3.6e6,fly:2.4e6};
+const USD_TL=43;
+const amenOk=(kind,a)=>!!AMEN[a]&&(!AMEN[a].sy||kind==='superyat')&&(!AMEN[a].only||AMEN[a].only.includes(kind));
+const amenMulti=(b,a)=>b.kind==='superyat'&&a!=='helipad'&&a!=='fly'&&b.amen.filter(x=>x===a).length<3;
+function amenCost(b,a){if(a==='fly'&&b.kind!=='superyat'){const h=b.paid>0?b.paid:hullPrice({kind:b.kind,len:b.len,decks:b.decks||1,eng:'std'});return Math.round(Math.max(2e6,h*.12)/100000)*100000}if(b.kind==='superyat'&&SY_USD[a]){const sc=a==='denizalti'?Math.pow(Math.max(30,b.len)/60,.25):Math.pow(Math.max(30,b.len)/60,.6);return Math.round(SY_USD[a]*USD_TL*sc/100000)*100000}const A=AMEN[a],ref=b.paid>0?b.paid:(b.kind&&DESIGN[b.kind]?hullPrice({kind:b.kind,len:b.len,decks:b.decks||1,eng:'std'}):0);return Math.round(Math.max(A.base*Math.pow(Math.max(8,b.len)/15,1.6),ref*(A.pct||.06)*.5)/1000)*1000}
 const STAFF={
  kaptan:{name:'Kaptan',base:120000,sal:.04,inc:.12,trip:.15,fame:3,all:1,d:'Gelir +%12, sefer kazancı +%15'},
  makinist:{name:'Makinist',base:90000,sal:.03,fame:2,all:1,tdur:.85,wear:.5,d:'Seferler %15 kısa, yıpranma yarıya iner'},
@@ -374,7 +378,7 @@ function npcBoat(R,cls,m,sec,sid){
  const kind=o[0],len=Math.round((o[1]+R()*(o[2]-o[1]))*2)/2;
  const light=kind==='motoryat'||kind==='superyat'||kind==='katamaran'||kind==='yelkenli';
  const color=light?(R()<.72?'#ffffff':pick(R,YACHT_COLORS)):kind==='gulet'?pick(R,['#d48a3c','#b8742f','#8d5a35','#1e5f8c']):pick(R,WORK_COLORS);
- const decks=kind==='superyat'?Math.min(5,3+(len>48?1:0)+(len>62?1:0)):kind==='motoryat'?(len<13?1:len<22?2:3):kind==='katamaran'?(len>15?2:1):kind==='gulet'?(len>26?2:1):1;
+ const decks=kind==='superyat'?Math.min(5,3+(len>48?1:0)+(len>62?1:0)):kind==='motoryat'?(len<13?1:len<22?2:3):1;
  const year=1988+Math.floor(Math.pow(R(),.55)*39);
  const b={kind,len,decks};
  const amen=[];
