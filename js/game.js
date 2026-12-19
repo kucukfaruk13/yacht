@@ -214,7 +214,7 @@ setInterval(()=>{if(!document.hidden&&!Net.visited)netExtras()},15000);
 async function claimGifts(){if(!online()||!Net.db||!Net.db.rpc||Net.gBusy)return;Net.gBusy=1;try{const r=await Net.db.rpc('claim_gifts');if(Array.isArray(r)&&r.length&&S){let c=0,g=0;const notes=[];for(const x of r){c+=Math.max(0,Math.round(+x.cash||0));g+=Math.max(0,Math.round(+x.gems||0));if(x.note)notes.push(String(x.note).slice(0,80))}
  S.cash+=c;S.gems+=g;mark();saveServer();hud();const parts=[c?money(c):'',g?`${g} elmas`:''].filter(Boolean).join(' ve ');
  if($('#modal').hidden)modal(`<div style="text-align:center"><div style="font-size:44px;line-height:1.1" aria-hidden="true">🎁</div><h3>Hediye geldi!</h3><p>${esc(parts)} hesabına eklendi.</p>${notes.map(n=>`<p class="muted">“${esc(n)}”</p>`).join('')}<div class="row end"><button class="btn" data-a="mclose">Harika</button></div></div>`);else toast(`🎁 Hediye: ${parts}`)}}catch(e){}Net.gBusy=0}
-setInterval(()=>{if(!document.hidden)claimGifts()},60000);
+setInterval(()=>{if(!document.hidden&&(!Net.slow||Math.random()<.4))claimGifts()},90000);
 {let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();return}if(hidAt&&Date.now()-hidAt>10*60000)netExtras();else claimGifts();hidAt=0})}
 function saveServer(){if(!online())return;const body={s:JSON.stringify(S),t:S.t,v:1};q(()=>Net.db.doc('data/users/'+Net.uid+'/save').set(body)).then(()=>{Net.lastSave=now()})}
 function pubDoc(){const bs=S.boats.slice().sort((a,b)=>b.len-a.len);const top=bs[0];return{nick:S.nick,fm:totalFame(),lux:Object.keys(S.lux||{}).slice(0,20),fr:(S.fr||[]).slice(0,200),tx:(S.tx||[]).filter(x=>now()-x.t<7*864e5).slice(-30),club:S.club?S.club.name:'',vip:vipOn()?S.vip:0,wealth:wealth(),ipm:Math.round(totalIpm()),n:S.boats.length,top:top?{name:top.name,kind:top.kind,len:top.len}:null,boats:bs.slice(0,24).map(b=>Object.assign(lean(b),{loc:b.loc?{mid:b.loc.mid,sec:b.loc.sec,slot:b.loc.slot}:null,home:b.home})),shares:Object.keys(S.shares).filter(k=>S.shares[k]>0).slice(0,40).map(k=>{const[m,z]=k.split('|');return{m,z,n:S.shares[k]}}),t:now()}}
@@ -242,15 +242,15 @@ function subChat(){if(Net.subs.chat||Net.state!=='online')return;banCheck();
   const n=Net.chat.length?Net.chat[Net.chat.length-1].t:0;if(n>(+localStorage.getItem('yacht.chatSeen')||0))Net.chatNew=true;hud();
  },e=>{Net.subs.chat=null;netErr(e)})}
 let chatLast=0;
-function sendChat(txt){txt=cleanTxt(String(txt||'').trim().slice(0,200));if(!txt)return;if(Net.banned)return toast('Sohbete yazma iznin kaldırıldı');
+function sendChat(txt){txt=cleanTxt(String(txt||'').trim().slice(0,200));if(!txt)return;if(Net.cfg&&Net.cfg.chat_off)return toast('Sohbet kısa bir süreliğine kapalı');if(Net.banned)return toast('Sohbete yazma iznin kaldırıldı');
  if(!online())return toast('Sohbet için çevrim içi olman gerekiyor');
  if(now()-chatLast<4000)return toast('Biraz yavaş, 4 saniyede bir mesaj');
  chatLast=now();task('chat');const t=now(),id='m'+t.toString(36)+Math.random().toString(36).slice(2,6);
  q(()=>Net.db.collection('chat').doc(id).set(Object.assign({u:Net.uid,n:S.nick,m:txt,t,f:totalFame()},vipOn()?{v:1}:{})));
  const i=$('#chatI');if(i){i.value='';i.focus()}}
 /* --- Ün sıralaması --- */
-function loadFameBoard(){if(Net.state!=='online'||!Net.db)return;if(Net.boardFT&&now()-Net.boardFT<20000)return;Net.boardFT=now();
- Net.db.collection('players').orderBy('fm','desc').limit(100).get().then(sn=>{Net.boardF=sn.docs.map(d=>cleanPlayer(d.data()||{},d.id));if(topSheet()==='board'&&LBT==='un')refreshSheet()}).catch(e=>{Net.boardF=null;netErr(e)})}
+function loadFameBoard(){if(Net.state!=='online'||!Net.db)return;if(Net.boardFT&&now()-Net.boardFT<(Net.slow?180000:60000))return;Net.boardFT=now();
+ (Net.db.rpc?Net.db.rpc('board_top',{ord:'fm'}).then(r=>(r&&r.list||[]).map(x=>Object.assign(cleanPlayer(x||{},String(x&&x.uid||'')),{slim:1}))):Net.db.collection('players').orderBy('fm','desc').limit(100).get().then(sn=>sn.docs.map(d=>cleanPlayer(d.data()||{},d.id)))).then(L=>{Net.boardF=L;if(topSheet()==='board'&&LBT==='un')refreshSheet()}).catch(e=>{Net.boardF=null;netErr(e)})}
 /* --- Arkadaşlık ve para transferi --- */
 const TX_MAX=500000,TX_FEE=.05;
 const docKey=u=>String(u).replace(/[^\w-]/g,'_');
@@ -330,12 +330,16 @@ async function leaveClub(kick){const col=clubCol();if(!col)return;const ref=Net.
  if(kick){toast('Üye çıkarıldı');return}
  S.club=null;mark();publish();unsubClub();loadClubs();refreshSheet();toast('Kulüpten ayrıldın')}
 let clubLast=0;
-function sendClub(txt){txt=cleanTxt(String(txt||'').trim().slice(0,200));if(Net.banned)return toast('Sohbete yazma iznin kaldırıldı');const col=clubCol();if(!txt||!col)return;if(!online())return toast('Çevrim içi olman gerekiyor');if(now()-clubLast<2500)return toast('Biraz yavaş');clubLast=now();
+function sendClub(txt){txt=cleanTxt(String(txt||'').trim().slice(0,200));if(Net.cfg&&Net.cfg.chat_off)return toast('Sohbet kısa bir süreliğine kapalı');if(Net.banned)return toast('Sohbete yazma iznin kaldırıldı');const col=clubCol();if(!txt||!col)return;if(!online())return toast('Çevrim içi olman gerekiyor');if(now()-clubLast<2500)return toast('Biraz yavaş');clubLast=now();
  const t=now(),id='m'+t.toString(36)+Math.random().toString(36).slice(2,6);q(()=>Net.db.collection(col).doc(id).set(Object.assign({u:Net.uid,n:S.nick,m:txt,t,f:totalFame()},vipOn()?{v:1}:{})));const i=$('#clubI');if(i){i.value='';i.focus()}
  if(Net.clubMsgs&&Net.clubMsgs.length>=60&&Math.random()<.25){const old=Net.clubMsgs[0].t;Net.db.collection(col).where('t','<',old).limit(15).get().then(sn=>{sn.docs.forEach(d=>{if(d.id!=='_info')q(()=>Net.db.collection(col).doc(d.id).delete())})}).catch(()=>{})}}
 function msgHTML(m){if(S&&(S.blk||[]).includes(m.u))return'';m=Object.assign({},m,{n:cleanTxt(m.n)});const mine=m.u===Net.uid;return`<div class="msg${mine?' mine':''}${m.v?' vip':''}"${mine?'':` data-a="msgm" data-u="${esc(m.u)}" data-id="${esc(m.id||'')}" role="button" tabindex="0"`}><span class="av sm2" style="background:${avCol(m.n)}">${esc(String(m.n).slice(0,1).toUpperCase())}</span><div data-notr><b>${esc(m.n)}${m.f?` <span class="chip fmc">★${num(m.f)}</span>`:''}${m.v?' <span class="chip vipc">VIP</span>':''} <small>${new Date(m.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</small></b><p>${esc(cleanTxt(m.m))}</p></div></div>`}
 function chatSeen(){if(Net.chat.length)localStorage.setItem('yacht.chatSeen',String(Net.chat[Net.chat.length-1].t));Net.chatNew=false}
-function subBoard(){if(Net.subs.board||Net.state!=='online')return;Net.subs.board=Net.db.collection('players').orderBy('wealth','desc').limit(100).onSnapshot(s=>{Net.board=s.docs.map(d=>cleanPlayer(d.data()||{},d.id));if(topSheet()==='board'||topSheet()==='prof')refreshSheet();hud()},e=>{Net.subs.board=null;netErr(e)})}
+function boardApply(list){Net.board=(list||[]).map(x=>Object.assign(cleanPlayer(x||{},String(x&&x.uid||'')),{slim:1,t:+x.t||0}));if(topSheet()==='board'||topSheet()==='prof')refreshSheet();hud()}
+async function loadBoard(force){if(Net.state!=='online'||!Net.db||!Net.db.rpc)return;const gap=Net.slow?180000:60000;if(!force&&Net.boardT&&now()-Net.boardT<gap)return;Net.boardT=now();try{const r=await Net.db.rpc('board_top',{ord:'wealth'});if(r&&Array.isArray(r.list)){Net.boardMe=r.me||0;boardApply(r.list)}}catch(e){Net.boardT=0;netErr(e)}}
+function subBoard(){if(Net.subs.board||Net.state!=='online')return;
+ if(!Net.db.rpc){Net.subs.board=Net.db.collection('players').orderBy('wealth','desc').limit(100).onSnapshot(s=>{Net.board=s.docs.map(d=>cleanPlayer(d.data()||{},d.id));if(topSheet()==='board'||topSheet()==='prof')refreshSheet();hud()},e=>{Net.subs.board=null;netErr(e)});return}
+ loadBoard(true);const iv=setInterval(()=>{if(!document.hidden)loadBoard()},20000);Net.subs.board=()=>clearInterval(iv)}
 function unsubMarina(){for(const k of['slots','shares','lots'])if(Net.subs[k]){try{Net.subs[k]()}catch(e){}Net.subs[k]=null}}
 function subMarina(mid){unsubMarina();if(Net.state!=='online')return;const db=Net.db;
  Net.subs.slots=db.collection('marinas/'+mid+'/slots').onSnapshot(s=>{const o={};s.docs.forEach(d=>{const x=d.data()||{},b=cleanBoat(x.b);if(stale(x))return;if(b&&typeof x.uid==='string')o[d.id]={uid:x.uid,nick:isStr(x.nick,20)||'Kaptan',b,away:+x.away||0,vip:(+x.vip||0)>Date.now()}});Net.slots[mid]=o;if(S&&Net.uid)for(const bb of S.boats){if(!bb.loc||bb.loc.mid!==mid)continue;const od=o[bb.loc.sec+'-'+bb.loc.slot];if(od&&od.uid!==Net.uid){bb.loc=null;reindex();mark();toast(`${bb.name} uzun süre kullanılmadığı için yeri başka kaptana geçti; teknen açıkta`)}}dirty=true;LC.inval=true;if(topSheet()==='marina')refreshSheet()},netErr);
@@ -1115,7 +1119,7 @@ const sBoard=shKey(function(){const players=Net.state==='online'?Net.board.lengt
    h+=`<h3>Gelen kutusu <small>${all.length} mesaj · sadece sen görürsün</small></h3><button class="btn alt sm" data-a="fbload">Yenile</button><div class="list">${all.map(i=>`<div class="li"><span class="t"><b>${esc(i.nick)}${i.vip?' <span class="chip vipc">VIP</span>':''} · ${KN[i.k]||'Öneri'} <small class="muted">${fmt(i.t)}</small></b><small class="fbtxt">${esc(i.m)}</small></span></div>`).join('')||'<p class="muted">Henüz mesaj yok.</p>'}</div>`}
   return{title:'Şikayet ve öneri',sub:on?'Sadece yapımcıya gider':'Çevrim dışı',html:h}}
  if(LBT==='chat'){chatSeen();
-  const on=Net.state==='online';
+  const on=Net.state==='online'&&!(Net.cfg&&Net.cfg.chat_off);if(Net.cfg&&Net.cfg.chat_off)h+='<p class="note">Sohbet kısa bir süreliğine kapalı. Birazdan tekrar açılacak.</p>';
   h+=`<div id="chatBox" class="chat">${Net.chat.length?Net.chat.map(msgHTML).join(''):'<p class="muted pad">Henüz mesaj yok. İlk yazan sen ol.</p>'}</div>
   <div class="row nowrap chatbar"><input enterkeyhint="send" spellcheck="false" autocorrect="off" type="text" id="chatI" name="chatI" aria-label="Sohbet mesajı" maxlength="200" placeholder="${on?'Herkese yaz…':'Çevrim dışısın'}" autocomplete="off" ${on?'':'disabled'}><button class="btn" data-a="csend" ${on?'':'disabled'}>${ic('send')}</button></div>
   <div class="note">Genel sohbet tüm oyuncularla ortaktır. Kaba konuşma, kişisel bilgi ve reklam paylaşma.</div>`;
@@ -1135,7 +1139,7 @@ const PROF={};
 const sProf=shKey(function(who){let d,me=false,npc=false;
  if(who.me){me=true;d=Object.assign(meEntry(),{boats:S.boats.map(b=>Object.assign(lean(b),{loc:b.loc,home:b.home})),shares:Object.keys(S.shares).filter(k=>S.shares[k]>0).map(k=>{const[m,z]=k.split('|');return{m,z,n:S.shares[k]}})})}
  else if(who.npc){npc=true;const i=RIVALS.indexOf(who.npc),R=rng('npc'+who.npc);const r=i>=0?rivals()[i]:{nick:who.npc,wealth:Math.round(2e5+R()*3e6),n:1+Math.floor(R()*3)};const bs=[];for(let k=0;k<Math.min(5,r.n||1);k++){const cls=i>=0?(k===0&&i>6?'XL':pick(R,['M','L','L'])):pick(R,['S','M']);const nb=npcBoat(R,cls,MARINAS[Math.floor(R()*MARINAS.length)],1,'x'+k);bs.push(Object.assign(nb,{loc:null}))}d=Object.assign({},r,{boats:bs,shares:[]})}
- else{d=Net.board.find(x=>x.uid===who.u)||PROF[who.u];if(!d){if(Net.state==='online'&&Net.db){PROF[who.u]={nick:'Yükleniyor…',boats:[],shares:[],loading:1};Net.db.doc('players/'+who.u).get().then(s=>{PROF[who.u]=s.exists?cleanPlayer(s.data()||{},who.u):{nick:'Kaptan bulunamadı',boats:[],shares:[]};refreshSheet()}).catch(netErr)}d=PROF[who.u]||{nick:'Kaptan',boats:[],shares:[]}}}
+ else{const pc=PROF[who.u],fresh=pc&&!pc.loading&&now()-(pc._t||0)<120000;d=fresh?pc:null;if(!d){if(Net.state==='online'&&Net.db&&!(pc&&pc.loading)){PROF[who.u]={nick:'Yükleniyor…',boats:[],shares:[],loading:1};Net.db.doc('players/'+who.u).get().then(s=>{PROF[who.u]=s.exists?Object.assign(cleanPlayer(s.data()||{},who.u),{_t:now()}):{nick:'Kaptan bulunamadı',boats:[],shares:[],_t:now()};refreshSheet()}).catch(netErr)}d=(pc&&!pc.loading?pc:null)||Net.board.find(x=>x.uid===who.u)||PROF[who.u]||{nick:'Kaptan',boats:[],shares:[]}}}
  MINI={};const boats=d.boats||[];
  let h=`<div class="phead"><span class="av big" style="background:${avCol(d.nick)}">${esc(String(d.nick).slice(0,1).toUpperCase())}</span><div><b>${esc(d.nick)}</b> ${me?'<span class="chip me">Sen</span>':npc?'<span class="chip npc">NPC</span>':'<span class="chip">Oyuncu</span>'}${(me?vipOn():d.vip)?' <span class="chip vipc">VIP</span>':''}<small>Sıra #${(boardList().findIndex(x=>me?x.me:npc?x.npc&&x.nick===d.nick:x.uid===who.u)+1)||'—'}</small></div></div>`;
  h+=`<div class="stats"><div class="stat"><small>Servet</small><b>${money(d.wealth)}</b></div><div class="stat"><small>Gelir</small><b class="okc">${d.ipm!=null?money(d.ipm)+'/dk':'—'}</b></div><div class="stat"><small>Tekne</small><b>${d.n||boats.length}</b></div><div class="stat"><small>Ün</small><b>★ ${num(me?totalFame():d.fm||0)}</b></div></div>`;
@@ -1763,8 +1767,8 @@ const rNow=()=>Date.now()+RACE.off;
 function rWin(t){const hs=Math.floor(t/36e5)*36e5;return{h:hourKey(hs),hs,start:hs+30000,end:hs+180000}}
 let CUST=null;function curWin(t){if(CUST&&t<CUST.hs+180000)return{h:CUST.id,hs:CUST.hs,start:CUST.hs+30000,end:CUST.hs+180000,c:1};return rWin(t)}
 async function pollRace(){if(!raceOk())return;try{const r=await Net.db.rpc('race_current');CUST=r&&r.c?r.c:null;if(r&&r.now&&!RACE.joined)RACE.off=r.now-Date.now()}catch(e){}}
-setInterval(()=>{if(!document.hidden)pollRace()},10000);
-const raceOk=()=>!!(S&&S.tutG>=99&&online()&&Net.db&&Net.db.rpc&&Net.db.channel);
+setInterval(()=>{if(!document.hidden&&(!Net.slow||Math.random()<.5))pollRace()},15000);
+const raceOk=()=>!!(S&&S.tutG>=99&&online()&&Net.db&&Net.db.rpc&&Net.db.channel&&!(Net.cfg&&Net.cfg.race_off));
 function raceTick(){const bar=$('#raceBar');if(!bar)return;if(!raceOk()){bar.hidden=true;return}const t=rNow(),w=curWin(t);
  if(RACE.joined&&t>RACE.end+1500&&!RACE.claimed){RACE.claimed=1;claimRaces()}
  if(RACE.h&&RACE.h!==w.h&&(!RACE.joined||t>RACE.end+8000)){raceReset()}
@@ -1890,6 +1894,11 @@ async function delGo(){const v=String(($('#delI')||{}).value||'').trim().toLocal
 function tosOk(){try{return localStorage.getItem('yacht.tos')==='1'}catch(e){return true}}
 function tosOpen(){modal(`<h2>Hoş geldin kaptan</h2><p>Oynamadan önce lütfen <a href="kosullar.html" target="_blank" rel="noopener">Kullanım Koşulları</a>'nı ve <a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik Politikası ve KVKK Aydınlatma Metni</a>'ni oku.</p><p class="muted">YACHT'ta küfür, hakaret, taciz ve uygunsuz içeriğe tolerans yoktur. Bu tür içerikler silinir, hesaplar kapatılır. Oyunda gerçek parayla satın alma yoktur; oyundaki para ve elmasın gerçek değeri yoktur.</p><label class="row nowrap" style="gap:10px;align-items:flex-start;margin:10px 0"><input type="checkbox" id="tosC" style="width:22px;height:22px;flex:none"><span>Kullanım Koşulları'nı okudum ve kabul ediyorum. 13 yaşından küçüksem ebeveynimin iznini aldım.</span></label><div class="row end"><button class="btn gold" data-a="tosok">Kabul et ve başla</button></div>`)}
 async function banCheck(){if(!online()||!Net.db||!Net.db.rpc)return;try{Net.banned=!!(await Net.db.rpc('am_banned'))}catch(e){}}
+
+/* --- sunucu ayarları: acil durum düğmeleri ve yavaş mod (panelden) --- */
+async function loadCfg(){if(Net.state!=='online'||!Net.db||!Net.db.rpc)return;try{const c=await Net.db.rpc('app_cfg')||{};const was=JSON.stringify(Net.cfg||{});Net.cfg=c;Net.slow=!!c.slow;cfgApply(was!==JSON.stringify(c))}catch(e){}}
+function cfgApply(changed){let bar=$('#maintBar');const m=Net.cfg&&Net.cfg.maint;if(m){if(!bar){bar=document.createElement('div');bar.id='maintBar';bar.setAttribute('role','status');document.body.appendChild(bar)}bar.textContent=m;bar.hidden=false}else if(bar)bar.hidden=true;if(changed&&topSheet()==='board')refreshSheet()}
+setInterval(()=>{if(!document.hidden)loadCfg()},60000);setTimeout(loadCfg,4000);
 function boot(){
  let total=0;for(const m of MARINAS){CAP[m.id]=marinaCapacity(m);total+=CAP[m.id]}const cap=$('#capT');if(cap)cap.textContent=num(Math.round(total/1000))+'K+';
  resize();addEventListener('resize',()=>{resize();updInset()});requestAnimationFrame(frame);splash();

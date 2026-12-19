@@ -31,17 +31,20 @@ function split(path){const p=String(path).split('/');return{col:p.slice(0,-1).jo
 const snapDoc=row=>({exists:!!row,id:row?row.id:null,data:()=>row?row.data:undefined,metadata:{fromCache:false}});
 const snapCol=rows=>({docs:(rows||[]).map(r=>({id:r.id,exists:true,data:()=>r.data})),metadata:{fromCache:false}});
 
-/* Canlı dinleme: bir koleksiyonda değişiklik olunca yeniden çek */
-function watch(col,refetch){
-  let dead=false,tm=0;
-  const kick=()=>{if(dead)return;clearTimeout(tm);tm=setTimeout(()=>{if(!dead)refetch()},250)};
-  refetch();
+/* Canlı dinleme: bir koleksiyonda değişiklik olunca yeniden çek.
+   Yük için: koleksiyona göre en az bekleme süresi var, art arda gelen değişiklikler tek çekimde birleşir. */
+const GAP=c=>c==='players'?60000:(c==='chat'||/^club_/.test(c))?1500:/^marinas\//.test(c)?3000:1000;
+function watch(col,refetch,onEv){
+  let dead=false,tm=0,last=0;const gap=GAP(col);
+  const run=()=>{if(dead)return;last=Date.now();refetch()};
+  const kick=p=>{if(dead)return;if(onEv&&p)onEv(p);if(tm)return;const w=Math.max(250,last+gap-Date.now());tm=setTimeout(()=>{tm=0;if(document.hidden){kick();return}run()},w)};
+  run();
   const ch=client().channel('w'+(++chN)+'-'+Math.random().toString(36).slice(2,7))
     .on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'col=eq.'+col},kick)
-    .on('postgres_changes',{event:'DELETE',schema:'public',table:'docs'},p=>{if(!p.old||!p.old.col||p.old.col===col)kick()})
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'docs'},p=>{if(!p.old||!p.old.col||p.old.col===col)kick(Object.assign({},p,{eventType:'DELETE'}))})
     .subscribe();
   // bağlantı koparsa yine de yavaşça tazele
-  const iv=setInterval(()=>{if(!document.hidden)kick()},60000);
+  const iv=setInterval(()=>{if(!document.hidden)kick()},Math.max(60000,gap*2));
   return()=>{dead=true;clearTimeout(tm);clearInterval(iv);try{client().removeChannel(ch)}catch(e){}};
 }
 
@@ -81,7 +84,18 @@ class Query{
     if(this.o.lim)q=q.limit(this.o.lim);return q};
     const{data,error}=await run(build);if(error)throw fail(error);return snapCol(data);
   }
-  onSnapshot(cb,ecb){return watch(this.col,()=>this.get().then(cb,e=>ecb&&ecb(e)))}
+  onSnapshot(cb,ecb){
+    const o=this.o,delta=o.ord&&o.ord[0]==='t'&&o.ord[1]==='desc'&&!o.w.length&&o.lim;
+    if(!delta)return watch(this.col,()=>this.get().then(cb,e=>ecb&&ecb(e)));
+    /* sohbet gibi zamana göre sıralı listeler: ilk seferde tümü, sonra sadece yeni gelenler */
+    let rows=null,full=true;
+    const emit=()=>cb(snapCol(rows));
+    const fetch=async()=>{try{
+      if(full||!rows){const{data,error}=await run(()=>client().from('docs').select('id,data,t').eq('col',this.col).order('t',{ascending:false}).limit(o.lim));if(error)throw error;rows=data||[];full=false}
+      else{const mx=rows.reduce((a,r)=>Math.max(a,+r.t||0),0);const{data,error}=await run(()=>client().from('docs').select('id,data,t').eq('col',this.col).gt('t',mx).order('t',{ascending:false}).limit(o.lim));if(error)throw error;
+        if(data&&data.length){const m=new Map(rows.map(r=>[r.id,r]));for(const r of data)m.set(r.id,r);rows=[...m.values()].sort((a,b)=>(+b.t||0)-(+a.t||0)).slice(0,o.lim)}else return}
+      emit()}catch(e){if(ecb)ecb(fail(e))}};
+    return watch(this.col,fetch,p=>{if(p&&p.eventType&&p.eventType!=='INSERT')full=true})}
 }
 
 async function signIn(){

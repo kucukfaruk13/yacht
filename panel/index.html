@@ -107,7 +107,7 @@ main{padding:14px;max-width:1100px;margin:0 auto}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
 .nm b,.logo{text-wrap:balance}
-.modr{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sbtn{font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #cfd8e3;background:#fff;cursor:pointer}.sbtn.red{border-color:#e7a0a0;color:#b42318}</style>
+.modr{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sbtn{font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #cfd8e3;background:#fff;cursor:pointer}.sbtn.red{border-color:#e7a0a0;color:#b42318}.mtr{margin:8px 0}.mtr .row2{display:flex;justify-content:space-between;gap:8px;font-size:14px}.mtr .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}.mtr .bar i{display:block;height:100%;border-radius:6px}.li2{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.li2 small{display:block;opacity:.7;font-size:12px}.row3{display:flex;gap:8px;align-items:center}.card.warn{outline:2px solid #ffc83d}.li2 .sbtn,.row3 .sbtn{color:#0d2b3a;font-weight:800;white-space:nowrap}.li2 .sbtn.red{color:#b42318}.alert{background:#ffc83d;color:#3a2400;font-weight:800;padding:8px 10px;border-radius:10px}</style>
 </head>
 <body>
 
@@ -263,7 +263,7 @@ async function load(first){if(loading)return;loading=true;$('liveTx').innerHTML=
  if(DEMO){D=fakeStats();if(!D.churn)D.churn=fakeChurn(D);if(!D.vis)D.vis=fakeVis(D);lastOk=Date.now();render();loading=false;$('liveDot').classList.remove('off');$('liveTx').textContent='örnek veri';return}
  try{const{data,error}=await sb.rpc('panel_stats');
   if(error){if(/not_admin|42501|JWT|401|403/i.test((error.code||'')+error.message)){clearInterval(timer);if(PK){try{localStorage.removeItem('yacht-panel-key')}catch(e){}}await sb.auth.signOut();show('vLogin');$('lMsg').textContent=PK?'Link geçersiz, e-posta ve şifreyle gir.':'Bu hesabın panele yetkisi yok.';PK=null;return}throw error}
-  D=data;try{const c=await sb.rpc('panel_churn');if(!c.error&&c.data)D.churn=c.data.list||[]}catch(e){}try{const v=await sb.rpc('panel_visits');if(!v.error&&v.data)D.vis=v.data}catch(e){}lastOk=Date.now();render()}
+  D=data;try{const c=await sb.rpc('panel_churn');if(!c.error&&c.data)D.churn=c.data.list||[]}catch(e){}try{const v=await sb.rpc('panel_visits');if(!v.error&&v.data)D.vis=v.data}catch(e){}try{const sv=await sb.rpc('panel_server');if(!sv.error&&sv.data)D.srv=sv.data}catch(e){}lastOk=Date.now();render()}
  catch(e){if(first&&!D)$('main').innerHTML='<div class="err">Veriler alınamadı: '+esc(e.message||e)+'</div>'}
  finally{loading=false;const on=lastOk&&Date.now()-lastOk<70000;$('liveDot').classList.toggle('off',!on);$('liveTx').textContent=on?'canlı · '+new Date(lastOk).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}):'bağlantı yok'}}
 $('btnRef').onclick=()=>load();
@@ -289,6 +289,7 @@ function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active|
   const tr=e.saves?Math.round(100*e.tutdone/e.saves):0;
     h+=`<div class="grid">${kpi('Şu an çevrimiçi',num(a.m5),'son 5 dakika',1)}${kpi('Son 1 saat',num(a.h1),'aktif oyuncu')}${kpi('Bugün aktif',num(a.d1),'son 24 saat')}${kpi('7 gün aktif',num(a.d7),'haftalık')}
    ${kpi('Toplam hesap',num(u.total),num(a.all)+' profil oluşturdu')}${kpi('Bugün yeni',num(u.new1d),'7 günde '+num(u.new7d))}${kpi('Öğreticiyi bitiren',tr+'%',num(e.tutdone)+' / '+num(e.saves))}${kpi('Ort. oyun süresi',num(e.playmin)+' dk','oyuncu başına')}</div>`;
+  h+=srvHtml();
   h+=`<div class="card"><h3>Yeni kayıtlar <small>son 14 gün</small></h3>${barChart(D.signups)}</div>`;
   const on=(D.players||[]).filter(online);
   h+=`<div class="two"><div class="card"><h3>Şu an oyunda <small>${on.length} kişi</small></h3>${on.length?on.slice(0,15).map(pRow).join(''):'<div class="empty">Şu an kimse oyunda değil.</div>'}</div>`;
@@ -324,7 +325,23 @@ function render(){if(!D)return;const m=$('main');const u=D.users||{},a=D.active|
  m.innerHTML=h;
  const s=$('srch');if(s){s.oninput=()=>{Q=s.value.trim().toLocaleLowerCase('tr');const p=s.selectionStart;render();const n=$('srch');n.focus();n.setSelectionRange(p,p)}}
 }
-$('main').onclick=e=>{const md=e.target.closest('[data-mod]');if(md){modAct(md);return}const r=e.target.closest('[data-u]');if(r)openPlayer(r.dataset.u)};
+$('main').onclick=e=>{const fl=e.target.closest('[data-flag]');if(fl){flagAct(fl);return}const md=e.target.closest('[data-mod]');if(md){modAct(md);return}const r=e.target.closest('[data-u]');if(r)openPlayer(r.dataset.u)};
+// ---------- sunucu durumu ve acil durum düğmeleri ----------
+const LIM={conn:200,db:500*1024*1024};
+function meter(lbl,v,max,txt){const p=Math.min(100,Math.round(100*v/max)),c=p>=90?'#ff6b6b':p>=70?'#ffc83d':'#3ddc97';return`<div class="mtr"><div class="row2"><span>${lbl}</span><b>${txt} <small>(%${p})</small></b></div><div class="bar"><i style="width:${p}%;background:${c}"></i></div></div>`}
+function srvHtml(){const v=D.srv||(D.demo?{db:31457280,m5:Math.max(3,(D.active||{}).m5||0),h1:(D.active||{}).h1||0,chat24:420,flags:{}}:null);if(!v)return'';const f=v.flags||{},hot=(v.m5||0)>=LIM.conn*.7||(v.db||0)>=LIM.db*.7;
+ const sw=(k,l,d)=>`<div class="li2"><div><b>${l}</b><small>${d}</small></div><button class="sbtn${f[k]?' red':''}" data-flag="${k}" data-v="${f[k]?'':'1'}">${f[k]?'Açık · kapat':'Kapalı · aç'}</button></div>`;
+ return`<div class="card${hot?' warn':''}"><h3>Sunucu durumu <small>ücretsiz paket sınırlarına göre</small></h3>${hot?'<p class="alert">Sınıra yaklaşıyorsun. Supabase panelinde Billing bölümünden Pro pakete geç.</p>':''}
+ ${meter('Aynı anda oyunda (canlı bağlantı)',v.m5||0,LIM.conn,num(v.m5||0)+' / '+LIM.conn)}${meter('Veritabanı boyutu',v.db||0,LIM.db,Math.round((v.db||0)/1048576)+' MB / 500 MB')}
+ <p class="muted" style="margin:6px 0 10px">Son 1 saatte ${num(v.h1||0)} oyuncu · son 24 saatte ${num(v.chat24||0)} sohbet mesajı. Veri çıkışı (aylık 5 GB) Supabase panelinde Usage sayfasında görünür.</p>
+ <h3 style="margin-top:6px">Acil durum düğmeleri</h3>
+ ${sw('slow','Yavaş mod','Sıralama, yarış ve hediye kontrolleri seyrekleşir. Yoğunlukta ilk bunu aç.')}
+ ${sw('chat_off','Sohbeti kapat','Genel ve kulüp sohbetine yazılamaz.')}
+ ${sw('race_off','Yarışları durdur','Saatlik yarış görünmez.')}
+ <div class="li2"><div><b>Bakım mesajı</b><small>Oyunun üstünde sarı bir şerit olarak görünür. Boş bırakıp kaydedersen kalkar.</small></div></div>
+ <div class="row3"><input id="maintI" class="srch" style="margin:0" maxlength="200" aria-label="Bakım mesajı" placeholder="Örn. Kısa bir bakım yapıyoruz, oyun kaydın güvende." value="${esc(f.maint||'')}"><button class="sbtn" data-flag="maint" data-v="@input">Kaydet</button></div></div>`}
+async function flagAct(b){if(DEMO){alert('ÖRNEK modundasın. Gerçek veride çalışır.');return}const k=b.dataset.flag;let v=b.dataset.v;if(v==='@input')v=($('maintI')||{}).value||'';v=String(v).trim();
+ b.disabled=true;try{const{data,error}=await sb.rpc('panel_flag',{fk:k,fv:v});if(error)throw error;if(data!=='ok')throw new Error(data);await load()}catch(err){alert('Olmadı: '+(err.message||err));b.disabled=false}}
 async function modAct(b){const a=b.dataset.mod;if(a==='see')return openPlayer(b.dataset.ru);if(DEMO){alert('ÖRNEK modundasın. Gerçek veride çalışır.');return}
  if(a==='ban'&&!confirm('Bu oyuncu sohbete yazamayacak ve tüm mesajları silinecek. Emin misin?'))return;
  b.disabled=true;try{const{data,error}=await sb.rpc('panel_mod',{act:a,target:b.dataset.ru||null,msg:a==='ban'?'bildirim':(b.dataset.mid||null)});if(error)throw error;if(data!=='ok')throw new Error(data);b.textContent='✓ Yapıldı';await load()}catch(err){alert('Olmadı: '+(err.message||err));b.disabled=false}}
