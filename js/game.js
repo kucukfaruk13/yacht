@@ -1100,7 +1100,7 @@ const sBoard=shKey(function(){const players=Net.state==='online'?Net.board.lengt
    return{title:'Kulüpler',sub:on?'Katılmak ücretsiz':'Çevrim dışı',html:h}}
   const inf=Net.clubInfo,own=inf&&inf.owner===Net.uid,msgs=Net.clubMsgs||[];
   h+=`<div class="card clubhead"><div class="row between"><span class="t"><b>${esc(S.club.name)}</b><small>${inf?inf.members.length+'/'+CLUB_MAX+' üye':'Yükleniyor…'}${own?' · kurucu sensin':''}</small></span><span class="chip">Herkese açık</span></div></div>
-  ${chestHtml()}
+  ${chestHtml()}${bigFishHtml()}
   <div id="clubBox" class="chat">${msgs.length?msgs.map(msgHTML).join(''):'<p class="muted pad">Kulüpte henüz mesaj yok. Ekibine ilk mesajı sen yaz.</p>'}</div>
   <div class="row nowrap chatbar"><input enterkeyhint="send" spellcheck="false" autocorrect="off" type="text" id="clubI" name="clubI" aria-label="Kulüp mesajı" maxlength="200" placeholder="${on?'Ekibine yaz…':'Çevrim dışısın'}" autocomplete="off" ${on?'':'disabled'}><button class="btn" data-a="clubsend" ${on?'':'disabled'}>${ic('send')}</button></div>
   ${inf?`<h3>Üyeler</h3><div class="list">${inf.members.map(m=>`<div class="li"><span class="av sm2" style="background:${avCol(m.nick)}">${esc(m.nick.slice(0,1).toUpperCase())}</span><span class="t"><b>${esc(m.nick)}${m.uid===inf.owner?' <span class="chip me">Kurucu</span>':''}${m.uid===Net.uid?' <span class="chip">Sen</span>':''}</b></span>${own&&m.uid!==Net.uid?`<button class="btn alt sm" data-a="clubkick" data-u="${esc(m.uid)}">Çıkar</button>`:''}</div>`).join('')}</div>`:''}
@@ -1218,7 +1218,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   case'collect':collect(d.b);break;
   case'collectAll':collectAll();break;
   case'rush':rush(d.b);break;
-  case'fish':openFish(d.b);break;case'botrace':botRace();break;case'ownrace':ownerRace();break;case'achc':claimAch(d.id);break;case'fsell':sellFish(d.f);break;case'chestc':claimChest(d.t);break;case'ach':closeModal();openSheet(sAch,[],{push:!!topSheet()});break;case'fishpull':fishPull();break;case'album':closeModal();openSheet(sFish,[],{push:!!topSheet()});break;case'streak':openStreak();break;case'streakclaim':claimStreak();break;case'race':closeModal();openRace();break;case'raceclose':{RACE.open=false;const o=$('#raceOv');if(o)o.remove();break}case'fishnext':{const fb=fishBoats()[0];if(fb)openFish(fb.id);break}
+  case'fish':openFish(d.b);break;case'botrace':botRace();break;case'ownrace':ownerRace();break;case'achc':claimAch(d.id);break;case'fsell':sellFish(d.f);break;case'chestc':claimChest(d.t);break;case'ach':closeModal();openSheet(sAch,[],{push:!!topSheet()});break;case'fishpull':fishDown();break;case'fbsel':{S.fbait=d.k||'';mark();const bb=$('#fgBait');if(bb)bb.innerHTML=baitChips();break}case'frod':buyRod();break;case'fbbuy':buyBait(d.k);break;case'fdone':if(d.f)flyFish(d.f);closeModal();break;case'bigc':claimBig();break;case'album':closeModal();openSheet(sFish,[],{push:!!topSheet()});break;case'streak':openStreak();break;case'streakclaim':claimStreak();break;case'race':closeModal();openRace();break;case'raceclose':{RACE.open=false;const o=$('#raceOv');if(o)o.remove();break}case'fishnext':{const fb=fishBoats()[0];if(fb)openFish(fb.id);break}
   case'moor':startMoor(d.b);break;
   case'pickin':pickIn(d.b,d.m);break;
   case'moorgo':moorGo(d.b,d.m);break;
@@ -1628,36 +1628,120 @@ function fishSvg(sp,w,ghost){const c=ghost?'#2b3d52':sp.c,f=ghost?'#24344a':sp.f
  return`<svg viewBox="0 0 120 80" width="${w}" height="${Math.round(w*.667)}" aria-hidden="true">${gold?'<defs><radialGradient id="gl'+sp.id+'"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient></defs><ellipse cx="60" cy="40" rx="58" ry="38" fill="url(#gl'+sp.id+')"/>':''}${b}</svg>`}
 const fishCan=b=>!!(b&&b.trip&&now()<b.trip.end&&!b.trip.fish);
 function fishBoats(){return S?S.boats.filter(fishCan):[]}
+/* ---- balık tutma v2: vuruş + çekme, bölgeler, boy/kilo rekoru, ekipman ---- */
+const FREG={hamsi:'K',istavrit:'KME',sardalya:'ME',kefal:'KMEA',mezgit:'KM',izmarit:'MEA',kupes:'EA',gumus:'ME',zargana:'KME',uskumru:'KM',kolyoz:'MEA',tirsi:'KM',isparoz:'EA',karagoz:'EA',sarpa:'EA',melanurya:'EA',cipura:'EA',levrek:'KMEA',barbunya:'MEA',tekir:'KMEA',kirlangic:'ME',iskorpit:'MEA',lipsoz:'EA',hani:'EA',gelincik:'KM',caca:'K',aterina:'KME',mirmir:'EA',cinekop:'KM',sarigoz:'EA',
+ lufer:'KME',palamut:'KM',kalkan:'K',sinagrit:'EA',fangri:'EA',lahos:'EA',mercan:'EA',dil:'ME',tranca:'EA',eskina:'EA',
+ orkinos:'EA',kilic:'EA',akya:'MEA',sarikuyruk:'EA',mersin:'K',ay:'EA',mavikopek:'EA',manta:'A',devmersin:'K',altinlufer:'KM'};
+const FKG={hamsi:[.015,.03],istavrit:[.1,.6],sardalya:[.05,.12],kefal:[.5,4],mezgit:[.1,.5],izmarit:[.05,.2],kupes:[.1,.4],gumus:[.01,.03],zargana:[.2,1],uskumru:[.2,.8],kolyoz:[.3,1.2],tirsi:[.2,1.5],isparoz:[.05,.2],karagoz:[.2,1.5],sarpa:[.2,1.2],melanurya:[.1,.5],cipura:[.3,2.5],levrek:[.5,6],barbunya:[.05,.3],tekir:[.05,.3],kirlangic:[.2,1.5],iskorpit:[.1,.8],lipsoz:[.3,2],hani:[.05,.3],gelincik:[.2,1.5],caca:[.01,.03],aterina:[.01,.03],mirmir:[.1,.8],cinekop:[.2,.6],sarigoz:[.1,.5],
+ lufer:[.8,6],palamut:[1,5],kalkan:[2,12],sinagrit:[1,8],fangri:[1,6],lahos:[2,20],mercan:[.5,4],dil:[.2,1.5],tranca:[3,15],eskina:[.5,4],
+ orkinos:[30,300],kilic:[20,150],akya:[5,35],sarikuyruk:[5,40],mersin:[10,60],ay:[50,500],mavikopek:[20,120],manta:[50,300],devmersin:[100,600],altinlufer:[6,12]};
+const REGN={K:'Karadeniz',M:'Marmara',E:'Ege',A:'Akdeniz'},REGC={K:'#3a6e8f',M:'#2f9bb5',E:'#1f8fd0',A:'#e0803a'};
+function regionOf(m){if(!m)return'E';const lo=m.lon,la=m.lat;if((la>=41&&lo>=28.98)||(lo>=29.96&&la>=40.6))return'K';if(la>=40&&la<41.15&&lo>=26.6&&lo<30)return'M';if(lo<28.4||la>=37.2)return'E';return'A'}
+const boatRegion=b=>regionOf(b?MARINA[b.loc?b.loc.mid:b.home]:null);
+const ROD=[{n:'Bambu olta',tol:1,reel:1},{n:'Karbon olta',tol:1.18,reel:1.08,p:25000},{n:'Profesyonel olta',tol:1.36,reel:1.16,p:250000},{n:'Efsane olta',tol:1.55,reel:1.25,p:1500000}];
+const BAIT={k:{n:'Karides yemi',p:40000,pack:5,sh:[-.04,.04,0,0],d:'Nadir balık şansı %22’den %26’ya çıkar'},q:{n:'Kalamar yemi',p:250000,pack:5,sh:[-.055,.03,.02,.005],d:'Nadir, epik ve efsanevi şansı artar'}};
+const FTRY=2;
+function fkg(id){const r=FKG[id]||[.2,1],u=Math.random();return Math.round((r[0]+(r[1]-r[0])*Math.pow(u,2.2))*1000)/1000}
+function fmtKg(w){w=+w||0;return w<1?Math.round(w*1000)+' g':String(w<10?w.toFixed(1):Math.round(w)).replace('.',',')+' kg'}
+function regChips(id){return(FREG[id]||'').split('').map(k=>`<b class="rg" style="background:${REGC[k]}" title="${REGN[k]}">${k}</b>`).join('')}
+function fsnd(k){if(!sndOn()||!SND.ctx)return;try{const c=SND.ctx,t=c.currentTime;const one=(type,f0,f1,d,v,at)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.connect(g);g.connect(c.destination);const s=t+(at||0);o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(f1,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.start(s);o.stop(s+d+.02)};
+ if(k==='plop')one('sine',520,140,.18,.22);else if(k==='tick')one('square',1500,1150,.025,.025);else if(k==='snap')one('sawtooth',320,60,.25,.16);else if(k==='cast')one('sine',300,900,.22,.1);else if(k==='win'){one('triangle',660,1320,.3,.16);[880,1110,1320,1760].forEach((f,i)=>one('triangle',f,f,.4,.1,.08*(i+1)))}}catch(e){}}
+const buzz=ms=>{try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
 let FG=null;
-function openFish(id){const b=boatById(id);if(!fishCan(b))return toast(b&&b.trip&&b.trip.fish?'Bu seferde balık tutma hakkını kullandın':'Balık tutmak için tekne seferde olmalı');
- const R0=Math.random();let r=0;for(let a=0,i=3;i>=0;i--){a+=RAR[i].p;if(R0<a){r=i;break}}
- FG={id,r,zc:.25+Math.random()*.5,t0:performance.now(),done:false,raf:0};
- modal(`<h2>🎣 Balık tutma</h2><p class="muted">Gösterge yeşil alana girince <b>Çek!</b> düğmesine bas. Bu seferde tek hakkın var.</p>
- <canvas id="fgC" width="640" height="300" style="width:100%;border-radius:14px;display:block;background:#0e5a86"></canvas>
- <div class="fgbar" aria-hidden="true"><i class="z" style="left:${(FG.zc-RAR[r].w/2)*100}%;width:${RAR[r].w*100}%"></i><i class="n" id="fgN"></i></div>
- <button class="btn gold wide" id="fgB" data-a="fishpull" style="margin-top:12px;min-height:54px;font-size:18px">Çek!</button>`);
- const step=t=>{if(!FG||FG.done||$('#modal').hidden){if(FG&&!FG.done&&$('#modal').hidden)FG=null;return}const el=(t-FG.t0)/1000,x=.5+.5*Math.sin(el*RAR[FG.r].sp-Math.PI/2);FG.x=x;const n=$('#fgN');if(n)n.style.left=(x*100)+'%';drawFishScene(el);FG.raf=requestAnimationFrame(step)};FG.raf=requestAnimationFrame(step)}
-function drawFishScene(el){const cv=$('#fgC');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height,col=RAR[FG.r].c;
- let g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1d86bd');g.addColorStop(1,'#073a5c');c.fillStyle=g;c.fillRect(0,0,W,H);
- c.strokeStyle='rgba(255,255,255,.15)';c.lineWidth=2;for(let i=0;i<5;i++){c.beginPath();for(let x=0;x<=W;x+=20){const y=30+i*55+Math.sin(x*.02+el*1.6+i)*5;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
- const fx=W*.5+Math.sin(el*1.3)*60,fy=H*.66+Math.cos(el*1.7)*14,pulse=.5+.5*Math.sin(el*6);
- const rg=c.createRadialGradient(fx,fy,4,fx,fy,70+pulse*12);rg.addColorStop(0,col+'cc');rg.addColorStop(1,col+'00');c.fillStyle=rg;c.beginPath();c.arc(fx,fy,82,0,7);c.fill();
- c.fillStyle='rgba(5,25,40,.55)';c.beginPath();c.ellipse(fx,fy,34,13,Math.sin(el*1.3)*.2,0,7);c.fill();c.beginPath();c.moveTo(fx-30,fy);c.lineTo(fx-48,fy-12);c.lineTo(fx-48,fy+12);c.closePath();c.fill();
- c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2;c.beginPath();c.moveTo(W*.5,0);c.quadraticCurveTo(W*.5+20,H*.35,fx+30,fy-6);c.stroke();
- c.fillStyle='#ff5a4a';c.beginPath();c.arc(W*.5+8,H*.2+Math.sin(el*5)*3,7,0,7);c.fill();c.fillStyle='#fff';c.fillRect(W*.5+1,H*.2-12+Math.sin(el*5)*3,14,6);
- c.fillStyle='rgba(255,255,255,.92)';c.font='800 24px Nunito,sans-serif';c.textAlign='center';c.fillText('Bir şey oltayı çekiyor…',W/2,H-18)}
-function fishPull(){if(!FG||FG.done)return;FG.done=true;cancelAnimationFrame(FG.raf);const b=boatById(FG.id),R=RAR[FG.r],ok=Math.abs((FG.x||0)-FG.zc)<=R.w/2;
- if(!b||!b.trip){closeModal();FG=null;return}
- b.trip.fish=1;
- if(!ok){mark();refreshSheet();modal(`<div style="text-align:center"><div style="font-size:46px" aria-hidden="true">💨</div><h2>Kaçtı!</h2><p>Balık oltadan kurtuldu. Bir sonraki seferde yeniden dene.</p><div class="row end"><button class="btn" data-a="mclose">Tamam</button></div></div>`);FG=null;return}
- const pool=FISH.filter(x=>x.r===FG.r),sp=pool[Math.floor(Math.random()*pool.length)];S.fish=S.fish||{};const first=!S.fish[sp.id];S.fish[sp.id]=(S.fish[sp.id]||0)+1;{const fs=fstat();fs.total++;fs.r[FG.r]++}task('fish');clubFishAdd();
- let eff;if(FG.r===3){b.trip.end=now();eff='Sefer anında bitti!'}else{b.trip.end=Math.max(now(),b.trip.end-R.min*60000);eff=b.trip.end<=now()?'Sefer bitti!':`Sefer ${R.min} dk kısaldı.`}
+function rollRar(bk){const sh=(BAIT[bk]||{}).sh||[0,0,0,0],p=RAR.map((x,i)=>Math.max(0,x.p+sh[i])),R0=Math.random()*p.reduce((a,b)=>a+b,0);let a=0;for(let i=3;i>=0;i--){a+=p[i];if(R0<a)return i}return 0}
+function baitChips(){S.bait=S.bait||{};return['',...Object.keys(BAIT)].map(k=>{const n=k?(S.bait[k]||0):0;return`<button type="button" class="fb${(S.fbait||'')===k?' on':''}" data-a="fbsel" data-k="${k}" ${k&&!n?'disabled':''}>${k?BAIT[k].n+' ×'+n:'Yemsiz'}</button>`}).join('')}
+function openFish(id){const b=boatById(id);if(!fishCan(b))return toast(b&&b.trip&&b.trip.fish?'Bu seferde balık tutma hakların bitti':'Balık tutmak için tekne seferde olmalı');
+ if(FG&&FG.raf)cancelAnimationFrame(FG.raf);S.bait=S.bait||{};if(S.fbait&&!(S.bait[S.fbait]>0))S.fbait='';
+ const rg=boatRegion(b),left=FTRY-(b.trip.ft||0),t0=performance.now();
+ FG={id,rg,stage:'ready',t0,last:t0,P:.2,T:0,hold:false,r:0,msg:'Yemini seç, oltayı at.',burst:0,nb:0,tk:0,raf:0};
+ modal(`<h2>🎣 Balık tutma</h2><p class="muted" style="margin:0 0 6px">${REGN[rg]} açıkları · ${ROD[S.rod||0].n} · Hak: <b>${left}/${FTRY}</b></p><div class="fbrow" id="fgBait">${baitChips()}</div>
+ <canvas id="fgC" width="640" height="380" style="width:100%;border-radius:14px;display:block;background:#0e5a86;touch-action:none"></canvas>
+ <div class="fgm" id="fgM" hidden><div><small>Misina gerginliği</small><div class="fgt"><i id="fgT"></i></div></div><div><small>Balığı çekiş</small><div class="fgp"><i id="fgP"></i></div></div></div>
+ <p class="fgmsg" id="fgMsg" aria-live="polite">${FG.msg}</p>
+ <button type="button" class="btn gold wide" id="fgB" style="min-height:58px;font-size:19px;touch-action:none;user-select:none;-webkit-user-select:none">Oltayı at</button>`);
+ const B=$('#fgB'),up=()=>{if(FG)FG.hold=false};
+ B.addEventListener('pointerdown',e=>{e.preventDefault();fishDown()});['pointerup','pointercancel','pointerleave'].forEach(k=>B.addEventListener(k,up));
+ B.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat)fishDown()}});B.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()});
+ B.addEventListener('contextmenu',e=>e.preventDefault());
+ const step=t=>{if(!FG||FG.stage==='done')return;if($('#modal').hidden||!$('#fgC')){fishAbort();return}fishStep(t);if(FG)FG.raf=requestAnimationFrame(step)};FG.raf=requestAnimationFrame(step)}
+function fishAbort(){const f=FG;FG=null;if(!f)return;cancelAnimationFrame(f.raf);if(f.stage!=='ready'&&f.stage!=='done')fishFail(f,'close',true)}
+function fishDown(){const f=FG;if(!f)return;const t=performance.now();
+ if(f.stage==='ready')return fishCast();
+ if(f.stage==='wait'){f.biteAt=Math.max(f.biteAt,t+1200)+500+Math.random()*900;f.msg='Erken! Biraz sabır, şamandırayı izle…';f.early=t;fsnd('plop');return}
+ if(f.stage==='bite'){f.stage='reel';f.t1=t;f.hold=true;f.nb=t+900+Math.random()*1200;buzz(40);const m=$('#fgM');if(m)m.hidden=false;return}
+ if(f.stage==='reel')f.hold=true}
+function fishCast(){const f=FG,b=boatById(f.id);if(!b||!fishCan(b)){closeModal();return}const bk=S.fbait||'';if(bk){if(!(S.bait[bk]>0))return toast('Bu yem bitti');S.bait[bk]--}
+ b.trip.ft=(b.trip.ft||0)+1;mark();f.bk=bk;f.r=rollRar(bk);f.stage='wait';f.ct=performance.now();f.biteAt=f.ct+1600+Math.random()*2200;f.msg='Şamandırayı izle… batınca VUR!';
+ const bb=$('#fgBait');if(bb)bb.hidden=true;fsnd('cast')}
+function fishStep(t){const f=FG,B=$('#fgB'),dt=Math.min(.05,(t-f.last)/1000);f.last=t;
+ if(f.stage==='wait'){if(B)B.textContent='Bekle…';if(t>=f.biteAt){f.stage='bite';f.bt=t;f.win=[900,760,640,540][f.r];f.msg='VUR!';buzz(60);fsnd('plop')}}
+ else if(f.stage==='bite'){if(B)B.textContent='VUR!';if(t-f.bt>f.win)return fishFail(f,'late')}
+ else if(f.stage==='reel'){const st=[.55,.8,1.05,1.3][f.r],rod=ROD[S.rod||0];if(t>f.nb){f.burst=t+450+Math.random()*250;f.nb=t+1300+Math.random()*1500;buzz(70)}
+  const bst=t<f.burst,fp=st*(.55+.45*Math.sin((t-f.t1)/1000*1.7+f.r))+(bst?.8*st:0);f.fp=fp;f.bst=bst;
+  if(f.hold){f.P+=dt*(.32*rod.reel-.14*fp);f.T+=dt*(.5*fp+.08)/rod.tol;f.tk+=dt;if(f.tk>.09){f.tk=0;fsnd('tick')}}else{f.P-=dt*.1*fp;f.T=Math.max(0,f.T-dt*.7)}
+  f.msg=bst?'Balık kaçmaya çalışıyor! Bırak!':f.T>.75?'Misina çok gergin, bırak!':f.hold?'Sar, sar!':'Basılı tut ve sar';
+  if(B)B.textContent=f.hold?'Sarıyorsun…':'Basılı tut · sar';
+  if(f.T>=1)return fishFail(f,'snap');if(f.P<=0)return fishFail(f,'away');if(f.P>=1)return fishCatch(f);
+  const ti=$('#fgT'),pi=$('#fgP');if(ti){ti.style.width=Math.min(100,f.T*100)+'%';ti.style.background=f.T<.55?'#3ddc97':f.T<.8?'#ffc83d':'#ff5d4f'}if(pi)pi.style.width=Math.max(0,f.P*100)+'%'}
+ const m=$('#fgMsg');if(m&&m.textContent!==f.msg)m.textContent=f.msg;drawFish2(f,t)}
+function drawFish2(f,t){const cv=$('#fgC');if(!cv)return;const c=cv.getContext('2d'),W=cv.width,H=cv.height,el=(t-f.t0)/1000,sy=74;
+ let g=c.createLinearGradient(0,0,0,sy);g.addColorStop(0,'#8fd3f4');g.addColorStop(1,'#d9f2fb');c.fillStyle=g;c.fillRect(0,0,W,sy);
+ g=c.createLinearGradient(0,sy,0,H);g.addColorStop(0,'#1d86bd');g.addColorStop(1,'#062f4d');c.fillStyle=g;c.fillRect(0,sy,W,H-sy);
+ c.save();c.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const x=120+i*140+Math.sin(el*.6+i)*20,lg=c.createLinearGradient(x,sy,x+60,H);lg.addColorStop(0,'rgba(170,230,255,.13)');lg.addColorStop(1,'rgba(170,230,255,0)');c.fillStyle=lg;c.beginPath();c.moveTo(x-14,sy);c.lineTo(x+24,sy);c.lineTo(x+110,H);c.lineTo(x+30,H);c.fill()}c.restore();
+ c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=2.5;c.beginPath();for(let x=0;x<=W;x+=10){const y=sy+Math.sin(x*.03+el*2)*3;x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+ // tekne kenarı ve olta
+ c.fillStyle='#f4f6f7';c.beginPath();c.moveTo(0,sy-26);c.lineTo(70,sy-20);c.lineTo(56,sy+12);c.lineTo(0,sy+14);c.fill();c.fillStyle='#b5794a';c.fillRect(0,sy-30,74,6);
+ const tipX=150,tipY=8+(f.stage==='reel'&&f.hold?Math.sin(el*40)*2+6:0);c.strokeStyle='#4e342e';c.lineWidth=5;c.lineCap='round';c.beginPath();c.moveTo(40,sy-24);c.lineTo(tipX,tipY);c.stroke();c.lineCap='butt';
+ if(f.stage==='ready'){c.fillStyle='rgba(255,255,255,.9)';c.font='800 26px Nunito,sans-serif';c.textAlign='center';c.fillText(REGN[f.rg]+' sularında balık var',W/2+40,H*.6);drawSchool(c,el,W,H,f);return}
+ const cast=f.ct?Math.min(1,(t-f.ct)/450):1,bx=lerpN(tipX,W*.62,cast),byBase=sy+2;
+ if(f.stage==='wait'||f.stage==='bite'){const dip=f.stage==='bite'?14+Math.sin((t-f.bt)/40)*4:Math.sin(el*3)*2,by=cast<1?lerpN(tipY,byBase,cast)-Math.sin(cast*Math.PI)*60:byBase+dip;
+  c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.6;c.beginPath();c.moveTo(tipX,tipY);c.quadraticCurveTo((tipX+bx)/2,tipY+20,bx,by-8);c.stroke();
+  if(f.stage==='bite'){for(let i=0;i<3;i++){const r=((t-f.bt)/6+i*22)%66;c.strokeStyle=`rgba(255,255,255,${.7*(1-r/66)})`;c.lineWidth=2;c.beginPath();c.ellipse(bx,byBase,r,r*.3,0,0,7);c.stroke()}}
+  c.fillStyle='#ff5a4a';c.beginPath();c.arc(bx,by,8,Math.PI,0);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(bx,by,8,0,Math.PI);c.fill();c.fillStyle='#ff5a4a';c.fillRect(bx-1.5,by-18,3,10);
+  drawSchool(c,el,W,H,f);if(f.stage==='bite'){c.fillStyle='#fff';c.font='900 54px "Baloo 2",Nunito,sans-serif';c.textAlign='center';c.fillText('VUR!',W/2,H*.58)}return}
+ // çekme: balık derinden yukarı gelir
+ const fy=lerpN(H-40,sy+50,Math.max(0,f.P)),wob=f.bst?Math.sin(el*30)*26:Math.sin(el*3)*14,fx=W*.55+Math.sin(el*1.6)*80+wob,ang=Math.atan2(sy-fy,tipX-fx);
+ const rg=c.createRadialGradient(fx,fy,4,fx,fy,80);rg.addColorStop(0,'rgba(255,255,255,.35)');rg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=rg;c.beginPath();c.arc(fx,fy,90,0,7);c.fill();
+ c.strokeStyle=f.T>.8?'#ff8a80':'rgba(255,255,255,.95)';c.lineWidth=f.T>.8?2.6:1.8;c.beginPath();c.moveTo(tipX,tipY);c.quadraticCurveTo(tipX+60,tipY+(1-f.T)*120,fx+20,fy-4);c.stroke();
+ c.save();c.translate(fx,fy);c.rotate(Math.sin(el*8)*.15+(f.bst?Math.sin(el*30)*.3:0));const sz=[30,38,48,58][f.r];c.fillStyle='rgba(6,24,40,.7)';c.beginPath();c.ellipse(0,0,sz,sz*.38,0,0,7);c.fill();c.beginPath();c.moveTo(sz*.85,0);c.lineTo(sz*1.45,-sz*.4);c.lineTo(sz*1.45,sz*.4);c.closePath();c.fill();c.restore();
+ if(f.bst){c.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<8;i++){const a=i/8*7+el*5;c.beginPath();c.arc(fx+Math.cos(a)*(40+i*3),fy+Math.sin(a)*22,3,0,7);c.fill()}}}
+function lerpN(a,b,t){return a+(b-a)*t}
+function drawSchool(c,el,W,H,f){c.fillStyle='rgba(8,30,50,.35)';for(let i=0;i<6;i++){const x=((el*(18+i*5)+i*130)%(W+80))-40,y=H*.55+i*26+Math.sin(el+i)*8;c.beginPath();c.ellipse(x,y,14,5,0,0,7);c.fill();c.beginPath();c.moveTo(x-12,y);c.lineTo(x-20,y-5);c.lineTo(x-20,y+5);c.fill()}}
+function fishFail(f,why,quiet){f.stage='done';cancelAnimationFrame(f.raf);if(FG===f)FG=null;const b=boatById(f.id);if(!b||!b.trip)return;const left=FTRY-(b.trip.ft||0);if(left<=0)b.trip.fish=1;mark();refreshSheet();if(why==='snap')fsnd('snap');buzz(120);if(quiet)return;
+ const T={late:['Kaçırdın!','Şamandıra batınca hemen VUR’a basmalısın.'],snap:['Misina koptu!','Balık çırpınınca bırak, sakinleşince yeniden sar.'],away:['Balık kaçtı!','Uzun süre sarmayınca balık uzaklaştı.']}[why]||['Kaçtı!',''];
+ modal(`<div style="text-align:center"><div style="font-size:46px" aria-hidden="true">${why==='snap'?'🪢':'💨'}</div><h2>${T[0]}</h2><p>${T[1]}</p><p class="muted">${left>0?`Bu seferde <b>${left}</b> hakkın daha var.`:'Bu seferdeki hakların bitti. Bir sonraki seferde yeniden dene.'}</p><div class="row end">${left>0?`<button class="btn alt" data-a="mclose">Sonra</button><button class="btn gold" data-a="fish" data-b="${b.id}">Tekrar dene</button>`:'<button class="btn" data-a="mclose">Tamam</button>'}</div></div>`)}
+function fishCatch(f){f.stage='done';cancelAnimationFrame(f.raf);if(FG===f)FG=null;const b=boatById(f.id);if(!b||!b.trip){closeModal();return}b.trip.fish=1;const R=RAR[f.r];
+ let pool=FISH.filter(x=>x.r===f.r&&(FREG[x.id]||'').includes(f.rg));if(!pool.length)pool=FISH.filter(x=>x.r===f.r);const sp=pool[Math.floor(Math.random()*pool.length)];
+ S.fish=S.fish||{};const first=!S.fish[sp.id];S.fish[sp.id]=(S.fish[sp.id]||0)+1;{const fs=fstat();fs.total++;fs.r[f.r]++}task('fish');clubFishAdd();
+ const kg=fkg(sp.id);S.frec=S.frec||{};const rec=!first&&kg>(S.frec[sp.id]||0);if(kg>(S.frec[sp.id]||0))S.frec[sp.id]=kg;bigFishAdd(sp.id,kg);
+ let eff;if(f.r===3){b.trip.end=now();eff='Sefer anında bitti!'}else{b.trip.end=Math.max(now(),b.trip.end-R.min*60000);eff=b.trip.end<=now()?'Sefer bitti!':`Sefer ${R.min} dk kısaldı.`}
  syncSlot(b);mark();refreshSheet();hud();
  const got=FISH.filter(x=>S.fish[x.id]).length;let bonus='';if(got>=FISH.length&&!S.fishDone){S.fishDone=1;S.gems+=200;bonus=`<p class="okc"><b>Albümü tamamladın! +200 elmas</b></p>`;hud()}
- modal(`<div style="text-align:center"><div class="fishcard" style="border-color:${R.c}">${fishSvg(sp,180)}</div><span class="rar" style="background:${R.c}">${R.n}</span><h2 style="margin:8px 0 2px">${esc(sp.name)}${first?' <small class="okc">Yeni!</small>':''}</h2><p class="muted">${first?'Albümüne eklendi':'Albümde '+S.fish[sp.id]+' tane'} · ${got}/${FISH.length}</p><p><b>${eff}</b></p>${bonus}<div class="row end"><button class="btn alt" data-a="album">Albüm</button><button class="btn" data-a="mclose">Tamam</button></div></div>`);
- if(FG.r>=2)try{sfx&&sfx('win')}catch(e){}FG=null}
-const sFish=shKey(function(){S.fish=S.fish||{};const got=FISH.filter(x=>S.fish[x.id]).length;let h=`<div class="row between"><span class="muted">Toplanan</span><b>${got} / ${FISH.length}</b></div><div class="pg"><i style="width:${100*got/FISH.length}%"></i></div><p class="note">${S.fishDone?'Albümü tamamladın, 200 elmas ödülünü aldın.':'50 balığın hepsini topla, <b>200 elmas</b> kazan. Balıkları seferdeki teknelerle tutarsın.'}</p>`;{const ex=fishExtras();h+=`<div class="card"><div class="row between"><span class="t"><b>🐟 Balıkçı</b><small>Fazla balıklarını satar. Albüm için her türden 1 tane saklanır. Sıradan ${money(FISH_PRICE[0])} · nadir ${money(FISH_PRICE[1])} · epik ${money(FISH_PRICE[2])} · efsanevi ${money(FISH_PRICE[3])}</small></span><button class="btn ${ex.n?'gold':'alt'} sm" data-a="fsell" ${ex.n?'':'disabled'}>${ex.n?`${ex.n} balık · ${money(ex.v)}`:'Fazla yok'}</button></div></div>`}
- for(let r=0;r<4;r++){const L=FISH.filter(x=>x.r===r),n=L.filter(x=>S.fish[x.id]).length;h+=`<h3 style="color:${RAR[r].c}">${RAR[r].n} <small>${n}/${L.length} · ${r===3?'seferi anında bitirir':'sefer '+RAR[r].min+' dk kısalır'}</small></h3><div class="fgrid">${L.map(x=>{const k=S.fish[x.id]||0;return k>1?`<button type="button" class="fcell sell" data-a="fsell" data-f="${x.id}" style="border-color:${RAR[r].c}" aria-label="${esc(x.name)}: ${k-1} fazlasını ${money((k-1)*FISH_PRICE[r])} karşılığında sat">${fishSvg(x,64)}<small>${esc(x.name)}</small><i>×${k}</i><em>sat</em></button>`:`<div class="fcell${k?'':' no'}" style="border-color:${k?RAR[r].c:'transparent'}">${fishSvg(x,64,!k)}<small>${k?esc(x.name):'?'}</small></div>`}).join('')}</div>`}
+ fsnd('win');buzz([30,40,60]);
+ modal(`<div class="fcrev" style="text-align:center">${first?'<div class="fnew">YENİ TÜR!</div><br>':''}<div class="fishcard" id="fcCard" style="border-color:${R.c}">${fishSvg(sp,180)}</div><div><span class="rar" style="background:${R.c}">${R.n}</span></div><h2 style="margin:8px 0 2px">${esc(sp.name)}</h2><p style="margin:0"><b>${fmtKg(kg)}</b>${rec?' · <span class="okc">Yeni rekor!</span>':''} · ${REGN[f.rg]}</p><p class="muted">${first?'Albümüne eklendi':'Albümde '+S.fish[sp.id]+' tane'} · ${got}/${FISH.length}</p><p><b>${eff}</b></p>${bonus}<div class="row end"><button class="btn alt" data-a="album">Albüm</button><button class="btn" data-a="fdone" data-f="${first?sp.id:''}">Tamam</button></div></div>`)}
+function flyFish(id){const card=$('#fcCard'),sp=FISH_BY[id];if(!card||!sp||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=card.getBoundingClientRect(),tg=$('#fishBtn:not([hidden])')||$('#menuBtn');if(!tg)return;const q=tg.getBoundingClientRect();
+ const el=document.createElement('div');el.innerHTML=fishSvg(sp,120);el.style.cssText=`position:fixed;left:${r.left+r.width/2-60}px;top:${r.top+r.height/2-40}px;width:120px;z-index:100;pointer-events:none`;document.body.appendChild(el);
+ const dx=q.left+q.width/2-(r.left+r.width/2),dy=q.top+q.height/2-(r.top+r.height/2);el.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${dx*.5}px,${dy*.5-80}px) scale(.8)`,opacity:1},{transform:`translate(${dx}px,${dy}px) scale(.2)`,opacity:.2}],{duration:750,easing:'ease-in'}).onfinish=()=>el.remove()}
+function buyRod(){const r=S.rod||0;if(r>=ROD.length-1)return;const R=ROD[r+1];if(S.cash<R.p)return toast('Yeterli paran yok');S.cash-=R.p;S.rod=r+1;mark();hud();floatTxt('-'+money(R.p));toast(R.n+' alındı: misina daha geç kopar, daha hızlı sararsın');refreshSheet()}
+function buyBait(k){const B=BAIT[k];if(!B)return;if(S.cash<B.p)return toast('Yeterli paran yok');S.cash-=B.p;S.bait=S.bait||{};S.bait[k]=(S.bait[k]||0)+B.pack;mark();hud();toast(`${B.pack} ${B.n} alındı`);refreshSheet()}
+function fishGear(){const r=S.rod||0,R=ROD[r],N=ROD[r+1];S.bait=S.bait||{};
+ let h=`<div class="card"><b>🎣 Ekipman</b><div class="list" style="margin-top:6px"><div class="li"><span class="t"><b>${R.n}</b><small>Misina dayanımı ×${String(R.tol).replace('.',',')} · sarma hızı ×${String(R.reel).replace('.',',')}</small></span>${N?`<button class="btn sm ${S.cash>=N.p?'gold':'alt'}" data-a="frod">${N.n} · ${money(N.p)}</button>`:'<span class="chip">En iyi olta</span>'}</div>`;
+ for(const k in BAIT){const B=BAIT[k];h+=`<div class="li"><span class="t"><b>${B.n} <small class="muted">×${S.bait[k]||0}</small></b><small>${B.d}</small></span><button class="btn sm ${S.cash>=B.p?'gold':'alt'}" data-a="fbbuy" data-k="${k}">${B.pack} adet · ${money(B.p)}</button></div>`}
+ return h+`</div><p class="muted" style="margin:6px 0 0">Yemi balık tutarken seçersin. Her atış bir yem harcar.</p></div>`}
+function regionCard(){const got=k=>{const L=FISH.filter(x=>(FREG[x.id]||'').includes(k));return[L.filter(x=>S.fish[x.id]).length,L.length]};
+ return`<div class="card"><b>🗺️ Bölgeler</b><p class="muted" style="margin:4px 0 8px">Her denizde farklı balıklar yaşar. Teknen hangi marinadan sefere çıkarsa o bölgenin balıkları tutulur. Albümü bitirmek için dört denize de git.</p><div class="rgrid">${Object.keys(REGN).map(k=>{const[a,n]=got(k);return`<div><b class="rg" style="background:${REGC[k]}">${k}</b> ${REGN[k]} <small class="muted">${a}/${n}</small></div>`}).join('')}</div></div>`}
+/* kulüp: haftanın en büyük balığı */
+function bigFishAdd(fid,kg){if(S&&S.club&&online()&&Net.db&&Net.db.rpc)Net.db.rpc('club_bigfish_add',{cl:S.club.code,fid,kg,nick:S.nick||'Kaptan'}).then(()=>{Net.bigT=0}).catch(()=>{})}
+async function loadBig(force){if(!S||!S.club||!online()||!Net.db||!Net.db.rpc)return;if(!force&&Net.bigT&&now()-Net.bigT<45000)return;Net.bigT=now();try{const r=await Net.db.rpc('club_bigfish',{cl:S.club.code});if(r&&!r.err){Net.big=r;if(topSheet()==='board')refreshSheet()}}catch(e){}}
+function bigFishHtml(){if(!Net.db||!Net.db.rpc||!S.club)return'';const c=Net.big;loadBig();if(!c)return'';const top=c.top||[],fn=id=>esc((FISH_BY[id]||{}).name||'Balık');
+ let h=`<div class="card"><div class="row between"><b>🏆 Haftanın en büyük balığı</b><span class="muted">ödül 3 💎</span></div><p class="muted" style="margin:4px 0 6px">Kulüpte bu hafta tutulan en ağır balık kazanır. Pazartesi belli olur, kazanan ödülünü buradan alır.</p>`;
+ h+=top.length?`<div class="list">${top.map((x,i)=>`<div class="li"><span class="t"><b>${i+1}. ${esc(x.nick||'Kaptan')}</b><small>${fn(x.fid)}</small></span><b>${fmtKg(x.kg)}</b></div>`).join('')}</div>`:'<p class="muted">Bu hafta henüz balık tutulmadı.</p>';
+ if(c.last){const me=c.last.uid===Net.uid;h+=`<p class="muted" style="margin-top:8px">Geçen haftanın kazananı: <b>${esc(c.last.nick||'Kaptan')}</b> · ${fn(c.last.fid)} ${fmtKg(c.last.kg)}</p>${me&&!c.claimed?'<button class="btn gold wide" data-a="bigc">3 💎 ödülünü al</button>':''}`}
+ return h+'</div>'}
+async function claimBig(){if(!S.club||!online())return;try{const r=await Net.db.rpc('club_bigfish_claim',{cl:S.club.code});if(r==='ok'){S.gems+=3;mark();hud();floatTxt('+3 💎');toast('Haftanın en büyük balığı ödülü: 3 elmas')}else toast(r==='done'?'Bu ödülü zaten aldın':r==='notwin'?'Geçen haftanın kazananı sen değilsin':'Ödül alınamadı')}catch(e){toast('Ödül alınamadı, tekrar dene')}loadBig(true)}
+
+const sFish=shKey(function(){S.fish=S.fish||{};const got=FISH.filter(x=>S.fish[x.id]).length;let h=`<div class="row between"><span class="muted">Toplanan</span><b>${got} / ${FISH.length}</b></div><div class="pg"><i style="width:${100*got/FISH.length}%"></i></div><p class="note">${S.fishDone?'Albümü tamamladın, 200 elmas ödülünü aldın.':'50 balığın hepsini topla, <b>200 elmas</b> kazan. Balıkları seferdeki teknelerle tutarsın.'}</p>`+regionCard()+fishGear();{const ex=fishExtras();h+=`<div class="card"><div class="row between"><span class="t"><b>🐟 Balıkçı</b><small>Fazla balıklarını satar. Albüm için her türden 1 tane saklanır. Sıradan ${money(FISH_PRICE[0])} · nadir ${money(FISH_PRICE[1])} · epik ${money(FISH_PRICE[2])} · efsanevi ${money(FISH_PRICE[3])}</small></span><button class="btn ${ex.n?'gold':'alt'} sm" data-a="fsell" ${ex.n?'':'disabled'}>${ex.n?`${ex.n} balık · ${money(ex.v)}`:'Fazla yok'}</button></div></div>`}
+ for(let r=0;r<4;r++){const L=FISH.filter(x=>x.r===r),n=L.filter(x=>S.fish[x.id]).length;h+=`<h3 style="color:${RAR[r].c}">${RAR[r].n} <small>${n}/${L.length} · ${r===3?'seferi anında bitirir':'sefer '+RAR[r].min+' dk kısalır'}</small></h3><div class="fgrid">${L.map(x=>{const k=S.fish[x.id]||0;return k>1?`<button type="button" class="fcell sell" data-a="fsell" data-f="${x.id}" style="border-color:${RAR[r].c}" aria-label="${esc(x.name)}: ${k-1} fazlasını ${money((k-1)*FISH_PRICE[r])} karşılığında sat">${fishSvg(x,64)}<small>${esc(x.name)}</small><span class="rgs">${regChips(x.id)}</span>${S.frec&&S.frec[x.id]?`<span class="fkg">${fmtKg(S.frec[x.id])}</span>`:''}<i>×${k}</i><em>sat</em></button>`:`<div class="fcell${k?'':' no'}" style="border-color:${k?RAR[r].c:'transparent'}">${fishSvg(x,64,!k)}<small>${k?esc(x.name):'?'}</small><span class="rgs">${regChips(x.id)}</span>${k&&S.frec&&S.frec[x.id]?`<span class="fkg">${fmtKg(S.frec[x.id])}</span>`:''}</div>`}).join('')}</div>`}
  return{title:'Balık albümü',sub:`${got}/${FISH.length} balık · tamamlayana 200 elmas`,html:h}},'fish');
 
 /* --- 7 günlük giriş serisi --- */
