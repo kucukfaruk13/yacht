@@ -21,19 +21,19 @@ const sideF=deg=>Math.max(0,Math.cos(deg*.75*D));
 
 const SPEED=3.9;        // knot → oyun içi m/sn çarpanı (yarış temposu)
 const HIKE=17;           // tam ağırlık verince azalan yatma (derece)
-const CAPSIZE=50;        // bu açının üstü alabora
+const CAPSIZE=999;       // sade sürüm: alabora yok
 
 function makeCourse(seed){const R=rngOf('course'+seed),side=R()<.5?-1:1;
  return{
   start:{x1:-70,x2:70,y:0},
-  marks:[{x:Math.round((R()-.5)*50),y:-215,name:'Rüzgâr üstü şamandırası'},{x:side*Math.round(165+R()*30),y:-115,name:'Kanat şamandırası'}],
+  marks:[{x:Math.round((R()-.5)*60),y:-210,name:'Şamandıra'}],
   finish:{x1:-70,x2:70,y:0},
   R:30}}
 
 function makeWind(seed){const R=rngOf('wind'+seed);const p=[R()*TAU,R()*TAU,R()*TAU,R()*TAU];const base=(R()-.5)*16*D,tws=10.5+R()*2;
- const gusts=[];for(let i=0;i<7;i++)gusts.push({x:(R()-.5)*700,y:-500+R()*700,r:55+R()*55,k:3.5+R()*3,ph:R()*TAU});
+ const gusts=[];for(let i=0;i<6;i++)gusts.push({x:(R()-.5)*600,y:-500+R()*700,r:55+R()*45,k:2+R()*2,ph:R()*TAU});
  const W={base,tws,gusts,
-  dir(t){return base+12*D*Math.sin(TAU*t/41+p[0])+5*D*Math.sin(TAU*t/13+p[1])},
+  dir(t){return base+6*D*Math.sin(TAU*t/41+p[0])+2*D*Math.sin(TAU*t/13+p[1])},
   spd(t){return tws+2*Math.sin(TAU*t/29+p[2])+.8*Math.sin(TAU*t/9+p[3])},
   /* rüzgâr alanları rüzgâr yönünde sürüklenir, parkur boyunca döner */
   gustPos(g,t){const d=W.dir(t),v=4.5;let gy=g.y+Math.cos(d)*v*t,gx=g.x+Math.sin(d)*-v*t*0;gy=((gy+600)%800+800)%800-600;return{x:gx,y:gy}},
@@ -48,10 +48,10 @@ function step(b,W,t,dt){const w=W.at(b.x,b.y,t);b.tws=w.s;b.gust=w.g;
  if(b.cap>0){b.cap-=dt;b.v*=Math.pow(.2,dt);b.heel+=(70-b.heel)*Math.min(1,dt*3);if(b.cap<=0){b.cap=0;b.heel=8;b.v=0}
   b.x+=Math.sin(b.h)*b.v*dt;b.y-=Math.cos(b.h)*b.v*dt;return b}
  const boom=boomOf(b.sheet),best=bestBoom(deg),d=boom-best;
- const eff=d>0?Math.exp(-(d/17)*(d/17)):Math.exp(-(d/26)*(d/26));b.eff=eff;b.trimD=d;
+ const eff=d>0?Math.exp(-(d/30)*(d/30)):Math.exp(-(d/52)*(d/52));b.eff=eff;b.trimD=d;
  const load=d<0?1+(-d)/60:Math.exp(-(d/18)*(d/18));
  const hb=38*Math.pow(w.s/12,2)*sideF(deg)*load*(deg<34?.25:1);
- const heelT=hb-HIKE*b.w*ws;b.heel+=(heelT-b.heel)*Math.min(1,dt*2.2);
+ if(b.autoW!==false)b.w=clamp(ws*(hb-10)/HIKE,-1,1);const heelT=hb-HIKE*b.w*ws;b.heel+=(heelT-b.heel)*Math.min(1,dt*2.2);
  const ah=b.heel;const hf=ah>15?Math.max(.22,1-(ah-15)/30):ah<-6?Math.max(.4,1-(-6-ah)/20):1;b.hf=hf;
  if(ah>CAPSIZE){b.cap=3.2;b.v*=.3;return b}
  const P=polar(deg);b.inIrons=deg<34;
@@ -83,5 +83,7 @@ function autopilot(b,W,C,t,skill,mem){const w=W.at(b.x,b.y,t),tg=target(b,C);con
  b.sheet=sheetFor(bestBoom(deg)+noise+(w.g>2?6*skill:0));
  const ws=wrap(w.d-b.h)>=0?1:-1;const hb=38*Math.pow(w.s/12,2)*sideF(deg);b.w=clamp(ws*(hb-10)/HIKE*(.35+.65*skill),-1,1)}
 
-window.SAIL={SPEED,D,wrap,clamp,polar,bestBoom,boomOf,sheetFor,makeCourse,makeWind,makeBoat,step,advance,target,remain,autopilot,CAPSIZE,HIKE};
+function advise(b,W,C,t,mem){const tmp=Object.assign({},b);autopilot(tmp,W,C,t,1,mem);const w=W.at(b.x,b.y,t),tg=target(b,C),brg=Math.atan2(tg.x-b.x,-(tg.y-b.y));
+ let want=brg;const rel=wrap(w.d-brg);if(Math.abs(rel)<44*D)want=wrap(w.d-(mem.tack||1)*44*D);return{want,sheet:tmp.sheet,zig:Math.abs(rel)<44*D}}
+window.SAIL={SPEED,advise,D,wrap,clamp,polar,bestBoom,boomOf,sheetFor,makeCourse,makeWind,makeBoat,step,advance,target,remain,autopilot,CAPSIZE,HIKE};
 })();

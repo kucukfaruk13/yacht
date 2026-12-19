@@ -71,7 +71,7 @@ function musTick(){if(!MUS.on||!SND.ctx)return;const c=SND.ctx,beat=60/68;
   MUS.nx+=beat;MUS.step++}
  MUS.tm=setTimeout(musTick,300)}
 function musicStop(){if(!MUS.on)return;MUS.on=false;clearTimeout(MUS.tm);if(MUS.g&&SND.ctx)MUS.g.gain.setTargetAtTime(0,SND.ctx.currentTime,.4)}
-function openMenu(){modal(`<h2>Menü</h2><div class="menu"><div class="row2"><button class="btn alt" data-a="album">🐟 Balık albümü</button><button class="btn alt" data-a="streak">📅 Giriş serisi</button></div>${isOwner()?'<div class="row2"><button class="btn alt" data-a="botrace">🤖 Botlarla test yarışı</button><button class="btn alt" data-a="ownrace">🏁 Herkese yarış başlat</button></div>':''}<button class="btn alt wide" data-a="frcode">👥 Arkadaş ekle${Net.uid&&online()?` · kodun <span id="myFc" translate="no">${myCode()}</span>`:''}</button><button class="btn alt wide" data-a="ach">🏅 Başarımlar${(()=>{const n=achReady().length;return n?` · <b>${n} ödül hazır</b>`:""})()}</button><button class="btn alt wide" data-a="race">⛵ Yelken yarışı · ${(()=>{const t=rNow(),w=curWin(t);return t<w.end?"şimdi açık":Math.ceil((w.hs+36e5-t)/60000)+" dk sonra"})()}</button>
+function openMenu(){modal(`<h2>Menü</h2><div class="menu"><div class="row2"><button class="btn alt" data-a="album">🐟 Balık albümü</button><button class="btn alt" data-a="streak">📅 Giriş serisi</button></div>${isOwner()?'<button class="btn alt wide" data-a="botrace">🤖 Botlarla test yarışı</button>':''}<button class="btn alt wide" data-a="frcode">👥 Arkadaş ekle${Net.uid&&online()?` · kodun <span id="myFc" translate="no">${myCode()}</span>`:''}</button><button class="btn alt wide" data-a="ach">🏅 Başarımlar${(()=>{const n=achReady().length;return n?` · <b>${n} ödül hazır</b>`:""})()}</button><button class="btn alt wide" data-a="race">⛵ Saatlik yelken yarışı · ${Math.max(0,Math.ceil((rWin(rNow()).end-rNow())/60000))} dk kaldı</button>
  <button class="btn alt wide mbtn" data-a="snd">${sndOn()?SPK_ON:SPK_OFF}<span>${sndOn()?'Sesi kapat':'Sesi aç'}</span></button>
  <div class="row2"><button class="btn ${LANG==='tr'?'':'alt'}" data-a="lang" data-l="tr">🇹🇷 Türkçe</button><button class="btn ${LANG==='en'?'':'alt'}" data-a="lang" data-l="en">🇬🇧 English</button></div>
  <button class="btn gold wide" data-a="mclose">▶ Devam et</button></div>`)}
@@ -1245,7 +1245,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   case'collect':collect(d.b);break;
   case'collectAll':collectAll();break;
   case'rush':rush(d.b);break;
-  case'fish':openFish(d.b);break;case'botrace':botRace();break;case'ownrace':ownerRace();break;case'achc':claimAch(d.id);break;case'fsell':sellFish(d.f);break;case'chestc':claimChest(d.t);break;case'ach':closeModal();openSheet(sAch,[],{push:!!topSheet()});break;case'fishpull':fishDown();break;case'fbsel':{S.fbait=d.k||'';mark();const bb=$('#fgBait');if(bb)bb.innerHTML=baitChips();break}case'frod':buyRod();break;case'fbbuy':buyBait(d.k);break;case'fdone':if(d.f)flyFish(d.f);closeModal();break;case'bigc':claimBig();break;case'album':closeModal();openSheet(sFish,[],{push:!!topSheet()});break;case'streak':openStreak();break;case'streakclaim':claimStreak();break;case'race':closeModal();openRace();break;case'raceclose':{RACE.open=false;svClose(!!(SV&&SV.mode==='live'&&SV.t>(SV.end-SV.start)/1000+2));break}case'fishnext':{const fb=fishBoats()[0];if(fb)openFish(fb.id);break}
+  case'fish':openFish(d.b);break;case'botrace':botRace();break;case'ownrace':ownerRace();break;case'achc':claimAch(d.id);break;case'fsell':sellFish(d.f);break;case'chestc':claimChest(d.t);break;case'ach':closeModal();openSheet(sAch,[],{push:!!topSheet()});break;case'fishpull':fishDown();break;case'fbsel':{S.fbait=d.k||'';mark();const bb=$('#fgBait');if(bb)bb.innerHTML=baitChips();break}case'frod':buyRod();break;case'fbbuy':buyBait(d.k);break;case'fdone':if(d.f)flyFish(d.f);closeModal();break;case'bigc':claimBig();break;case'album':closeModal();openSheet(sFish,[],{push:!!topSheet()});break;case'streak':openStreak();break;case'streakclaim':claimStreak();break;case'race':closeModal();openRace();break;case'raceclose':{RACE.open=false;svClose(false);break}case'svgo':svGo();break;case'fishnext':{const fb=fishBoats()[0];if(fb)openFish(fb.id);break}
   case'moor':startMoor(d.b);break;
   case'pickin':pickIn(d.b,d.m);break;
   case'moorgo':moorGo(d.b,d.m);break;
@@ -1785,99 +1785,102 @@ function claimStreak(){const nx=streakNext();if(!nx)return openStreak();const w=
  S.streak={d:nx,last:dayStr(),seen:dayStr()};if(nx===7)S.stk7=(S.stk7||0)+1;mark();hud();floatTxt('+'+msg);toast(`${nx}. gün ödülü: ${msg}`);openStreak()}
 function streakCheck(){if(!S||S.tutG<99||SV&&SV.raf||!$('#modal').hidden||topSheet())return;S.streak=S.streak||{d:0,last:''};if(S.streak.seen===dayStr())return;if(!streakNext()){S.streak.seen=dayStr();return}S.streak.seen=dayStr();mark();openStreak()}
 
-/* --- saatlik yelken yarışı --- */
-const RACE={h:'',joined:false,fin:false,rank:0,start:0,end:0,off:0,others:{},ch:null,sent:0,open:false,board:null,claimed:0};
+/* --- saatlik yelken yarışı: saat içinde istediğin zaman gir, en iyi süren sayılır --- */
+const RACE={h:'',off:0,others:{},ch:null,sent:0,board:null,open:false,claimT:0};
 const hourKey=t=>{const d=new Date(t);return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')+String(d.getUTCHours()).padStart(2,'0')};
 const rNow=()=>Date.now()+RACE.off;
-function rWin(t){const hs=Math.floor(t/36e5)*36e5;return{h:hourKey(hs),hs,start:hs+30000,end:hs+180000}}
-let CUST=null;function curWin(t){if(CUST&&t<CUST.hs+180000)return{h:CUST.id,hs:CUST.hs,start:CUST.hs+30000,end:CUST.hs+180000,c:1};return rWin(t)}
-async function pollRace(){if(!raceOk())return;try{const r=await Net.db.rpc('race_current');CUST=r&&r.c?r.c:null;if(r&&r.now&&!RACE.joined)RACE.off=r.now-Date.now()}catch(e){}}
-setInterval(()=>{if(!document.hidden&&(!Net.slow||Math.random()<.5))pollRace()},15000);
+function rWin(t){const hs=Math.floor(t/36e5)*36e5;return{h:hourKey(hs),hs,end:hs+36e5}}
+const curWin=rWin;
+async function pollRace(){if(!raceOk())return;try{const r=await Net.db.rpc('race_current');if(r&&r.now)RACE.off=r.now-Date.now()}catch(e){}}
+setInterval(()=>{if(!document.hidden&&Math.random()<.34)pollRace()},45000);
 const raceOk=()=>!!(S&&S.tutG>=99&&online()&&Net.db&&Net.db.rpc&&Net.db.channel&&!(Net.cfg&&Net.cfg.race_off)&&window.SAIL);
-function raceTick(){const bar=$('#raceBar');if(!bar)return;if(!raceOk()){bar.hidden=true;return}const t=rNow(),w=curWin(t);
- if(RACE.joined&&t>RACE.end+1500&&!RACE.claimed){RACE.claimed=1;claimRaces()}
- if(RACE.h&&RACE.h!==w.h&&(!RACE.joined||t>RACE.end+8000)){raceReset()}
- if(t<w.end&&!RACE.fin){const s=Math.ceil((w.start-t)/1000);bar.hidden=false;bar.innerHTML=t<w.start?`⛵ ${w.c?'Özel yelken yarışı':'Yelken yarışı'} · başlıyor <b>${s}</b>`:`⛵ Yelken yarışı başladı! <b>Katıl</b>`}else bar.hidden=true}
-function raceReset(){if(RACE.ch)try{Net.db.unchannel(RACE.ch)}catch(e){}if(SV&&SV.mode==='live'&&!SV.raf)svClose(true);Object.assign(RACE,{h:'',joined:false,fin:false,rank:0,others:{},ch:null,board:null,claimed:0,open:false})}
-async function openRace(){if(!raceOk())return toast('Yarış için çevrim içi olmalısın');await pollRace();const w=curWin(rNow());if(rNow()>=w.end)return toast('Bu saatin yarışı bitti. Bir sonraki saat başında yeniden açılır.');
- if(!RACE.joined){try{const r=await Net.db.rpc('race_join',{hr:w.h,nick:S.nick});if(!r||r.err)return toast('Yarış kapandı');RACE.off=r.now-Date.now();Object.assign(RACE,{h:w.h,joined:true,start:r.start,end:r.end,fin:false,others:{}});S.races=S.races||{};S.races[w.h]=1;mark();
-   const ch=Net.db.channel('race-'+w.h);ch.on('broadcast',{event:'p'},({payload:x})=>{if(x&&x.u&&x.u!==Net.uid&&isFinite(+x.x)&&isFinite(+x.y)){const o=RACE.others[x.u]||{gx:+x.x,gy:+x.y,gh:+x.h||0};Object.assign(o,{n:cleanTxt(String(x.n||'Kaptan').slice(0,18)),x:clamp(+x.x,-2000,2000),y:clamp(+x.y,-2000,2000),h:+x.h||0,l:clamp(x.l|0,0,3),f:!!x.f,ft:+x.ft||0,c:/^#[0-9a-f]{6}$/i.test(x.c||'')?x.c:'#ffffff',hl:clamp(+x.hl||0,-60,80),sh:clamp(+x.sh||0,0,1),t:Date.now()});RACE.others[x.u]=o}});ch.subscribe(st=>{if(st==='SUBSCRIBED')raceSend(true)});RACE.ch=ch}catch(e){return toast('Yarışa bağlanılamadı')}}
- RACE.open=true;
- if(!SV||SV.mode!=='live'||SV.h!==RACE.h)svOpen({mode:'live',h:RACE.h,seed:RACE.h,start:RACE.start,end:RACE.end,clock:rNow,title:'Yelken yarışı',prize:'1. 25 💎 · 2. 15 💎 · 3. 10 💎 · bitiren 3 💎 + sefer parası'});else svMount()}
-function raceSend(force){if(!RACE.ch||!RACE.joined||!SV||SV.mode!=='live')return;const t=Date.now();if(!force&&t-RACE.sent<250)return;RACE.sent=t;const b=SV.b;
- try{RACE.ch.send({type:'broadcast',event:'p',payload:{u:Net.uid,n:S.nick,x:Math.round(b.x*10)/10,y:Math.round(b.y*10)/10,h:Math.round(b.h*1000)/1000,l:b.leg,f:b.fin?1:0,ft:b.finT||0,c:SV.col,hl:Math.round(b.heel),sh:Math.round(b.sheet*100)/100}})}catch(e){}}
+function raceTick(){const bar=$('#raceBar');if(!bar)return;if(!raceOk()||SV&&SV.raf){bar.hidden=true;return}const t=rNow(),w=rWin(t);
+ if(S.races&&Object.keys(S.races).some(h=>h!==w.h)&&t-RACE.claimT>60000){RACE.claimT=t;claimRaces()}
+ if(RACE.h&&RACE.h!==w.h&&!(SV&&SV.raf))raceReset();
+ const done=S.races&&S.races[w.h],into=(t-w.hs)/60000,left=Math.ceil((w.end-t)/60000);
+ const show=!done&&(into<10||left<=10)||done&&left<=3;bar.hidden=!show;if(show)bar.innerHTML=done?`⛵ Son ${left} dk! <b>Rekorunu geliştir</b>`:`⛵ Saatlik yelken yarışı · <b>${left} dk</b> kaldı`}
+function raceReset(){if(RACE.ch)try{Net.db.unchannel(RACE.ch)}catch(e){}if(SV&&SV.mode==='tt'&&!SV.raf)svClose(true);Object.assign(RACE,{h:'',others:{},ch:null,board:null})}
+function raceSub(h){const ch=Net.db.channel('race-'+h);ch.on('broadcast',{event:'p'},({payload:x})=>{if(x&&x.u&&x.u!==Net.uid&&isFinite(+x.x)&&isFinite(+x.y)){const o=RACE.others[x.u]||{gx:+x.x,gy:+x.y,gh:+x.h||0};Object.assign(o,{n:cleanTxt(String(x.n||'Kaptan').slice(0,18)),x:clamp(+x.x,-2000,2000),y:clamp(+x.y,-2000,2000),h:+x.h||0,l:clamp(x.l|0,0,3),c:/^#[0-9a-f]{6}$/i.test(x.c||'')?x.c:'#ffffff',hl:clamp(+x.hl||0,-60,80),sh:clamp(+x.sh||0,0,1),t:Date.now()});RACE.others[x.u]=o}});ch.subscribe();RACE.ch=ch}
+async function loadRaceBoard(){if(!raceOk()||!RACE.h)return;try{RACE.board=await Net.db.rpc('race_board',{hr:RACE.h});if(SV)SV.board=RACE.board;svPanel(true)}catch(e){}}
+function openRace(){if(!raceOk())return toast('Yarış için çevrim içi olmalısın');pollRace();const w=rWin(rNow());
+ if(RACE.h!==w.h){raceReset();RACE.h=w.h;try{raceSub(w.h)}catch(e){}}
+ RACE.open=true;if(!SV||SV.mode!=='tt'||SV.h!==w.h)svOpen({mode:'tt',h:w.h,seed:w.h,title:'Yelken yarışı',prize:'Saat sonunda en hızlılar kazanır: 1. 25 💎 · 2. 15 💎 · 3. 10 💎 · bitiren 3 💎'});else svMount();loadRaceBoard()}
+function raceSend(force){if(!RACE.ch||!SV||SV.mode!=='tt'||SV.phase!=='run')return;const t=Date.now();if(!force&&t-RACE.sent<300)return;RACE.sent=t;const b=SV.b;
+ try{RACE.ch.send({type:'broadcast',event:'p',payload:{u:Net.uid,n:S.nick,x:Math.round(b.x*10)/10,y:Math.round(b.y*10)/10,h:Math.round(b.h*1000)/1000,l:b.leg,c:SV.col,hl:Math.round(b.heel),sh:Math.round(b.sheet*100)/100}})}catch(e){}}
 function raceRender(){}
 
-/* ---- yelken yarışı ekranı (canlı ve bot testi ortak) ---- */
-let SV=null;
+/* ---- yarış ekranı (saatlik ve bot testi ortak) ---- */
+let SV=null;const SV_DUR=180;
 const svHash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
-function svStartPos(W,id,i){const slot=(i!=null?(i-2.5)*24:(svHash(id)%11-5)*12),side=slot<0?1:-1;return{x:slot,y:38,h:SAIL.wrap(W.dir(0)-side*45*SAIL.D)}}
-function svOpen(o){if(SV)svClose(true);const C=SAIL.makeCourse(o.seed),W=SAIL.makeWind(o.seed),me=Net.uid||'ben',sp=svStartPos(W,me,o.mode==='bot'?3:null);
- const b=SAIL.makeBoat(sp.x,sp.y);b.h=sp.h;b.sheet=.06;b.w=SAIL.wrap(W.dir(0)-b.h)>=0?.6:-.6;
+function svStartPos(W,i){const slot=i!=null?(i-2.5)*24:0,side=slot<=0?1:-1;return{x:slot,y:38,h:SAIL.wrap(W.dir(0)-side*45*SAIL.D)}}
+function svReset(){const W=SV.W,p=svStartPos(W,SV.mode==='bot'?3:null),b=SV.b;Object.assign(b,{x:p.x,y:p.y,h:p.h,v:2.5,heel:6,cap:0,leg:0,fin:0,finT:0,sheet:.06,rud:0});SV.trail=[];SV.adv={};SV.cam={x:b.x,y:b.y};SV.res=null;
+ SV.bots.forEach((q,i)=>{const pp=svStartPos(W,i<3?i:i+1);Object.assign(q.b,{x:pp.x,y:pp.y,h:pp.h,v:2.5,leg:0,fin:0,finT:0,cap:0,sheet:.06});q.mem={ph:i*1.7}});const sl=$('#svSheet');if(sl)sl.value=6}
+function svOpen(o){if(SV)svClose(true);const C=SAIL.makeCourse(o.seed),W=SAIL.makeWind(o.seed),b=SAIL.makeBoat(0,38);
  const top=S.boats.slice().sort((a,c)=>c.len-a.len)[0];
- SV=Object.assign({C,W,b,t:-99,trail:[],cam:{x:b.x,y:b.y},keys:{},raf:0,last:0,hud:0,flash:null,started:false,col:(top&&/^#[0-9a-f]{6}$/i.test(top.color)&&top.color.toLowerCase()!=='#ffffff')?top.color:'#ff5d4f',bots:[],res:null},o);
- if(o.mode==='bot'){const names=shuffle(rng(Date.now()),BOTN).slice(0,5),sk=[0,.3,.55,.8,.97];SV.bots=names.map((n,i)=>{const id='bot'+i+n,p=svStartPos(W,id,i<3?i:i+1),bb=SAIL.makeBoat(p.x,p.y);bb.h=p.h;bb.sheet=.06;return{n:n+' 🤖',id,b:bb,mem:{ph:i*1.7},sk:clamp(sk[i]+(Math.random()-.5)*.1,0,1),col:['#2f8fe0','#9b59b6','#16a085','#e67e22','#e84393'][i]}})}
- svMount()}
+ SV=Object.assign({C,W,b,t:0,trail:[],cam:{x:0,y:38},keys:{},raf:0,last:0,hud:0,flash:null,phase:'ready',start:0,cdEnd:0,adv:{},col:(top&&/^#[0-9a-f]{6}$/i.test(top.color)&&top.color.toLowerCase()!=='#ffffff')?top.color:'#ff5d4f',bots:[],res:null},o);
+ if(o.mode==='bot'){const names=shuffle(rng(Date.now()),BOTN).slice(0,5),sk=[0,.3,.55,.8,.97];SV.bots=names.map((n,i)=>({n:n+' 🤖',b:SAIL.makeBoat(0,0),mem:{},sk:clamp(sk[i]+(Math.random()-.5)*.1,0,1),col:['#2f8fe0','#9b59b6','#16a085','#e67e22','#e84393'][i]}))}
+ svReset();svMount();if(o.mode==='bot')svGo()}
 function svMount(){let o=$('#raceOv');if(!o){o=document.createElement('div');o.id='raceOv';o.setAttribute('role','dialog');document.body.appendChild(o)}o.setAttribute('aria-label',SV.title);
  o.innerHTML=`<div class="rv-top"><b>⛵ ${esc(SV.title)}</b><span class="sv-clock" id="svClock"></span><button class="ib" data-a="raceclose" aria-label="Yarışı kapat">✕</button></div>
- <div class="sv-stage" id="svStage"><canvas id="svCv" aria-label="Yarış parkuru"></canvas><div class="sv-coach" id="svCoach" aria-live="polite"></div><div class="sv-res" id="svRes" hidden></div></div>
- <div class="sv-inst"><div><small>Hız</small><b id="svSpd">0</b></div><div><small>Yatma</small><b id="svHeel">0°</b><i class="sv-hb"><i id="svHeelB"></i></i></div><div><small>Sıra</small><b id="svRank">–</b></div></div>
+ <div class="sv-stage" id="svStage"><canvas id="svCv" aria-label="Yarış parkuru"></canvas><div class="sv-coach" id="svCoach" aria-live="polite"></div><div class="sv-cd" id="svCd" hidden></div><div class="sv-res" id="svRes" hidden></div></div>
+ <div class="sv-inst"><div><small>Hız</small><b id="svSpd">0</b></div><div><small>Süre</small><b id="svTime">0:00</b></div><div><small>En iyin</small><b id="svBest">–</b></div></div>
  <div class="sv-ctl"><button class="sv-rud" id="svL" aria-label="Sola dümen">◀</button><div class="sv-mid">
-  <label class="sv-sl"><span>Yelken <small>← çek · boşla →</small></span><input type="range" id="svSheet" min="0" max="100" step="1" aria-label="Yelken ıskotası"></label>
-  <label class="sv-sl"><span>Ağırlık <small>← sol · sağ →</small></span><input type="range" id="svW" min="-100" max="100" step="1" aria-label="Mürettebat ağırlığı"></label></div>
+  <label class="sv-sl"><span>⛵ Yelken <small>← çek · boşla →</small></span><input type="range" id="svSheet" min="0" max="100" step="1" aria-label="Yelken ayarı"></label>
+  <small class="sv-help">Yeşil oka dümen kır, yelken çubuğunu yeşilde tut</small></div>
   <button class="sv-rud" id="svR" aria-label="Sağa dümen">▶</button></div><div class="rv-prize">${esc(SV.prize)}</div>`;
- const b=SV.b,sh=$('#svSheet'),wi=$('#svW');sh.value=Math.round(b.sheet*100);wi.value=Math.round(b.w*100);
- sh.addEventListener('input',()=>{SV.b.sheet=sh.value/100});wi.addEventListener('input',()=>{SV.b.w=wi.value/100});
- for(const[id,d]of[['svL',-1],['svR',1]]){const el=$('#'+id),on=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}SV.keys[id]=1;el.classList.add('on')},off=()=>{SV.keys[id]=0;el.classList.remove('on')};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);el.addEventListener('contextmenu',e=>e.preventDefault())}
- if(!SV.kd){SV.kd=e=>{if(!SV||e.target.tagName==='INPUT'&&e.target.type!=='range')return;const k=e.key,down=e.type==='keydown';if(k==='ArrowLeft'||k==='a'||k==='A')SV.keys.kl=down?1:0;else if(k==='ArrowRight'||k==='d'||k==='D')SV.keys.kr=down?1:0;else if(down&&(k==='ArrowUp'||k==='ArrowDown')){e.preventDefault();SV.b.sheet=clamp(SV.b.sheet+(k==='ArrowUp'?-.04:.04),0,1);$('#svSheet').value=Math.round(SV.b.sheet*100)}else if(down&&(k==='q'||k==='Q'||k==='e'||k==='E')){SV.b.w=clamp(SV.b.w+(k==='q'||k==='Q'?-.15:.15),-1,1);$('#svW').value=Math.round(SV.b.w*100)}else return;if(k.startsWith('Arrow'))e.preventDefault()};addEventListener('keydown',SV.kd);addEventListener('keyup',SV.kd)}
- SV.last=0;cancelAnimationFrame(SV.raf);SV.raf=requestAnimationFrame(svLoop)}
-function svClose(drop){if(!SV)return;cancelAnimationFrame(SV.raf);SV.raf=0;SV.keys={};const o=$('#raceOv');if(o)o.remove();if(drop||SV.mode==='bot'){if(SV.kd){removeEventListener('keydown',SV.kd);removeEventListener('keyup',SV.kd)}SV=null}}
-function svLoop(ts){if(!SV)return;SV.raf=requestAnimationFrame(svLoop);const dt=SV.last?Math.min(.05,(ts-SV.last)/1000):0;SV.last=ts;
- const T=(SV.clock()-SV.start)/1000,dur=(SV.end-SV.start)/1000,b=SV.b;
- /* başlama anı: herkes çizgide, rüzgâra 45° */
- if(T>=0&&!SV.started){SV.started=true;const p=svStartPos(SV.W,Net.uid||'ben',SV.mode==='bot'?3:null);Object.assign(b,{x:p.x,y:p.y,h:p.h,v:3,heel:8,cap:0,leg:0,fin:0});SV.trail=[];svFlash('Yarış başladı! İlk hedef: rüzgâr üstü şamandırası');for(const q of SV.bots){const pp=svStartPos(SV.W,q.id,SV.bots.indexOf(q)<3?SV.bots.indexOf(q):SV.bots.indexOf(q)+1);Object.assign(q.b,{x:pp.x,y:pp.y,h:pp.h,v:3,leg:0,fin:0,cap:0})}}
- SV.t=T;b.rud=(SV.keys.svL||SV.keys.kl?-1:0)+(SV.keys.svR||SV.keys.kr?1:0);
- const over=T>dur;
- if(dt>0&&!(b.fin&&over)){for(let i=0;i<2;i++){b.py=b.y;SAIL.step(b,SV.W,T,dt/2);if(SV.started&&!b.fin&&!over){const r=SAIL.advance(b,SV.C);if(r==='mark')svFlash(b.leg<SV.C.marks.length?`${b.leg}. şamandıra dönüldü! Sıradaki: ${SV.C.marks[b.leg].name.toLowerCase()}`:'Son şamandıra dönüldü! Bitiş çizgisine git');else if(r==='fin')svFinish(T)}}}
- if(SV.mode==='bot'&&dt>0&&SV.started&&!over)for(const q of SV.bots){if(q.b.fin)continue;for(let i=0;i<2;i++){q.b.py=q.b.y;SAIL.autopilot(q.b,SV.W,SV.C,T,q.sk,q.mem);SAIL.step(q.b,SV.W,T,dt/2);if(SAIL.advance(q.b,SV.C)==='fin'){q.b.finT=T;break}}}
- if(ts-(SV.tr||0)>120){SV.tr=ts;SV.trail.push({x:b.x,y:b.y});if(SV.trail.length>45)SV.trail.shift()}
- if(SV.mode==='live')raceSend();
- svDraw();if(ts-SV.hud>110){SV.hud=ts;svHud(T,dur)}}
-function svFlash(t){if(SV)SV.flash={t,until:Date.now()+3200}}
-async function svFinish(T){const b=SV.b;b.finT=T;svFlash(`Bitirdin! Süren ${svTime(T)}`);
- if(SV.mode==='live'){RACE.fin=true;raceSend(true);try{const r=await Net.db.rpc('race_finish',{hr:RACE.h});if(r&&r.rank){RACE.rank=r.rank;toast(`⛵ Bitirdin! Şu an ${r.rank}. sıradasın`)}else if(r&&r.err)toast('Bitiş kaydedilemedi ('+r.err+')')}catch(e){toast('Bitiş kaydedilemedi, bağlantını kontrol et')}}}
+ const sh=$('#svSheet');sh.value=Math.round(SV.b.sheet*100);sh.addEventListener('input',()=>{SV.b.sheet=sh.value/100});
+ for(const id of['svL','svR']){const el=$('#'+id),on=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}SV.keys[id]=1;el.classList.add('on')},off=()=>{SV.keys[id]=0;el.classList.remove('on')};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);el.addEventListener('contextmenu',e=>e.preventDefault())}
+ if(!SV.kd){SV.kd=e=>{if(!SV)return;const k=e.key,down=e.type==='keydown';if(k==='ArrowLeft'||k==='a'||k==='A')SV.keys.kl=down?1:0;else if(k==='ArrowRight'||k==='d'||k==='D')SV.keys.kr=down?1:0;else if(down&&(k==='ArrowUp'||k==='ArrowDown')){SV.b.sheet=clamp(SV.b.sheet+(k==='ArrowUp'?-.04:.04),0,1);const s2=$('#svSheet');if(s2)s2.value=Math.round(SV.b.sheet*100)}else if(down&&(k===' '||k==='Enter')&&(SV.phase==='ready'||SV.phase==='done')){svGo()}else return;e.preventDefault()};addEventListener('keydown',SV.kd);addEventListener('keyup',SV.kd)}
+ SV.last=0;cancelAnimationFrame(SV.raf);SV.raf=requestAnimationFrame(svLoop);svPanel(true)}
+function svClose(drop){if(!SV)return;cancelAnimationFrame(SV.raf);SV.raf=0;SV.keys={};const o=$('#raceOv');if(o)o.remove();if(drop||SV.mode==='bot'||SV.phase==='run'||SV.phase==='cd'){if(SV.phase==='run'||SV.phase==='cd'){SV.phase='ready';svReset()}if(drop||SV.mode==='bot'){if(SV.kd){removeEventListener('keydown',SV.kd);removeEventListener('keyup',SV.kd)}SV=null}}}
+function svGo(){if(!SV)return;if(SV.mode==='tt'){const w=rWin(rNow());if(w.h!==SV.h){toast('Yeni saat başladı, yarış yenilendi');svClose(true);openRace();return}}svReset();SV.phase='cd';SV.cdEnd=Date.now()+3000;svPanel(true)}
+async function svBegin(){SV.phase='run';SV.start=Date.now();svFlash('Başla! Yeşil oku takip et');
+ if(SV.mode==='tt'){const h=SV.h;try{const r=await Net.db.rpc('race_start',{hr:h,nick:S.nick});if(!r||r.err){toast(r&&r.err==='closed'?'Bu saatin yarışı kapandı':'Yarış başlatılamadı');if(SV){SV.phase='ready';svReset();svPanel(true)}return}if(r.now)RACE.off=r.now-Date.now();S.races=S.races||{};S.races[h]=1;mark()}catch(e){toast('Bağlantı yok, yarış kaydedilemez');if(SV){SV.phase='ready';svReset();svPanel(true)}}}}
+function svLoop(ts){if(!SV)return;SV.raf=requestAnimationFrame(svLoop);const dt=SV.last?Math.min(.05,(ts-SV.last)/1000):0;SV.last=ts;const b=SV.b;
+ if(SV.phase==='cd'){const left=SV.cdEnd-Date.now(),cd=$('#svCd');if(cd){cd.hidden=false;cd.textContent=left>0?String(Math.ceil(left/1000)):'BAŞLA!'}if(left<=0)svBegin()}
+ else{const cd=$('#svCd');if(cd&&!cd.hidden&&(SV.phase!=='run'||Date.now()-SV.start>700))cd.hidden=true}
+ const run=SV.phase==='run',T=run||SV.phase==='done'&&SV.start?(Date.now()-SV.start)/1000:0;SV.t=run?T:(b.finT||0);
+ b.rud=(SV.keys.svL||SV.keys.kl?-1:0)+(SV.keys.svR||SV.keys.kr?1:0);
+ if(run&&dt>0){for(let i=0;i<2;i++){b.py=b.y;SAIL.step(b,SV.W,T,dt/2);const r=SAIL.advance(b,SV.C);if(r==='mark')svFlash('Şamandıra dönüldü! Şimdi bitiş çizgisine');else if(r==='fin'){svFinish(T);break}}
+  if(SV.phase==='run'&&T>SV_DUR){SV.phase='done';SV.res={dnf:1};svFlash('Süre doldu');svPanel(true)}
+}
+ if(SV.bots.length&&SV.start&&dt>0&&(run||SV.phase==='done')){const TB=(Date.now()-SV.start)/1000;if(TB<=SV_DUR)for(const q of SV.bots){if(q.b.fin)continue;for(let i=0;i<2;i++){q.b.py=q.b.y;SAIL.autopilot(q.b,SV.W,SV.C,TB,q.sk,q.mem);SAIL.step(q.b,SV.W,TB,dt/2);if(SAIL.advance(q.b,SV.C)==='fin'){q.b.finT=TB;break}}}}
+ if(run&&ts-(SV.tr||0)>120){SV.tr=ts;SV.trail.push({x:b.x,y:b.y});if(SV.trail.length>45)SV.trail.shift()}
+ if(SV.mode==='tt')raceSend();
+ svDraw();if(ts-SV.hud>110){SV.hud=ts;svHud()}}
+function svFlash(t){if(SV)SV.flash={t,until:Date.now()+2800}}
+async function svFinish(T){const b=SV.b;b.finT=T;SV.phase='done';SV.res={t:T};svFlash('Bitirdin!');svPanel(true);
+ if(SV.mode==='tt'){try{const r=await Net.db.rpc('race_finish',{hr:SV.h});if(!SV)return;if(r&&r.ms){SV.res={t:r.ms/1000,best:r.best/1000,imp:r.improved,rank:r.rank,n:r.n};if(r.improved)rstatBest(r.best)}else SV.res={t:T,err:r&&r.err||'x'}}catch(e){if(SV)SV.res={t:T,err:'net'}}loadRaceBoard();svPanel(true)}
+ else svPanel(true)}
+function rstatBest(){}
 const svTime=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1).replace('.',',')};
-function svRanks(){const C=SV.C,me={n:S.nick,me:1,leg:SV.b.leg,fin:SV.b.fin,ft:SV.b.finT||0,rem:SAIL.remain(SV.b,C)};let L=[me];
- if(SV.mode==='live')L=L.concat(Object.values(RACE.others).filter(x=>Date.now()-x.t<20000).map(x=>({n:x.n,leg:x.l,fin:x.f,ft:x.ft,rem:SAIL.remain({x:x.x,y:x.y,leg:x.l,fin:x.f},C)})));
- else L=L.concat(SV.bots.map(q=>({n:q.n,leg:q.b.leg,fin:q.b.fin,ft:q.b.finT||0,rem:SAIL.remain(q.b,C)})));
- return L.sort((a,c)=>(c.fin?1:0)-(a.fin?1:0)||(a.fin&&c.fin?a.ft-c.ft:0)||c.leg-a.leg||a.rem-c.rem)}
-function svHud(T,dur){const b=SV.b,w=SV.W.at(b.x,b.y,T),deg=Math.abs(b.twa)/SAIL.D,ws=b.twa>=0?1:-1;
- const kn=b.v/(SAIL.SPEED*.5144),hl=Math.round(b.heel);$('#svSpd').textContent=kn.toFixed(1).replace('.',',')+' kn';const he=$('#svHeel');he.textContent=hl+'°';he.className=Math.abs(hl)>32?'bad':hl>15||hl<-6?'warn':'okc';
- const hb=$('#svHeelB');if(hb){hb.style.width=clamp(Math.abs(hl)/SAIL.CAPSIZE*100,0,100)+'%';hb.style.background=Math.abs(hl)>32?'#ff5d4f':hl>15?'#ffb23f':'#3ddc97'}
- const R=svRanks(),ri=R.findIndex(x=>x.me)+1;$('#svRank').textContent=ri+'/'+R.length;
- /* yeşil bölgeler: doğru ıskota ve doğru ağırlık */
- const sb=SAIL.sheetFor(SAIL.bestBoom(deg)),sl=$('#svSheet');if(sl){sl.style.setProperty('--a',clamp((sb-.06)*100,0,100)+'%');sl.style.setProperty('--b',clamp((sb+.05)*100,0,100)+'%')}
- const hbase=b.heel+SAIL.HIKE*b.w*ws,wi=clamp(ws*(hbase-10)/SAIL.HIKE,-1,1),wl=$('#svW');if(wl&&!b.cap){wl.style.setProperty('--a',clamp((wi+1)*50-9,0,100)+'%');wl.style.setProperty('--b',clamp((wi+1)*50+9,0,100)+'%')}
- const ck=$('#svClock');if(ck)ck.textContent=T<0?'Başlangıç '+Math.ceil(-T)+' sn':b.fin?'Bitirdin · '+svTime(b.finT):T>dur?'Süre doldu':svTime(T)+' / '+svTime(dur).replace(/,\d$/,'');
- let tip='';const tg=SAIL.target(b,SV.C),dist=Math.round(Math.hypot(tg.x-b.x,tg.y-b.y));
- if(SV.flash&&Date.now()<SV.flash.until)tip=SV.flash.t;
- else if(T<0)tip='Isınma turu: başlamadan dene! Rüzgâra tam karşı gidilmez, 45° açıyla zikzak çiz.';
- else if(b.cap)tip='⚠️ Alabora! Tekne doğruluyor… Ağırlığı rüzgâr alan tarafa ver, ıskotayı boşla.';
- else if(b.inIrons)tip='Rüzgâra çok dönüksün, tekne duruyor! Dümenle rüzgârdan 45° uzaklaş.';
- else if(b.heel>30)tip='Tekne çok yatıyor! Ağırlığı '+(ws>0?'SAĞA':'SOLA')+' ver ya da ıskotayı boşla.';
- else if(b.trimD>9)tip='Yelken boşta çırpınıyor: ıskotayı ÇEK (sola kaydır).';
- else if(b.trimD<-14)tip='Yelken fazla gergin: ıskotayı BOŞLA (sağa kaydır).';
- else if(b.heel<-6)tip='Ağırlık fazla dışarıda, ortaya doğru al.';
- else if(b.gust>2)tip='💨 Ani rüzgâr! Hızlanırsın ama tekne yatar, ağırlığı dışarı ver.';
- else if(!b.fin&&T<=dur)tip=`🎯 ${tg.name} · ${dist} m`;
- else if(b.fin)tip='Bitirdin! Sonuçlar yarış bitince açıklanır.';
- const co=$('#svCoach');if(co&&co.textContent!==tip)co.textContent=tip;
- svResults(T,dur)}
-function svResults(T,dur){const box=$('#svRes');if(!box)return;const all=SV.mode==='bot'&&SV.b.fin&&SV.bots.every(q=>q.b.fin);
- if(SV.mode==='bot'){if(!(all||T>dur)){box.hidden=true;return}if(!box.hidden&&box.dataset.k==='b')return;box.dataset.k='b';const L=[{n:S.nick+' (sen)',ft:SV.b.finT,me:1},...SV.bots.map(q=>({n:q.n,ft:q.b.finT}))].sort((a,c)=>(a.ft||1e9)-(c.ft||1e9));
-  box.innerHTML=`<h3>🏁 Test yarışı bitti</h3>${L.map((x,i)=>`<div class="rv-res${x.me?' me':''}"><b>${x.ft?i+1+'.':'—'}</b> ${esc(x.n)}<small>${x.ft?svTime(x.ft):'bitiremedi'}</small></div>`).join('')}<button class="btn gold wide" data-a="botrace" style="margin-top:10px">Tekrar dene</button>`;box.hidden=false;return}
- if(T<=dur){box.hidden=true;return}const BD=SV.board||RACE.board,k='l'+(BD?BD.n:0);if(!box.hidden&&box.dataset.k===k)return;box.dataset.k=k;
- box.innerHTML=`<h3>🏁 Yarış bitti</h3>`+(BD?((BD.top||[]).map((x,i)=>`<div class="rv-res${x.me?' me':''}"><b>${i+1}.</b> ${esc(x.nick||'Kaptan')}<small>${svTime((x.ms||0)/1000)}</small></div>`).join('')||'<p>Kimse bitiremedi.</p>')+`<p class="muted" style="color:#cfe3f5">${BD.n} kaptan katıldı · ödülün hesabına eklendi</p>`:'<p>Sonuçlar geliyor…</p>')+`<button class="btn wide" data-a="raceclose" style="margin-top:10px">Kapat</button>`;box.hidden=false}
+function svBoardHtml(){const B=SV.board||RACE.board;if(!B)return'<p class="muted" style="color:#cfe3f5">Sıralama yükleniyor…</p>';const top=B.top||[];
+ return`<h4>Bu saatin en hızlıları <small>${B.n||0} kaptan</small></h4>${top.length?top.map((x,i)=>`<div class="rv-res${x.me?' me':''}"><b>${i+1}.</b> ${esc(x.nick||'Kaptan')}${i<3?` <span class="chip">${[25,15,10][i]} 💎</span>`:''}<small>${svTime((x.ms||0)/1000)}</small></div>`).join(''):'<p class="muted" style="color:#cfe3f5">Henüz kimse bitirmedi. İlk sen ol!</p>'}${B.my&&!top.some(x=>x.me)?`<div class="rv-res me"><b>${B.myrank}.</b> Sen<small>${svTime(B.my/1000)}</small></div>`:''}`}
+function svPanel(force){const box=$('#svRes');if(!box||!SV)return;const ph=SV.phase;if(ph==='cd'||ph==='run'){box.hidden=true;return}
+ let h='';const left=Math.max(0,Math.ceil((rWin(rNow()).end-rNow())/60000));
+ if(SV.mode==='bot'){const L=[{n:S.nick+' (sen)',ft:SV.b.finT,me:1},...SV.bots.map(q=>({n:q.n,ft:q.b.finT}))].sort((a,c)=>(a.ft||1e9)-(c.ft||1e9));
+  h=`<h3>🏁 Test yarışı</h3>${L.map((x,i)=>`<div class="rv-res${x.me?' me':''}"><b>${x.ft?i+1+'.':'—'}</b> ${esc(x.n)}<small>${x.ft?svTime(x.ft):'bitiremedi'}</small></div>`).join('')}<button class="btn gold wide" data-a="svgo" style="margin-top:10px">Tekrar dene</button>`}
+ else if(ph==='ready'){h=`<h3>⛵ Saatlik yelken yarışı</h3><p class="sv-lead">Saatin bitmesine <b>${left} dk</b> var. İstediğin kadar dene, <b>en iyi süren</b> sayılır. Saat sonunda en hızlılar ödül alır; süre eşitse <b>önce yapan</b> önde.</p>
+  <div class="sv-how"><div><b>◀ ▶</b><span>Dümen: <b>yeşil oka</b> doğru dön</span></div><div><b>⛵</b><span>Yelken çubuğunu <b>yeşil alanda</b> tut</span></div><div><b>🎯</b><span>Şamandırayı dön, bitiş çizgisine gel</span></div></div>
+  <button class="btn gold wide big" data-a="svgo">▶ Başla</button>${svBoardHtml()}`}
+ else{const r=SV.res||{};h=`<h3>${r.dnf?'⏱ Süre doldu':'🏁 Bitirdin!'}</h3>`+(r.dnf?'<p class="sv-lead">Parkuru 3 dakikada bitiremedin. Yeşil oku takip et, tekrar dene!</p>':`<div class="sv-big">${svTime(r.t||0)}</div>`+(r.err?`<p class="sv-lead">${r.err==='fast'?'Süre geçersiz sayıldı.':'Süre kaydedilemedi, bağlantını kontrol et.'}</p>`:r.best?`<p class="sv-lead">${r.imp?'🎉 <b>Yeni rekorun!</b> ':'En iyin: <b>'+svTime(r.best)+'</b> · '}Şu an <b>${r.rank}.</b> sıradasın (${r.n} kaptan).${r.rank<=3?' Saat sonuna kadar yerini koru!':''}</p>`:''))+
+  `<div class="row2" style="margin-top:6px"><button class="btn gold" data-a="svgo">↻ Tekrar dene</button><button class="btn alt" data-a="raceclose">Kapat</button></div>${svBoardHtml()}`}
+ if(force||box.dataset.h!==h){box.innerHTML=h;box.dataset.h=h}box.hidden=false}
+function svHud(){const b=SV.b,T=SV.t;const kn=b.v/(SAIL.SPEED*.5144);$('#svSpd').textContent=(SV.phase==='run'?kn:0).toFixed(1).replace('.',',')+' kn';
+ $('#svTime').textContent=SV.phase==='run'?svTime(T):SV.phase==='done'&&b.finT?svTime(b.finT):'0:00';
+ const B=SV.board||RACE.board;$('#svBest').textContent=SV.mode==='bot'?'—':B&&B.my?svTime(B.my/1000):'–';
+ const ck=$('#svClock');if(ck)ck.textContent=SV.mode==='tt'?Math.max(0,Math.ceil((rWin(rNow()).end-rNow())/60000))+' dk kaldı':'';
+ const deg=Math.abs(b.twa)/SAIL.D,sb=SAIL.sheetFor(SAIL.bestBoom(deg)),sl=$('#svSheet');if(sl){sl.style.setProperty('--a',clamp((sb-.09)*100,0,100)+'%');sl.style.setProperty('--b',clamp((sb+.08)*100,0,100)+'%')}
+ let tip='';if(SV.phase==='run'){const tg=SAIL.target(b,SV.C),dist=Math.round(Math.hypot(tg.x-b.x,tg.y-b.y)),ad=SAIL.advise(b,SV.W,SV.C,T,SV.adv),err=SAIL.wrap(ad.want-b.h)/SAIL.D;SV.want=ad.want;
+  if(SV.flash&&Date.now()<SV.flash.until)tip=SV.flash.t;
+  else if(b.inIrons)tip='Rüzgâra tam karşı gidemezsin! '+(err>0?'▶ Sağa':'◀ Sola')+' dön, yeşil oku takip et';
+  else if(Math.abs(err)>25)tip=(err>0?'▶ Sağa':'◀ Sola')+' dön: yeşil ok en hızlı yolu gösteriyor'+(ad.zig?' (zikzak)':'');
+  else if(b.trimD>10)tip='Yelken boşta çırpınıyor: çubuğu SOLA çek';
+  else if(b.trimD<-18)tip='Yelken çok gergin: çubuğu SAĞA bırak';
+  else if(b.gust>1.5)tip='💨 Rüzgâr sertleşti, hızlanıyorsun!';
+  else tip=`🎯 ${tg.name} · ${dist} m`}
+ else SV.want=null;
+ const co=$('#svCoach');if(co&&co.textContent!==tip)co.textContent=tip;svPanel(false)}
 /* çizim */
 function svDraw(){const cv=$('#svCv');if(!cv)return;const r=cv.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(2,devicePixelRatio||1),cw=Math.round(r.width*dpr),chh=Math.round(r.height*dpr);if(cv.width!==cw||cv.height!==chh){cv.width=cw;cv.height=chh}
  const c=cv.getContext('2d'),Wd=r.width,Hd=r.height,b=SV.b,T=SV.t,W=SV.W,C=SV.C,D=SAIL.D,wd=W.dir(T);c.setTransform(dpr,0,0,dpr,0,0);
@@ -1901,9 +1904,10 @@ function svDraw(){const cv=$('#svCv');if(!cv)return;const r=cv.getBoundingClient
  /* iz */
  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();SV.trail.forEach((p,i)=>{i?c.lineTo(X(p.x),Y(p.y)):c.moveTo(X(p.x),Y(p.y))});c.lineTo(X(b.x),Y(b.y));c.stroke();
  /* rakipler */
- const ghosts=SV.mode==='live'?Object.values(RACE.others).filter(x=>Date.now()-x.t<20000):SV.bots.map(q=>({n:q.n,gx:q.b.x,gy:q.b.y,gh:q.b.h,x:q.b.x,y:q.b.y,h:q.b.h,c:q.col,hl:q.b.heel,sh:q.b.sheet,twa:q.b.twa,cap:q.b.cap,bot:1}));
+ const ghosts=SV.mode==='tt'?Object.values(RACE.others).filter(x=>Date.now()-x.t<4000):SV.bots.map(q=>({n:q.n,gx:q.b.x,gy:q.b.y,gh:q.b.h,x:q.b.x,y:q.b.y,h:q.b.h,c:q.col,hl:q.b.heel,sh:q.b.sheet,twa:q.b.twa,cap:q.b.cap,bot:1}));
  for(const o of ghosts){if(!o.bot){o.gx+=(o.x-o.gx)*.15;o.gy+=(o.y-o.gy)*.15;o.gh+=SAIL.wrap(o.h-o.gh)*.2}const tw=SAIL.wrap(W.dir(T)-o.gh);svBoat(c,X(o.gx),Y(o.gy),o.gh,o.hl||0,SAIL.boomOf(o.sh||.2),tw>=0?1:-1,1,0,o.c,.62,o.n,0,o.cap)}
- const ws=b.twa>=0?1:-1;svBoat(c,X(b.x),Y(b.y),b.h,b.heel,SAIL.boomOf(b.sheet),ws,b.eff,b.trimD,SV.col,1,'',b.w,b.cap);
+ const ws=b.twa>=0?1:-1;if(SV.want!=null&&!b.fin){const ax=Math.sin(SV.want),ay=-Math.cos(SV.want),x0=X(b.x),y0=Y(b.y),L2=86;c.strokeStyle='rgba(61,220,151,.95)';c.lineWidth=3;c.setLineDash([8,6]);c.beginPath();c.moveTo(x0+ax*18,y0+ay*18);c.lineTo(x0+ax*L2,y0+ay*L2);c.stroke();c.setLineDash([]);c.fillStyle='#3ddc97';c.beginPath();c.moveTo(x0+ax*(L2+12),y0+ay*(L2+12));c.lineTo(x0+ax*L2-ay*8,y0+ay*L2+ax*8);c.lineTo(x0+ax*L2+ay*8,y0+ay*L2-ax*8);c.fill()}
+ svBoat(c,X(b.x),Y(b.y),b.h,b.heel,SAIL.boomOf(b.sheet),ws,b.eff,b.trimD,SV.col,1,'',b.w,b.cap);
  /* ekran dışındaki hedef için ok */
  const tg=SAIL.target(b,C),tx=X(tg.x),ty=Y(tg.y);if(tx<18||tx>Wd-18||ty<18||ty>Hd-18){const ang=Math.atan2(ty-Hd/2,tx-Wd/2),ex=clamp(Wd/2+Math.cos(ang)*Wd,26,Wd-26),ey=clamp(Hd/2+Math.sin(ang)*Hd,26,Hd-26);c.save();c.translate(ex,ey);c.rotate(ang);c.fillStyle='#ffd166';c.beginPath();c.moveTo(12,0);c.lineTo(-8,-9);c.lineTo(-8,9);c.fill();c.restore();c.fillStyle='#fff';c.font="800 11px Nunito,sans-serif";c.fillText(Math.round(Math.hypot(tg.x-b.x,tg.y-b.y))+' m',ex-Math.cos(ang)*22,ey-Math.sin(ang)*22+4)}
  /* rüzgâr göstergesi */
@@ -1928,9 +1932,9 @@ function svBoat(c,x,y,h,heel,boom,ws,eff,trimD,col,alpha,name,cw,cap){const D=SA
  c.restore()}
 
 function bestTripPay(){let m=0;for(const b of S.boats)for(const tr of tripsOf(b))m=Math.max(m,tripPay(b,tr));return m}
-async function claimRaces(){if(!raceOk()||!S.races)return;const t=rNow();for(const h of Object.keys(S.races)){const hs=h[0]==='c'?+h.slice(1):Date.UTC(+h.slice(0,4),+h.slice(4,6)-1,+h.slice(6,8),+h.slice(8,10));if(t<hs+182000)continue;
-  try{if(RACE.h===h||SV&&SV.h===h){try{RACE.board=await Net.db.rpc('race_board',{hr:h});if(SV&&SV.h===h)SV.board=RACE.board}catch(e){}}const r=await Net.db.rpc('race_claim',{hr:h});delete S.races[h];mark();if(!r||r.err)continue;
-   let g=0,f=0,msg;if(r.fin){rstat().fin++;if(r.rank===1&&r.n>=2)rstat().win++}if(!r.fin){msg='Yarışı bitiremedin. Bir sonraki saat başında tekrar dene!';}else if(r.n<2){g=3;f=.2;msg='Rakip çıkmadı ama yarışı bitirdin.'}else{const k=r.rank;g=k===1?25:k===2?15:k===3?10:3;f=k===1?1:k===2?.6:k===3?.4:.2;msg=`Saatlik yarışta ${k}. oldun! (${r.n} kaptan)`}
+async function claimRaces(){if(!raceOk()||!S.races)return;const t=rNow();for(const h of Object.keys(S.races)){const hs=h[0]==='c'?+h.slice(1):Date.UTC(+h.slice(0,4),+h.slice(4,6)-1,+h.slice(6,8),+h.slice(8,10));if(t<hs+(h[0]==='c'?182000:3600e3+305000))continue;
+  try{const r=await Net.db.rpc('race_claim',{hr:h});delete S.races[h];mark();if(!r||r.err)continue;
+   let g=0,f=0,msg;if(r.fin){rstat().fin++;if(r.rank===1&&r.n>=2)rstat().win++}if(!r.fin){msg='Geçen saatin yarışını bitiremedin. Bu saat yine dene!';}else if(r.n<2){g=3;f=.2;msg='Rakip çıkmadı ama yarışı bitirdin.'}else{const k=r.rank;g=k===1?25:k===2?15:k===3?10:3;f=k===1?1:k===2?.6:k===3?.4:.2;msg=`Geçen saatin yelken yarışında ${k}. oldun! (${r.n} kaptan)`}
    const cash=Math.round(bestTripPay()*f/1000)*1000;S.gems+=g;S.cash+=cash;mark();hud();if(g||cash)floatTxt('+'+g+' 💎');toast(`🏁 ${msg}${g?` · ${g} elmas`:''}${cash?' + '+money(cash):''}`)}catch(e){}}}
 setInterval(()=>{try{raceTick()}catch(e){}},1000);
 setInterval(()=>{try{if(S&&!document.hidden){streakCheck()}}catch(e){}},20000);
@@ -1986,7 +1990,7 @@ setInterval(()=>{try{if(S&&!document.hidden)achCheck()}catch(e){}},15000);
 const OWNER_UID='3e6ac2a8-a060-42c8-b540-988b342ae8ed';const isOwner=()=>!!(Net&&Net.uid===OWNER_UID);
 async function ownerRace(){if(!isOwner())return;if(!online()||!Net.db||!Net.db.rpc)return toast('Çevrim içi olmalısın');try{const r=await Net.db.rpc('race_now_owner');await pollRace();toast(r.already?'Zaten açık bir yarış var':'Yarış açıldı! 1 dk sonra başlıyor');closeModal()}catch(e){toast('Yarış başlatılamadı')}}
 const BOTN=['Poyraz','Lodos','Yakamoz','Karayel','Mercan','Fırtına','Pupa','Orkinos'];
-function botRace(){if(!isOwner())return;closeModal();const t=Date.now();svOpen({mode:'bot',h:'bot',seed:'bot'+t,start:t+10000,end:t+160000,clock:()=>Date.now(),title:'Test yarışı 🤖',prize:'Test yarışı · sadece sen görüyorsun · ödül yok'})}
+function botRace(){if(!isOwner())return;closeModal();svOpen({mode:'bot',h:'bot',seed:'bot'+Date.now(),title:'Test yarışı 🤖',prize:'Test yarışı · sadece sen görüyorsun · ödül yok'})}
 /* ---------- UYUM: küfür filtresi, bildir/engelle, hesap silme, koşullar ---------- */
 const BAD_STEM=['orospu','orosbu','siktir','sikerim','sikeyim','sikis','sikim','sikik','sikiy','yarrak','yarag','pezevenk','kahpe','kaltak','ibne','gavat','yavsak','serefsiz','gerizekal','amcik','amina','aminak','amın','amcık','amq','amk','fuck','bitch','cunt','whore','nigg','motherf','asshole','pussy'];
 const BAD_EXACT=['aq','sik','göt','piç','oç','mk','sg','dick','shit','yarak'];
