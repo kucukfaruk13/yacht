@@ -159,7 +159,7 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 .skd.today{border-color:#f0a92b;background:#fff6dc;box-shadow:0 0 0 3px #f0a92b33}
 .skd.done{opacity:.6}.skd.done i{position:absolute;top:4px;right:6px;font-style:normal;color:#18a058;font-weight:900}
 .skd:last-child{grid-column:span 2}
-#fishBtn{position:absolute;left:10px;bottom:calc(env(safe-area-inset-bottom) + 132px);z-index:4;min-width:52px;height:52px;border-radius:16px;border:0;background:#18a8a0;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 14px rgba(0,40,60,.35);cursor:pointer;animation:fishp 1.6s ease-in-out infinite}
+#fishBtn{position:absolute;left:10px;bottom:calc(var(--sheetH,0px) + 14px);z-index:4;min-width:52px;height:52px;border-radius:16px;border:0;background:#18a8a0;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 14px rgba(0,40,60,.35);cursor:pointer;animation:fishp 1.6s ease-in-out infinite}
 #fishBtn[hidden]{display:none}
 #fishBtn b{font-size:14px;background:#fff;color:#0d6f69;border-radius:999px;padding:0 6px;margin-left:2px}
 @keyframes fishp{50%{transform:translateY(-3px)}}
@@ -252,6 +252,7 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 #hint{position:absolute;left:10px;right:150px;bottom:14px;z-index:3;background:#fff;border-radius:16px;padding:10px 10px 10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(0,30,50,.25);font-size:13.5px;max-width:460px}
 #hint span{flex:1}
 @media(max-width:520px){#hint{right:10px;bottom:76px}}
+.mrole{font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px;background:#e8eef2;color:#4a6070}.mrole.lider{background:#ffd166;color:#5a3d00}.mrole.yardimci{background:#cfe8ff;color:#0b4f8a}.mrole.kidemli{background:#d9f5e5;color:#11643b}
 #pickBar{position:absolute;left:10px;right:10px;top:66px;max-width:560px;background:var(--mint);color:#fff;border-radius:16px;padding:8px 8px 8px 14px;display:flex;align-items:center;gap:8px;z-index:4;font-weight:700;font-size:13.5px;box-shadow:0 6px 18px rgba(0,30,50,.25)}
 #pickBar span{flex:1}
 #pickBar .btn{min-height:38px;padding:0 12px;box-shadow:none}
