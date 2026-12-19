@@ -47,6 +47,7 @@ function step(b,W,t,dt){const w=W.at(b.x,b.y,t);b.tws=w.s;b.gust=w.g;
  const a=wrap(w.d-b.h),deg=Math.abs(a)/D,ws=a>=0?1:-1;b.twa=a;
  if(b.cap>0){b.cap-=dt;b.v*=Math.pow(.2,dt);b.heel+=(70-b.heel)*Math.min(1,dt*3);if(b.cap<=0){b.cap=0;b.heel=8;b.v=0}
   b.x+=Math.sin(b.h)*b.v*dt;b.y-=Math.cos(b.h)*b.v*dt;return b}
+ if(b.autoS!==false)b.sheet+=(sheetFor(bestBoom(deg))-b.sheet)*Math.min(1,dt*2.5);
  const boom=boomOf(b.sheet),best=bestBoom(deg),d=boom-best;
  const eff=d>0?Math.exp(-(d/30)*(d/30)):Math.exp(-(d/52)*(d/52));b.eff=eff;b.trimD=d;
  const load=d<0?1+(-d)/60:Math.exp(-(d/18)*(d/18));

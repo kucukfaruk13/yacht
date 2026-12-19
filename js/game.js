@@ -1814,7 +1814,7 @@ let SV=null;const SV_DUR=180;
 const svHash=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return Math.abs(h)};
 function svStartPos(W,i){const slot=i!=null?(i-2.5)*24:0,side=slot<=0?1:-1;return{x:slot,y:38,h:SAIL.wrap(W.dir(0)-side*45*SAIL.D)}}
 function svReset(){const W=SV.W,p=svStartPos(W,SV.mode==='bot'?3:null),b=SV.b;Object.assign(b,{x:p.x,y:p.y,h:p.h,v:2.5,heel:6,cap:0,leg:0,fin:0,finT:0,sheet:.06,rud:0});SV.trail=[];SV.adv={};SV.cam={x:b.x,y:b.y};SV.res=null;
- SV.bots.forEach((q,i)=>{const pp=svStartPos(W,i<3?i:i+1);Object.assign(q.b,{x:pp.x,y:pp.y,h:pp.h,v:2.5,leg:0,fin:0,finT:0,cap:0,sheet:.06});q.mem={ph:i*1.7}});const sl=$('#svSheet');if(sl)sl.value=6}
+ SV.bots.forEach((q,i)=>{const pp=svStartPos(W,i<3?i:i+1);Object.assign(q.b,{x:pp.x,y:pp.y,h:pp.h,v:2.5,leg:0,fin:0,finT:0,cap:0,sheet:.06});q.mem={ph:i*1.7}})}
 function svOpen(o){if(SV)svClose(true);const C=SAIL.makeCourse(o.seed),W=SAIL.makeWind(o.seed),b=SAIL.makeBoat(0,38);
  const top=S.boats.slice().sort((a,c)=>c.len-a.len)[0];
  SV=Object.assign({C,W,b,t:0,trail:[],cam:{x:0,y:38},keys:{},raf:0,last:0,hud:0,flash:null,phase:'ready',start:0,cdEnd:0,adv:{},col:(top&&/^#[0-9a-f]{6}$/i.test(top.color)&&top.color.toLowerCase()!=='#ffffff')?top.color:'#ff5d4f',bots:[],res:null},o);
@@ -1825,12 +1825,11 @@ function svMount(){let o=$('#raceOv');if(!o){o=document.createElement('div');o.i
  <div class="sv-stage" id="svStage"><canvas id="svCv" aria-label="Yarış parkuru"></canvas><div class="sv-coach" id="svCoach" aria-live="polite"></div><div class="sv-cd" id="svCd" hidden></div><div class="sv-res" id="svRes" hidden></div></div>
  <div class="sv-inst"><div><small>Hız</small><b id="svSpd">0</b></div><div><small>Süre</small><b id="svTime">0:00</b></div><div><small>En iyin</small><b id="svBest">–</b></div></div>
  <div class="sv-ctl"><button class="sv-rud" id="svL" aria-label="Sola dümen">◀</button><div class="sv-mid">
-  <label class="sv-sl"><span>⛵ Yelken <small>← çek · boşla →</small></span><input type="range" id="svSheet" min="0" max="100" step="1" aria-label="Yelken ayarı"></label>
-  <small class="sv-help">Yeşil oka dümen kır, yelken çubuğunu yeşilde tut</small></div>
+  <div class="sv-tip"><b>Yeşil oku takip et</b><small>◀ ▶ basılı tut, tekne döner. Yelken kendiliğinden ayarlanır.</small></div></div>
   <button class="sv-rud" id="svR" aria-label="Sağa dümen">▶</button></div><div class="rv-prize">${esc(SV.prize)}</div>`;
- const sh=$('#svSheet');sh.value=Math.round(SV.b.sheet*100);sh.addEventListener('input',()=>{SV.b.sheet=sh.value/100});
+ 
  for(const id of['svL','svR']){const el=$('#'+id),on=e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(x){}SV.keys[id]=1;el.classList.add('on')},off=()=>{SV.keys[id]=0;el.classList.remove('on')};el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);el.addEventListener('contextmenu',e=>e.preventDefault())}
- if(!SV.kd){SV.kd=e=>{if(!SV)return;const k=e.key,down=e.type==='keydown';if(k==='ArrowLeft'||k==='a'||k==='A')SV.keys.kl=down?1:0;else if(k==='ArrowRight'||k==='d'||k==='D')SV.keys.kr=down?1:0;else if(down&&(k==='ArrowUp'||k==='ArrowDown')){SV.b.sheet=clamp(SV.b.sheet+(k==='ArrowUp'?-.04:.04),0,1);const s2=$('#svSheet');if(s2)s2.value=Math.round(SV.b.sheet*100)}else if(down&&(k===' '||k==='Enter')&&(SV.phase==='ready'||SV.phase==='done')){svGo()}else return;e.preventDefault()};addEventListener('keydown',SV.kd);addEventListener('keyup',SV.kd)}
+ if(!SV.kd){SV.kd=e=>{if(!SV)return;const k=e.key,down=e.type==='keydown';if(k==='ArrowLeft'||k==='a'||k==='A')SV.keys.kl=down?1:0;else if(k==='ArrowRight'||k==='d'||k==='D')SV.keys.kr=down?1:0;else if(down&&(k===' '||k==='Enter')&&(SV.phase==='ready'||SV.phase==='done')){svGo()}else return;e.preventDefault()};addEventListener('keydown',SV.kd);addEventListener('keyup',SV.kd)}
  SV.last=0;cancelAnimationFrame(SV.raf);SV.raf=requestAnimationFrame(svLoop);svPanel(true)}
 function svClose(drop){if(!SV)return;cancelAnimationFrame(SV.raf);SV.raf=0;SV.keys={};const o=$('#raceOv');if(o)o.remove();if(drop||SV.mode==='bot'||SV.phase==='run'||SV.phase==='cd'){if(SV.phase==='run'||SV.phase==='cd'){SV.phase='ready';svReset()}if(drop||SV.mode==='bot'){if(SV.kd){removeEventListener('keydown',SV.kd);removeEventListener('keyup',SV.kd)}SV=null}}}
 function svGo(){if(!SV)return;if(SV.mode==='tt'){const w=rWin(rNow());if(w.h!==SV.h){toast('Yeni saat başladı, yarış yenilendi');svClose(true);openRace();return}}svReset();SV.phase='cd';SV.cdEnd=Date.now()+3000;svPanel(true)}
@@ -1861,7 +1860,7 @@ function svPanel(force){const box=$('#svRes');if(!box||!SV)return;const ph=SV.ph
  if(SV.mode==='bot'){const L=[{n:S.nick+' (sen)',ft:SV.b.finT,me:1},...SV.bots.map(q=>({n:q.n,ft:q.b.finT}))].sort((a,c)=>(a.ft||1e9)-(c.ft||1e9));
   h=`<h3>🏁 Test yarışı</h3>${L.map((x,i)=>`<div class="rv-res${x.me?' me':''}"><b>${x.ft?i+1+'.':'—'}</b> ${esc(x.n)}<small>${x.ft?svTime(x.ft):'bitiremedi'}</small></div>`).join('')}<button class="btn gold wide" data-a="svgo" style="margin-top:10px">Tekrar dene</button>`}
  else if(ph==='ready'){h=`<h3>⛵ Saatlik yelken yarışı</h3><p class="sv-lead">Saatin bitmesine <b>${left} dk</b> var. İstediğin kadar dene, <b>en iyi süren</b> sayılır. Saat sonunda en hızlılar ödül alır; süre eşitse <b>önce yapan</b> önde.</p>
-  <div class="sv-how"><div><b>◀ ▶</b><span>Dümen: <b>yeşil oka</b> doğru dön</span></div><div><b>⛵</b><span>Yelken çubuğunu <b>yeşil alanda</b> tut</span></div><div><b>🎯</b><span>Şamandırayı dön, bitiş çizgisine gel</span></div></div>
+  <div class="sv-how"><div><b>◀ ▶</b><span>Basılı tut, tekne döner. <b>Yeşil oku</b> takip et</span></div><div><b>↗↖</b><span>Rüzgâra tam karşı gidilmez; ok seni <b>zikzakla</b> götürür</span></div><div><b>💨</b><span>Denizdeki <b>koyu alanlar</b> sert rüzgâr: içinden geç, hızlan</span></div><div><b>🎯</b><span>Şamandırayı dön, bitiş çizgisine gel</span></div></div>
   <button class="btn gold wide big" data-a="svgo">▶ Başla</button>${svBoardHtml()}`}
  else{const r=SV.res||{};h=`<h3>${r.dnf?'⏱ Süre doldu':'🏁 Bitirdin!'}</h3>`+(r.dnf?'<p class="sv-lead">Parkuru 3 dakikada bitiremedin. Yeşil oku takip et, tekrar dene!</p>':`<div class="sv-big">${svTime(r.t||0)}</div>`+(r.err?`<p class="sv-lead">${r.err==='fast'?'Süre geçersiz sayıldı.':'Süre kaydedilemedi, bağlantını kontrol et.'}</p>`:r.best?`<p class="sv-lead">${r.imp?'🎉 <b>Yeni rekorun!</b> ':'En iyin: <b>'+svTime(r.best)+'</b> · '}Şu an <b>${r.rank}.</b> sıradasın (${r.n} kaptan).${r.rank<=3?' Saat sonuna kadar yerini koru!':''}</p>`:''))+
   `<div class="row2" style="margin-top:6px"><button class="btn gold" data-a="svgo">↻ Tekrar dene</button><button class="btn alt" data-a="raceclose">Kapat</button></div>${svBoardHtml()}`}
@@ -1870,13 +1869,11 @@ function svHud(){const b=SV.b,T=SV.t;const kn=b.v/(SAIL.SPEED*.5144);$('#svSpd')
  $('#svTime').textContent=SV.phase==='run'?svTime(T):SV.phase==='done'&&b.finT?svTime(b.finT):'0:00';
  const B=SV.board||RACE.board;$('#svBest').textContent=SV.mode==='bot'?'—':B&&B.my?svTime(B.my/1000):'–';
  const ck=$('#svClock');if(ck)ck.textContent=SV.mode==='tt'?Math.max(0,Math.ceil((rWin(rNow()).end-rNow())/60000))+' dk kaldı':'';
- const deg=Math.abs(b.twa)/SAIL.D,sb=SAIL.sheetFor(SAIL.bestBoom(deg)),sl=$('#svSheet');if(sl){sl.style.setProperty('--a',clamp((sb-.09)*100,0,100)+'%');sl.style.setProperty('--b',clamp((sb+.08)*100,0,100)+'%')}
+ 
  let tip='';if(SV.phase==='run'){const tg=SAIL.target(b,SV.C),dist=Math.round(Math.hypot(tg.x-b.x,tg.y-b.y)),ad=SAIL.advise(b,SV.W,SV.C,T,SV.adv),err=SAIL.wrap(ad.want-b.h)/SAIL.D;SV.want=ad.want;
   if(SV.flash&&Date.now()<SV.flash.until)tip=SV.flash.t;
   else if(b.inIrons)tip='Rüzgâra tam karşı gidemezsin! '+(err>0?'▶ Sağa':'◀ Sola')+' dön, yeşil oku takip et';
   else if(Math.abs(err)>25)tip=(err>0?'▶ Sağa':'◀ Sola')+' dön: yeşil ok en hızlı yolu gösteriyor'+(ad.zig?' (zikzak)':'');
-  else if(b.trimD>10)tip='Yelken boşta çırpınıyor: çubuğu SOLA çek';
-  else if(b.trimD<-18)tip='Yelken çok gergin: çubuğu SAĞA bırak';
   else if(b.gust>1.5)tip='💨 Rüzgâr sertleşti, hızlanıyorsun!';
   else tip=`🎯 ${tg.name} · ${dist} m`}
  else SV.want=null;
@@ -1904,7 +1901,7 @@ function svDraw(){const cv=$('#svCv');if(!cv)return;const r=cv.getBoundingClient
  /* iz */
  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();SV.trail.forEach((p,i)=>{i?c.lineTo(X(p.x),Y(p.y)):c.moveTo(X(p.x),Y(p.y))});c.lineTo(X(b.x),Y(b.y));c.stroke();
  /* rakipler */
- const ghosts=SV.mode==='tt'?Object.values(RACE.others).filter(x=>Date.now()-x.t<4000):SV.bots.map(q=>({n:q.n,gx:q.b.x,gy:q.b.y,gh:q.b.h,x:q.b.x,y:q.b.y,h:q.b.h,c:q.col,hl:q.b.heel,sh:q.b.sheet,twa:q.b.twa,cap:q.b.cap,bot:1}));
+ const ghosts=SV.mode==='tt'?Object.values(RACE.others).filter(x=>Date.now()-x.t<4000):SV.bots.filter(q=>!q.b.fin).map(q=>({n:q.n,gx:q.b.x,gy:q.b.y,gh:q.b.h,x:q.b.x,y:q.b.y,h:q.b.h,c:q.col,hl:q.b.heel,sh:q.b.sheet,twa:q.b.twa,cap:q.b.cap,bot:1}));
  for(const o of ghosts){if(!o.bot){o.gx+=(o.x-o.gx)*.15;o.gy+=(o.y-o.gy)*.15;o.gh+=SAIL.wrap(o.h-o.gh)*.2}const tw=SAIL.wrap(W.dir(T)-o.gh);svBoat(c,X(o.gx),Y(o.gy),o.gh,o.hl||0,SAIL.boomOf(o.sh||.2),tw>=0?1:-1,1,0,o.c,.62,o.n,0,o.cap)}
  const ws=b.twa>=0?1:-1;if(SV.want!=null&&!b.fin){const ax=Math.sin(SV.want),ay=-Math.cos(SV.want),x0=X(b.x),y0=Y(b.y),L2=86;c.strokeStyle='rgba(61,220,151,.95)';c.lineWidth=3;c.setLineDash([8,6]);c.beginPath();c.moveTo(x0+ax*18,y0+ay*18);c.lineTo(x0+ax*L2,y0+ay*L2);c.stroke();c.setLineDash([]);c.fillStyle='#3ddc97';c.beginPath();c.moveTo(x0+ax*(L2+12),y0+ay*(L2+12));c.lineTo(x0+ax*L2-ay*8,y0+ay*L2+ax*8);c.lineTo(x0+ax*L2+ay*8,y0+ay*L2-ax*8);c.fill()}
  svBoat(c,X(b.x),Y(b.y),b.h,b.heel,SAIL.boomOf(b.sheet),ws,b.eff,b.trimD,SV.col,1,'',b.w,b.cap);
