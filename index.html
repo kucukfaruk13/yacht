@@ -163,6 +163,11 @@ button,a,input,select,textarea,label{touch-action:manipulation}
 #fishBtn[hidden]{display:none}
 #fishBtn b{font-size:14px;background:#fff;color:#0d6f69;border-radius:999px;padding:0 6px;margin-left:2px}
 @keyframes fishp{50%{transform:translateY(-3px)}}
+#goalBtn{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 66px);z-index:4;max-width:min(78vw,340px);display:flex;align-items:center;gap:6px;border:0;border-radius:14px;background:rgba(6,40,70,.82);color:#fff;font:800 13px/1.2 Nunito,system-ui,sans-serif;padding:8px 12px;min-height:40px;box-shadow:0 4px 14px rgba(0,20,40,.3);cursor:pointer;text-align:left;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#goalBtn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#goalBtn small{margin-left:auto;padding-left:6px;opacity:.8;font-weight:800;white-space:nowrap}
+#goalBtn.done{background:linear-gradient(90deg,#ffc94a,#ff9f2e);color:#3a2400;animation:gpulse 1.4s ease-in-out infinite}@keyframes gpulse{50%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){#goalBtn.done{animation:none}}
+.gbar{display:block;height:10px;border-radius:6px;background:rgba(0,0,0,.08);overflow:hidden;margin-bottom:4px}.gbar>em{display:block;height:100%;background:linear-gradient(90deg,#2bb3a3,#3ddc97);border-radius:6px}
 #raceBar{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 124px);z-index:5;border:0;border-radius:999px;background:linear-gradient(90deg,#ff7a3c,#ff4f6d);color:#fff;font-weight:900;font-size:14px;padding:10px 16px;min-height:44px;box-shadow:0 4px 14px rgba(120,20,30,.35);cursor:pointer;white-space:nowrap}
 #raceBar[hidden]{display:none}
 #raceOv{position:fixed;inset:0;z-index:60;background:linear-gradient(180deg,#0b4f7a,#0a2e4a);color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 14px);overscroll-behavior:contain}
@@ -305,7 +310,7 @@ button,a,input,select,textarea,label{touch-action:manipulation}
   <button id="findBtn" aria-label="Teknelerim"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Teknelerim</button>
   <div id="hint" hidden></div>
   <div id="pickBar" hidden><span id="pickTxt"></span><button class="btn alt" data-a="pickauto">Otomatik</button><button class="btn alt" data-a="pickcancel">İptal</button></div>
-  <button id="raceBar" data-a="race" hidden></button><button id="fishBtn" data-a="fishnext" aria-label="Balık tut" hidden></button>
+  <button id="goalBtn" data-a="goal" hidden></button><button id="raceBar" data-a="race" hidden></button><button id="fishBtn" data-a="fishnext" aria-label="Balık tut" hidden></button>
 <div id="toasts" aria-live="polite"></div>
   <section id="sheet" class="sheet" aria-label="Panel">
    <button class="grab" id="grab" aria-label="Paneli büyüt veya küçült"></button>
@@ -511,6 +516,17 @@ claude-share{flex:none}
 @keyframes fade{to{opacity:.96}}
 .spl-tag{position:absolute;left:0;right:0;text-align:center;top:calc((100vh - 100.4vw)*.42 + 100.4vw*.355);font:800 7.4vw/1 'Baloo 2',Nunito,system-ui,sans-serif;color:#ffd166;letter-spacing:.02em;opacity:0;animation:fade .7s .5s forwards;text-shadow:0 3px 12px rgba(0,30,70,.55),0 1px 0 #b26b00;z-index:1;pointer-events:none}@media(min-aspect-ratio:1214/1088){.spl-tag{top:35.5vh;font-size:6.6vh}}
 .spl-meta{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;font-weight:800;font-size:12.5px;margin-top:12px;opacity:0;animation:fade .7s 1.15s forwards;text-shadow:0 2px 8px rgba(0,20,40,.7)}
+.spl-sea{position:absolute;left:0;right:0;bottom:0;height:42%;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent,#000 30%);mask-image:linear-gradient(180deg,transparent,#000 30%)}
+.spl-sea i{position:absolute;inset:-20% -50%;background-image:radial-gradient(1.6px 1.2px at 20% 30%,rgba(255,255,255,.85),transparent 70%),radial-gradient(1.2px 1px at 70% 60%,rgba(255,255,255,.7),transparent 70%),radial-gradient(2px 1.2px at 45% 80%,rgba(255,255,255,.6),transparent 70%),radial-gradient(1.4px 1px at 85% 15%,rgba(255,255,255,.75),transparent 70%);background-size:120px 70px;animation:splSea 14s linear infinite;opacity:.55}
+.spl-sea i+i{background-size:190px 110px;animation-duration:22s;animation-direction:reverse;opacity:.4}
+@keyframes splSea{to{transform:translateX(120px)}}
+.spl-chips{display:flex;gap:5px;flex-wrap:nowrap;justify-content:center;margin-bottom:4px}
+.spl-chips span{background:rgba(0,40,80,.38);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:5px 9px;font-weight:800;font-size:11.5px;white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-shadow:0 1px 4px rgba(0,20,40,.4)}
+.spl-chips b{color:#ffd166}
+#playBtn{position:relative;overflow:hidden}#playBtn:not([disabled])::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:splShine 2.8s ease-in-out 1.8s infinite}
+@keyframes splShine{0%{left:-60%}55%,100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.spl-sea i,#playBtn::after{animation:none!important}}
+@media (max-height:720px),(max-width:350px){.spl-chips{display:none}}
 .spl-foot{grid-row:3;align-self:end;display:grid;justify-items:center;gap:10px;opacity:0;animation:fade .6s 1.4s forwards}
 .spl-foot .btn{min-width:230px;min-height:56px;font-size:18px;border-radius:18px}
 .spl-top{grid-row:1}
@@ -520,6 +536,7 @@ claude-share{flex:none}
 <div id="splash">
  <div class="spl-set"><button id="sndBtn" aria-label="Ses"></button><button id="langBtn" aria-label="Language">EN</button></div>
  <canvas id="splCv"></canvas>
+ <div class="spl-sea" aria-hidden="true"><i></i><i></i></div>
  <div class="spl-tag">Yatların Katların!</div>
  <div class="spl-ui">
   <div class="spl-top">
@@ -527,7 +544,7 @@ claude-share{flex:none}
    <p class="spl-sub">Türkiye kıyıları · tekne imparatorluğunu kur</p>
    <div class="spl-meta"><span><b>56</b>gerçek marina</span><span><b id="capT">—</b>iskele yeri</span><span><b>Canlı</b>sohbet ve sıralama</span></div>
   </div>
-  <div class="spl-foot"><button class="btn gold" id="playBtn" data-a="play" disabled>Limana bağlanılıyor…</button><span id="splashSt" translate="no">Çevrim içi dünyaya bağlanılıyor</span></div>
+  <div class="spl-foot"><div class="spl-chips"><span>🗺️ <b>56</b> gerçek marina</span><span>⛵ Saatlik yarış</span><span>🎣 <b>50</b> balık türü</span></div><button class="btn gold" id="playBtn" data-a="play" disabled>Limana bağlanılıyor…</button><span id="splashSt" translate="no">Çevrim içi dünyaya bağlanılıyor</span></div>
  </div>
 </div>
 <div id="modal" class="modal" hidden><div id="modalBox"></div></div>

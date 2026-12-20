@@ -134,7 +134,8 @@ const needHeli=b=>(b.amen||[]).includes('helipad')&&!(b.heli&&HELI[b.heli]);
 const tl=k=>(S&&S.tech&&S.tech[k])||0;
 const tUp=k=>1+TECH[k].v*tl(k),tDn=k=>1-TECH[k].v*tl(k);
 const dockMax=()=>DOCK[(S&&S.dock)||0].len;
-function sizeK(p){return p<=1.5e7?1:Math.pow(p/1.5e7,-.52)}
+/* Her yatırılan lira aynı oranda kazandırır: büyük tekne küçük tekneden daha az kârlı olmasın (oyuncu geri bildirimi) */
+function sizeK(p){return 1}
 const staffOn=(b,s)=>{const r=STAFF[s].req;return!r||r.some(a=>b.amen.includes(a))};
 const staffFits=(b,s)=>{const st=STAFF[s];if(!st||(st.not||[]).includes(b.kind))return false;if(!st.req)return true;if(!AMEN_KINDS.has(b.kind))return false;return st.req.some(a=>amenOk(b.kind,a)&&AMEN[a].min<=b.len)};
 const condOf=b=>b.cond==null?100:clamp(b.cond,0,100);
@@ -886,7 +887,7 @@ function orderN(kind){return S.boats.filter(b=>b.kind===kind).length+S.prod.filt
 function orderPrice(d){return Math.round(designPrice(d)*Math.pow(1.3,orderN(d.kind))/1000)*1000}
 function build(){fixDesign();{const di=$('#dname');if(di)D.name=di.value}if(!(D.name||'').trim()){toast('Yatına bir isim ver');const di=$('#dname');if(di){di.focus();di.scrollIntoView({block:'center',behavior:'smooth'})}return}if(S.prod.filter(p=>!p.done).length>=2)return toast('Tersanede 2 kızak dolu; önce birini teslim al');const price=orderPrice(D),sec=prodTime(D);if(!spend(price,'yeni yat'))return;const b=designBoat();b.id=bid();b.name=D.name.trim()||pick(Math.random,BOAT_NAMES);b.paid=price;b.home=S.home;b.loc=null;b.trip=null;b.pm=1;S.prod.push({id:'p'+b.id,boat:b,start:now(),end:now()+sec*1000,price});D.name='';YT='uretim';mark();refreshSheet();toast(`${b.name} kızağa kondu · ${dl(sec)} sonra hazır`)}
 function speed(pid){const p=S.prod.find(x=>x.id===pid);if(!p)return;const g=Math.max(1,Math.ceil((p.end-now())/45000));if(S.gems<g)return gemShort(g);S.gems-=g;p.end=now();mark();refreshSheet()}
-function deliver(pid){const p=S.prod.find(x=>x.id===pid);if(!p||now()<p.end)return;S.prod=S.prod.filter(x=>x!==p);const b=p.boat;b.home=V.mode==='marina'?V.mid:S.home;S.boats.push(b);mark();toast(`${b.name} denize indirildi!`);floatTxt('★ '+b.name);openBoat(b.id,'genel')}
+function deliver(pid){const p=S.prod.find(x=>x.id===pid);if(!p||now()<p.end)return;S.prod=S.prod.filter(x=>x!==p);const b=p.boat;b.home=V.mode==='marina'?V.mid:S.home;S.boats.push(b);S.built=(S.built||0)+1;mark();toast(`${b.name} denize indirildi!`);floatTxt('★ '+b.name);openBoat(b.id,'genel')}
 function availShares(mid,zid){const z=bizOf(mid,zid);if(!z||z.empty)return 0;const key=mid+'|'+zid,mine=S.shares[key]||0;let others=0;for(const d of(Net.shares[mid]||[]))if(d.biz===zid&&d.uid!==Net.uid)others+=d.n||0;return Math.max(0,100-(z.npc||0)-others-mine)}
 function buyShares(mid,zid,n){const z=bizOf(mid,zid);if(!z||z.empty)return;const f=totalFame();if(f<SHARE_FAME)return toast(`Hisse almak için ${SHARE_FAME} ün puanı gerekir (şu an ${f}). Önce tekneni geliştir.`);n=Math.min(n,availShares(mid,zid));if(n<=0)return toast('Satışta hisse kalmadı');const c=Math.round(n*z.price);if(!spend(c,'hisse'))return;const k=mid+'|'+zid;S.shares[k]=(S.shares[k]||0)+n;task('share');writeShare(mid,zid);mark();refreshSheet();toast(`${z.name}: ${n} hisse alındı`)}
 function sellShares(mid,zid,n){const z=bizOf(mid,zid),k=mid+'|'+zid;if(!z||!S.shares[k])return;const lot=z.built&&S.lots[k];n=Math.min(n,S.shares[k]-(lot?60:0));if(n<=0)return toast('Kurucu payını (60 hisse) satamazsın');if(!sellShares.ok){confirmBox(`${n} hisse ${money(Math.round(n*z.price*.97))} karşılığında satılsın mı?`,'Sat',()=>{sellShares.ok=1;try{sellShares(mid,zid,n)}finally{sellShares.ok=0}});return}S.shares[k]-=n;S.cash+=Math.round(n*z.price*.97);writeShare(mid,zid);mark();refreshSheet()}
@@ -1245,7 +1246,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   case'collect':collect(d.b);break;
   case'collectAll':collectAll();break;
   case'rush':rush(d.b);break;
-  case'fish':openFish(d.b);break;case'botrace':botRace();break;case'ownrace':ownerRace();break;case'achc':claimAch(d.id);break;case'fsell':sellFish(d.f);break;case'chestc':claimChest(d.t);break;case'ach':closeModal();openSheet(sAch,[],{push:!!topSheet()});break;case'fishpull':fishDown();break;case'fbsel':{S.fbait=d.k||'';mark();const bb=$('#fgBait');if(bb)bb.innerHTML=baitChips();break}case'frod':buyRod();break;case'fbbuy':buyBait(d.k);break;case'fdone':if(d.f)flyFish(d.f);closeModal();break;case'bigc':claimBig();break;case'album':closeModal();openSheet(sFish,[],{push:!!topSheet()});break;case'streak':openStreak();break;case'streakclaim':claimStreak();break;case'race':closeModal();openRace();break;case'raceclose':{RACE.open=false;svClose(false);break}case'svgo':svGo();break;case'fishnext':{const fb=fishBoats()[0];if(fb)openFish(fb.id);break}
+  case'fish':openFish(d.b);break;case'botrace':botRace();break;case'ownrace':ownerRace();break;case'achc':claimAch(d.id);break;case'fsell':sellFish(d.f);break;case'chestc':claimChest(d.t);break;case'ach':closeModal();openSheet(sAch,[],{push:!!topSheet()});break;case'fishpull':fishDown();break;case'fbsel':{S.fbait=d.k||'';mark();const bb=$('#fgBait');if(bb)bb.innerHTML=baitChips();break}case'frod':buyRod();break;case'fbbuy':buyBait(d.k);break;case'fdone':if(d.f)flyFish(d.f);closeModal();break;case'bigc':claimBig();break;case'album':closeModal();openSheet(sFish,[],{push:!!topSheet()});break;case'streak':openStreak();break;case'streakclaim':claimStreak();break;case'race':closeModal();openRace();break;case'raceclose':{RACE.open=false;svClose(false);break}case'svgo':svGo();break;case'goal':goalOpen();break;case'goalclaim':goalClaim();break;case'goalgo':goalGo();break;case'fishnext':{const fb=fishBoats()[0];if(fb)openFish(fb.id);break}
   case'moor':startMoor(d.b);break;
   case'pickin':pickIn(d.b,d.m);break;
   case'moorgo':moorGo(d.b,d.m);break;
@@ -1355,7 +1356,7 @@ let autoT=0;function tick(){if(!S)return;if(now()-autoT>3000){autoT=now();try{au
  if(dt>0){if(dt>30){const cap=Math.min(dt,offCap()),inc=Math.max(0,offlineInc(cap));S.cash+=inc;S.stats.earned+=inc;if(dt>600&&$('#modal').hidden&&!topSheet()){const rd=S.boats.filter(b=>b.trip&&t>=b.trip.end).length;if(inc>1||rd)setTimeout(()=>welcomeBack(inc,rd,cap),50)}else if(inc>0&&dt>90)toast(`Sen yokken ${money(inc)} kazandın`)}else{const inc=totalIpm()/60*dt;S.cash+=inc;if(inc>0)S.stats.earned+=inc}}
  for(const b of S.boats)if(b.trip&&!b.trip.n&&t>=b.trip.end){b.trip.n=1;toast(`${b.name} döndü · ${money(b.trip.reward)} toplanmayı bekliyor`);dirty=true;showHint()}
  for(const p of S.prod)if(!p.n&&t>=p.end){p.n=1;toast(`${p.boat.name} tersaneden çıktı! Teslim al.`)}
- hud();liveSheet();liveFind();if(t-lastPeriodic>30000){lastPeriodic=t;saveLocal();if(online()&&now()-(S.hb||0)>6*3600e3){S.hb=now();for(const b of S.boats)if(b.loc)syncSlot(b)}if(online()&&(!Net.frT||now()-Net.frT>45000))frPoll();if(online()){if(t-Net.lastSave>29000)saveServer();const w=wealth();if(t-Net.lastPub>55000&&Math.abs(w-Net.pubW)>Math.max(1000,Net.pubW*.004))publish()}}}
+ hud();liveSheet();liveFind();goalTick();if(t-lastPeriodic>30000){lastPeriodic=t;saveLocal();if(online()&&now()-(S.hb||0)>6*3600e3){S.hb=now();for(const b of S.boats)if(b.loc)syncSlot(b)}if(online()&&(!Net.frT||now()-Net.frT>45000))frPoll();if(online()){if(t-Net.lastSave>29000)saveServer();const w=wealth();if(t-Net.lastPub>55000&&Math.abs(w-Net.pubW)>Math.max(1000,Net.pubW*.004))publish()}}}
 function offCap(){const base=vipOn()?12:6,ext=(S&&S.offh>now())?(S.offv||12):0;return Math.max(base,ext)*3600}
 function offlineInc(sec){let p=shareIpm()*fameMul(),n=0;for(const b of S.boats){if(b.loc){if(!b.trip){p+=boatPos(b,1);n+=salOf(b)}else{const away=Math.max(0,Math.min(sec,(b.trip.end-(now()-sec*1000))/1000)),f=1-away/sec;p+=boatPos(b,1)*f;n+=salOf(b)*f}}}let bs=0;if(S.boost>now()-sec*1000){bs=Math.min(sec,(S.boost-(now()-sec*1000))/1000)}return(p*(sec+bs)-n*sec)/60}
 /* ================= DENİZ OLAYLARI (oyunda beklerken) ================= */
@@ -1849,7 +1850,7 @@ function svLoop(ts){if(!SV)return;SV.raf=requestAnimationFrame(svLoop);const dt=
  svDraw();if(ts-SV.hud>110){SV.hud=ts;svHud()}}
 function svFlash(t){if(SV)SV.flash={t,until:Date.now()+2800}}
 async function svFinish(T){const b=SV.b;b.finT=T;SV.phase='done';SV.res={t:T};svFlash('Bitirdin!');svPanel(true);
- if(SV.mode==='tt'){try{const r=await Net.db.rpc('race_finish',{hr:SV.h});if(!SV)return;if(r&&r.ms){SV.res={t:r.ms/1000,best:r.best/1000,imp:r.improved,rank:r.rank,n:r.n};if(r.improved)rstatBest(r.best)}else SV.res={t:T,err:r&&r.err||'x'}}catch(e){if(SV)SV.res={t:T,err:'net'}}loadRaceBoard();svPanel(true)}
+ if(SV.mode==='tt'){try{const r=await Net.db.rpc('race_finish',{hr:SV.h});if(!SV)return;if(r&&r.ms){S.rdone=(S.rdone||0)+1;mark();SV.res={t:r.ms/1000,best:r.best/1000,imp:r.improved,rank:r.rank,n:r.n};if(r.improved)rstatBest(r.best)}else SV.res={t:T,err:r&&r.err||'x'}}catch(e){if(SV)SV.res={t:T,err:'net'}}loadRaceBoard();svPanel(true)}
  else svPanel(true)}
 function rstatBest(){}
 const svTime=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=s-m*60;return m+':'+(r<10?'0':'')+r.toFixed(1).replace('.',',')};
@@ -1943,6 +1944,41 @@ function rstat(){S.rstat=S.rstat||{fin:0,win:0};return S.rstat}
 function fishExtras(){S.fish=S.fish||{};let n=0,v=0;for(const f of FISH){const k=S.fish[f.id]||0;if(k>1){n+=k-1;v+=(k-1)*FISH_PRICE[f.r]}}return{n,v}}
 function sellFish(id){S.fish=S.fish||{};const ids=id?[id]:FISH.map(f=>f.id);let n=0,v=0;for(const i of ids){const f=FISH_BY[i],k=S.fish[i]||0;if(!f||k<2)continue;n+=k-1;v+=(k-1)*FISH_PRICE[f.r];S.fish[i]=1}
  if(!n)return toast('Satılacak fazla balık yok. Albüm için her türden 1 tane saklanır.');S.cash+=v;S.stats.earned+=v;fstat().sold+=n;mark();hud();floatTxt('+'+money(v));toast(`Balıkçıya ${n} balık sattın · ${money(v)}`);refreshSheet()}
+/* ---- Sıradaki hedef: öğreticiden sonra oyuncuyu adım adım ilerleten görev zinciri ---- */
+const GOALS=[
+ {t:'3 sefer yap',d:'Teknelerim › teknen › Sefer. Kısa seferler hızlı para getirir.',c:()=>S.stats.trips,n:3,g:1,go:'boats'},
+ {t:'Av ekipmanını 2. seviyeye çıkar',d:'Teknene dokun, Genel sekmesinde Av ekipmanı. Her seviye sefer kazancını %8 artırır.',c:()=>Math.max(0,...S.boats.map(b=>(b.up&&b.up.gear)||0)),n:2,g:1,go:'boat0'},
+ {t:'İlk balığını tut',d:'Teknen seferdeyken haritanın sol altındaki 🎣 olta tuşuna bas.',c:()=>fstat().total,n:1,g:2,go:'fish'},
+ {t:'İkinci tekneni al',d:'Tersane › Hazır yatlar. Her tekne sen yokken de kazanır.',c:()=>S.boats.length,n:2,g:3,go:'yard'},
+ {t:'Bir teknene personel al',d:'Teknene dokun › Personel. Personel geliri ve ünü artırır.',c:()=>S.boats.reduce((a,b)=>a+(b.staff||[]).length,0),n:1,g:1,go:'boat0'},
+ {t:'Servetini ₺5 Mn yap',d:'Seferlere devam et, kazancını teknelerine yatır.',c:()=>wealth(),n:5e6,g:2,go:'boats'},
+ {t:'Bir arkadaş ekle',d:'Menü › Arkadaş ekle. Kodunu arkadaşına gönder, onun kodunu yaz.',c:()=>(S.fr||[]).length,n:1,g:3,go:'frcode'},
+ {t:'Saatlik yelken yarışını bitir',d:'Saat içinde istediğin zaman gir. Yeşil oku takip et, en hızlılar elmas kazanır.',c:()=>S.rdone||0,n:1,g:2,go:'race'},
+ {t:'Albüme 10 balık türü ekle',d:'Farklı bölgelerde balık tut. Her bölgenin kendi balıkları var.',c:()=>Object.keys(S.fish||{}).length,n:10,g:2,go:'album'},
+ {t:'Bir kulübe katıl ya da kur',d:'Sosyal › Kulüp. Kulüpte sohbet, haftalık sandık ve en büyük balık yarışı var.',c:()=>S.club?1:0,n:1,g:2,go:'club'},
+ {t:'Servetini ₺25 Mn yap',d:'Daha büyük ve kârlı tekneler al. Büyük tekneler lüks marinalarda daha çok kazanır.',c:()=>wealth(),n:2.5e7,g:3,go:'yard'},
+ {t:'Lüks marinaya tekne bağla',d:'Haritada mor (lüks) ya da kırmızı (ultra lüks) marinalarda yer kirala. Gelir çarpanı çok daha yüksek.',c:()=>S.boats.some(b=>b.loc&&MARINA[b.loc.mid]&&MARINA[b.loc.mid].tier>=4)?1:0,n:1,g:3,go:'map'},
+ {t:'Tersanede kendi yatını üret',d:'Tersane › Tasarla. Boyunu, rengini ve aktivitelerini sen seç.',c:()=>S.built||0,n:1,g:3,go:'design'},
+ {t:'Bir tesisten hisse al',d:'Marinaya gir, bir dükkâna ya da restorana dokun. Hisseler her dakika temettü öder.',c:()=>Object.values(S.shares||{}).reduce((a,n)=>a+(+n||0),0),n:1,g:2,go:'map'},
+ {t:'Servetini ₺100 Mn yap',d:'Filonu büyüt, aktiviteler ekle, ününü artır.',c:()=>wealth(),n:1e8,g:3,go:'yard'},
+ {t:'Süper yat sahibi ol',d:'Tersane › Tasarla › Süper yat. Denizlerin en büyüğü!',c:()=>S.boats.some(b=>b.kind==='superyat')?1:0,n:1,g:5,go:'design'},
+ {t:'Servetini ₺1 Mr yap',d:'Milyarderler kulübüne hoş geldin.',c:()=>wealth(),n:1e9,g:5,go:'boats'}];
+const goalCur=()=>S&&S.tutG>=99?GOALS[S.goal||0]:null;
+const goalVal=g=>{try{return Math.max(0,+g.c()||0)}catch(e){return 0}};
+const goalDone=g=>!!g&&goalVal(g)>=g.n;
+const goalCash=()=>Math.round(Math.max(10000,Math.min(5e8,totalIpm()*15))/1000)*1000;
+const fmtN=(v,n)=>n>=1e6?money(Math.min(v,n))+' / '+money(n):Math.min(Math.floor(v),n)+'/'+n;
+function goalTick(){const el=$('#goalBtn');if(!el)return;const g=goalCur();if(!g||SV&&SV.raf||V.mode==='marina'||!$('#pickBar').hidden||!$('#results').hidden){el.hidden=true;return}const dn=goalDone(g),h=dn?`🎁 <b>Hedef tamam!</b> Ödülü al`:`🎯 <span>${esc(g.t)}</span><small>${fmtN(goalVal(g),g.n)}</small>`;
+ if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}el.classList.toggle('done',dn);el.hidden=false}
+function goalOpen(){const g=goalCur();if(!g)return;const v=goalVal(g),dn=v>=g.n,i=(S.goal||0)+1,pc=Math.round(Math.min(1,v/g.n)*100);
+ modal(`<h2>${dn?'🎁 Hedef tamamlandı!':'🎯 Sıradaki hedef'}</h2><p class="muted">Hedef ${i} / ${GOALS.length}</p><div class="card"><b style="font-size:18px">${esc(g.t)}</b><p class="muted" style="margin:6px 0 10px">${esc(g.d)}</p><i class="gbar"><em style="width:${pc}%"></em></i><small class="muted">${fmtN(v,g.n)}</small></div>
+ <p>Ödül: <b>+${g.g} 💎</b> · <b>+${money(goalCash())}</b></p><div class="row2">${dn?`<button class="btn gold" data-a="goalclaim">Ödülü al</button>`:`<button class="btn" data-a="goalgo">Hadi yapalım</button>`}<button class="btn alt" data-a="mclose">Kapat</button></div>`)}
+function goalClaim(){const g=goalCur();if(!goalDone(g))return;const cash=goalCash();S.gems+=g.g;S.cash+=cash;S.stats.earned+=cash;S.goal=(S.goal||0)+1;mark();hud();closeModal();floatTxt('+'+g.g+' 💎');toast(`🎯 Hedef tamam! +${g.g} elmas · +${money(cash)}`);goalTick();
+ const nx=goalCur();if(nx)setTimeout(()=>{if($('#modal').hidden&&!topSheet())goalOpen()},900);else setTimeout(()=>modal('<h2>🏆 Tüm hedefler tamam!</h2><p>Gerçek bir deniz imparatorusun kaptan. Saatlik yarışlarda ve sıralamada zirveyi koru!</p><button class="btn wide" data-a="mclose">Harika</button>'),900)}
+function goalGo(){const g=goalCur();closeModal();if(!g)return;const tab=t=>{const b=document.querySelector('#tabs [data-t='+t+']');if(b)b.click()};
+ switch(g.go){case'boats':tab('boats');break;case'boat0':if(S.boats[0])openBoat(S.boats[0].id,'genel');break;case'fish':if(fishBoats().length)$('#fishBtn').click();else{tab('boats');toast('Önce bir balıkçı tekneni sefere gönder')}break;
+  case'yard':YT='pazar';tab('yard');break;case'design':tab('yard');setTimeout(()=>{YT='tasarla';refreshSheet()},60);break;case'frcode':frCodeModal();break;case'race':openRace();break;case'album':openSheet(sFish,[]);break;
+  case'club':LBT='kulup';SOCT='kulup';openSheet(sBoard,[],{size:'full'});break;default:toast('Haritadan bir marinaya dokun')}}
 /* başarımlar: çoğu 1-3 elmas, büyükler 5; para dakikalık kazanca göre, alt sınırlı */
 const ACH=[
  ['sefer1','İlk seferler','10 sefer yap',()=>S.stats.trips,10,1,15,20000],['sefer2','Deniz kurdu','100 sefer yap',()=>S.stats.trips,100,2,30,60000],['sefer3','Yaşlı kaptan','500 sefer yap',()=>S.stats.trips,500,3,60,200000],['sefer4','Efsane kaptan','2.000 sefer yap',()=>S.stats.trips,2000,5,120,500000],
