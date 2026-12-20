@@ -8,6 +8,29 @@
 <meta name="claude:search" content="YACHT: Yatların Katların! Türkiye kıyılarında geçen çevrim içi 2D tekne ve yat oyunu. Eski bir balıkçı teknesiyle açık denizde başlar, seferlerle para kazanır, Türkiyenin gerçek marinalarındaki iskelelere yat bağlarsın. Yat tasarlar, havuz ve sinema gibi aktiviteler ekler, personel alıp ün kazanır, marina işletmelerine hissedar olursun. Gerçekçi Türkiye haritası, kuş bakışı yakınlaştırma, genel sohbet ve canlı servet sıralaması vardır. Mobil tycoon ve idle oyun prototipi.">
 <meta name="theme-color" content="#073b4c">
 <style>@font-face{font-family:'Nunito';src:url(fonts/nunito.woff) format('woff');font-weight:200 1000;font-display:swap}@font-face{font-family:'Baloo 2';src:url(fonts/baloo.woff) format('woff');font-weight:400 800;font-display:swap}
+
+/* premium teklif kartları (açık/koyu temada aynı) */
+.card.prem{position:relative;overflow:hidden;color:#fff;border:0;padding-top:34px}
+.card.prem .ribbon{position:absolute;left:0;top:0;padding:5px 12px 5px 14px;border-bottom-right-radius:14px;font-size:12px;font-weight:900;letter-spacing:.02em}
+.card.prem .ptitle{font:900 22px/1.1 'Baloo 2',Nunito,sans-serif;letter-spacing:.01em}
+.card.prem small{color:rgba(255,255,255,.82)}.card.prem .vipl{color:#fff}.card.prem .vipl b{color:#ffd166}
+.card.vipcard.prem{background:radial-gradient(120% 80% at 100% 0%,rgba(255,122,184,.35),transparent 60%),linear-gradient(140deg,#1d1446 0%,#3a1f6e 55%,#5b2a6f 100%);box-shadow:0 0 0 2px #f3c54a inset,0 10px 28px rgba(80,30,120,.35)}
+.vipcard.prem .ribbon{background:linear-gradient(90deg,#ffd76a,#f3a93b);color:#3a2400}
+.vipcard.prem::after{content:'';position:absolute;top:-40%;bottom:-40%;width:30%;left:-40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.18),transparent);transform:rotate(18deg);animation:premShine 4.5s ease-in-out 1s infinite;pointer-events:none}
+@keyframes premShine{0%{left:-40%}45%,100%{left:130%}}
+.card.spdcard.prem{background:radial-gradient(120% 80% at 100% 0%,rgba(255,230,100,.28),transparent 60%),linear-gradient(140deg,#0b5d55 0%,#0f8a6c 60%,#22b07d 100%);box-shadow:0 0 0 2px #7ff0bf inset,0 10px 28px rgba(10,90,70,.3)}
+.spdcard.prem .ribbon{background:#ffe46b;color:#3a2f00}
+.card .chip.spdc{background:#ffe46b;color:#3a2f00;font-weight:900}
+.pbuy{display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 12px;margin-top:4px}
+.pprice b{display:block;font:900 26px/1 'Baloo 2',Nunito,sans-serif;color:#ffd76a}.pprice small{font-weight:700}
+.btn.pbtn{background:linear-gradient(90deg,#ffd76a,#f3a93b);color:#3a2400;min-width:110px}.btn.pbtn[disabled]{opacity:.75}
+.pnote{display:block;margin-top:8px;font-size:12px}
+.ppacks{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:4px}
+.ppack{position:relative;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;padding:12px 6px 10px;display:grid;gap:2px;justify-items:center;font:inherit}
+.ppack b{font-size:15px}.ppack span{font-weight:900;color:#ffe46b}.ppack.best{background:rgba(255,228,107,.22);box-shadow:0 0 0 2px #ffe46b inset}
+.ppack i{position:absolute;top:-9px;font-style:normal;font-size:10px;font-weight:900;background:#ffe46b;color:#3a2f00;border-radius:999px;padding:1px 7px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.vipcard.prem::after{animation:none}}
+.card .chip.vipc{background:linear-gradient(90deg,#ffc83d,#ff7ab8,#966eff);color:#fff}
 /* ---- koyu tema ---- */
 html.dark{--ink:#e4eff5;--mute:#93abb8;--line:#29404d;--bg:#0e1b23;color-scheme:dark}
 html.dark .sheet,html.dark .modal>div,html.dark #tabs,html.dark .search,html.dark .crumb,html.dark #results,html.dark .fchip,html.dark #hint,html.dark .chatbar,html.dark .tut-card,html.dark .ilcard,html.dark .fb,html.dark .webbar{background:#14242f;color:var(--ink)}
