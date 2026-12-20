@@ -23,13 +23,13 @@ const SPEED=3.9;        // knot → oyun içi m/sn çarpanı (yarış temposu)
 const HIKE=17;           // tam ağırlık verince azalan yatma (derece)
 const CAPSIZE=999;       // sade sürüm: alabora yok
 
-function makeCourse(seed){const R=rngOf('course'+seed),side=R()<.5?-1:1;
+function makeCourse(seed){const R=rngOf('course'+seed),m=R()<.5?-1:1,j=()=>Math.round((R()-.5)*16);
+ /* 3 şamandıralı kısa parkur: hiçbir ayak rüzgâra tam karşı değil, zikzak gerekmez */
  return{
-  start:{x1:-70,x2:70,y:0},
-  marks:[{x:Math.round((R()-.5)*60),y:-210,name:'Şamandıra'}],
-  finish:{x1:-70,x2:70,y:0},
-  R:30}}
-
+  start:{x1:-60,x2:60,y:0},
+  marks:[{x:m*-105+j(),y:-48+j(),name:'1. şamandıra'},{x:m*38+j(),y:-128+j(),name:'2. şamandıra'},{x:m*108+j(),y:-38+j(),name:'3. şamandıra'}],
+  finish:{x1:-60,x2:60,y:0},
+  R:22}}
 function makeWind(seed){const R=rngOf('wind'+seed);const p=[R()*TAU,R()*TAU,R()*TAU,R()*TAU];const base=(R()-.5)*16*D,tws=10.5+R()*2;
  const gusts=[];for(let i=0;i<6;i++)gusts.push({x:(R()-.5)*600,y:-500+R()*700,r:55+R()*45,k:2+R()*2,ph:R()*TAU});
  const W={base,tws,gusts,
