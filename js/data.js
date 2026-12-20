@@ -191,7 +191,7 @@ const KINDS={
  trol:{name:'Trol teknesi',beam:.32,hull:'#c0392b',deck:'#d6a46a',trips:'fish',rate:1/520,sharp:.3,speed:10},
  gezi:{name:'Gezi teknesi',beam:.32,hull:'#ffffff',deck:'#d6a46a',trips:'tour',rate:1/500,sharp:.32,speed:11},
  gulet:{name:'Gulet',beam:.28,hull:'#d48a3c',deck:'#d9a86c',trips:'charter',rate:1/450,sharp:.34,speed:10},
- yelkenli:{name:'Yelkenli',beam:.3,hull:'#ffffff',deck:'#e9d3ad',trips:'charter',rate:1/500,sharp:.4,speed:8},
+ yelkenli:{name:'Yelkenli',beam:.3,hull:'#ffffff',deck:'#e9d3ad',trips:'charter',rate:1/450,sharp:.4,speed:8},
  motoryat:{name:'Motoryat',beam:.26,hull:'#ffffff',deck:'#f1ede4',trips:'charter',rate:1/450,sharp:.36,speed:28},
  katamaran:{name:'Katamaran',beam:.52,hull:'#ffffff',deck:'#f1ede4',trips:'charter',rate:1/440,sharp:.3,speed:14},
  superyat:{name:'Süper yat',beam:.18,hull:'#ffffff',deck:'#f1ede4',trips:'charter',rate:1/400,sharp:.3,speed:19},
@@ -277,7 +277,7 @@ function fameTitle(f){const l=fameLevel(f);let i=0;for(let k=0;k<FAME_TSTEP.leng
 
 /* ---------- SEFERLER (dk) ---------- */
 const TRIPS={
- fish:[{id:'olta',name:'Kıyıda olta',dur:3,mult:9.52,wear:.6,d:'Sığ sularda kısa av'},{id:'ag',name:'Ağ atma',dur:12,mult:5.47,wear:1.2,d:'Koyda ağ, orta kazanç'},{id:'gece',name:'Gece avı',dur:45,mult:3.22,wear:2.6,d:'Lamba ışığında hamsi ve istavrit'},{id:'acik',name:'Açık deniz avı',dur:180,mult:1.85,wear:7,d:'Orkinos ve kılıç peşinde, uzun yol'}],
+ fish:[{id:'olta',name:'Kıyıda olta',dur:3,mult:6.9,wear:.6,d:'Sığ sularda kısa av'},{id:'ag',name:'Ağ atma',dur:12,mult:5.47,wear:1.2,d:'Koyda ağ, orta kazanç'},{id:'gece',name:'Gece avı',dur:45,mult:3.22,wear:2.6,d:'Lamba ışığında hamsi ve istavrit'},{id:'acik',name:'Açık deniz avı',dur:180,mult:1.85,wear:7,d:'Orkinos ve kılıç peşinde, uzun yol'}],
  tour:[{id:'koy',name:'Koy turu',dur:5,mult:6.2,wear:.5,d:'Yüzme molalı kısa tur'},{id:'gunbatimi',name:'Gün batımı turu',dur:20,mult:3.56,wear:1.1,d:'Akşam turu, içecek dahil'},{id:'ada',name:'Ada turu',dur:90,mult:1.95,wear:3.5,d:'Tam gün ada gezisi'}],
  charter:[{id:'gunluk',name:'Günlük kiralama',dur:15,mult:5.61,wear:.9,d:'Bir günlük özel kiralama'},{id:'hafta',name:'Hafta sonu charter',dur:60,mult:3.22,wear:2.4,d:'İki gece misafir ağırla'},{id:'mavi',name:'Mavi yolculuk',dur:240,mult:1.85,wear:7.5,d:'Koy koy bir haftalık rota'}],
 };
