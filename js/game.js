@@ -1948,7 +1948,7 @@ function fishExtras(){S.fish=S.fish||{};let n=0,v=0;for(const f of FISH){const k
 function sellFish(id){S.fish=S.fish||{};const ids=id?[id]:FISH.map(f=>f.id);let n=0,v=0;for(const i of ids){const f=FISH_BY[i],k=S.fish[i]||0;if(!f||k<2)continue;n+=k-1;v+=(k-1)*FISH_PRICE[f.r];S.fish[i]=1}
  if(!n)return toast('Satılacak fazla balık yok. Albüm için her türden 1 tane saklanır.');S.cash+=v;S.stats.earned+=v;fstat().sold+=n;mark();hud();floatTxt('+'+money(v));toast(`Balıkçıya ${n} balık sattın · ${money(v)}`);refreshSheet()}
 /* tema: açık / koyu / telefona göre */
-function themeGet(){try{return localStorage.getItem('yacht.theme')||'light'}catch(e){return'light'}}
+function themeGet(){try{return localStorage.getItem('yacht.theme')||'auto'}catch(e){return'auto'}}
 function themeApply(){const t=themeGet(),dk=t==='dark'||t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',dk);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dk?'#0e1b23':'#073b4c'}
 function themeSet(v){try{localStorage.setItem('yacht.theme',v)}catch(e){}themeApply();refreshSheet();toast(v==='dark'?'🌙 Koyu tema açıldı':v==='auto'?'📱 Tema telefonuna göre ayarlanacak':'☀️ Açık tema açıldı')}
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(themeGet()==='auto')themeApply()})}catch(e){}
