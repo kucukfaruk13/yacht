@@ -1702,7 +1702,12 @@ function fmtKg(w){w=+w||0;return w<1?Math.round(w*1000)+' g':String(w<10?w.toFix
 function regChips(id){return(FREG[id]||'').split('').map(k=>`<b class="rg" style="background:${REGC[k]}" title="${REGN[k]}">${k}</b>`).join('')}
 function fsnd(k){if(!sndOn()||!SND.ctx)return;try{const c=SND.ctx,t=c.currentTime;const one=(type,f0,f1,d,v,at)=>{const o=c.createOscillator(),g=c.createGain();o.type=type;o.connect(g);g.connect(c.destination);const s=t+(at||0);o.frequency.setValueAtTime(f0,s);o.frequency.exponentialRampToValueAtTime(f1,s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.start(s);o.stop(s+d+.02)};
  if(k==='plop')one('sine',520,140,.18,.22);else if(k==='tick')one('square',1500,1150,.025,.025);else if(k==='snap')one('sawtooth',320,60,.25,.16);else if(k==='cast')one('sine',300,900,.22,.1);else if(k==='win'){one('triangle',660,1320,.3,.16);[880,1110,1320,1760].forEach((f,i)=>one('triangle',f,f,.4,.1,.08*(i+1)))}}catch(e){}}
-const buzz=ms=>{try{if(navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
+/* titreşim: uygulama sürümünde Capacitor Haptics; Android tarayıcıda navigator.vibrate; iPhone Safari'de (iOS 18+) gizli "switch" kutusu ile dokunsal tık */
+let hapEl=null;function iosTick(){try{if(!hapEl){const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.cssText='position:fixed;left:-99px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l);hapEl=l}const f=document.activeElement;hapEl.click();const i=hapEl.firstChild;if(f&&f!==i&&f!==document.body&&f.focus)f.focus({preventScroll:true});else i.blur()}catch(e){}}
+const buzz=ms=>{try{const n=Array.isArray(ms)?ms.reduce((a,b,i)=>i%2?a:a+b,0):(+ms||20);const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
+ if(H){H.impact({style:n>=80?'HEAVY':n>=35?'MEDIUM':'LIGHT'});return}
+ if(navigator.vibrate){navigator.vibrate(ms);return}
+ iosTick();if(n>=60)setTimeout(iosTick,90);if(n>=120)setTimeout(iosTick,180)}catch(e){}};
 let FG=null;
 function rollRar(bk){const sh=(BAIT[bk]||{}).sh||[0,0,0,0],p=RAR.map((x,i)=>Math.max(0,x.p+sh[i])),R0=Math.random()*p.reduce((a,b)=>a+b,0);let a=0;for(let i=3;i>=0;i--){a+=p[i];if(R0<a)return i}return 0}
 function baitChips(){S.bait=S.bait||{};return['',...Object.keys(BAIT)].map(k=>{const n=k?(S.bait[k]||0):0;return`<button type="button" class="fb${(S.fbait||'')===k?' on':''}" data-a="fbsel" data-k="${k}" ${k&&!n?'disabled':''}>${k?BAIT[k].n+' ×'+n:'Yemsiz'}</button>`}).join('')}
