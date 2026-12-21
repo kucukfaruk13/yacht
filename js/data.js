@@ -267,7 +267,7 @@ const STAFF={
  operator:{name:'Sinema operatörü',base:55000,sal:.022,inc:.07,fame:2,req:['sinema'],d:'Sinema gerekli'},
  pilot:{name:'Helikopter pilotu',base:300000,sal:.06,fame:8,req:['helipad'],d:'Helikopter pisti gerekli'},
 };
-function staffCost(b,s){return Math.round(STAFF[s].base*Math.pow(Math.max(8,b.len)/15,1.2)/1000)*1000}
+function staffCost(b,s){return Math.round(1.5*STAFF[s].base*Math.pow(Math.max(8,b.len)/15,1.2)/1000)*1000}/* 1.5: işe alma ücreti %50 artırıldı */
 const FAME_STEP=4;
 function fameLevel(f){return Math.floor(Math.sqrt(Math.max(0,f)/FAME_STEP))}
 function fameNext(f){const l=fameLevel(f)+1;return l*l*FAME_STEP}
