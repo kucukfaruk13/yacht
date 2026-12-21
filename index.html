@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script>/* ?yeni=KOD linki: bu cihazdaki eski kaydı bir kez temizler, aynı link tekrar açılınca sıfırlamaz */(function(){try{var m=location.search.match(/[?&]yeni=([\w-]+)/);if(!m)return;if(localStorage.getItem('yacht.newTok')!==m[1]){var ks=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(k.indexOf('yacht')===0||k.indexOf('sb-')===0)&&k!=='yacht.theme'&&k!=='yacht.lang')ks.push(k)}ks.forEach(function(k){localStorage.removeItem(k)});localStorage.setItem('yacht.newTok',m[1])}history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();</script>
 <script>try{var _t=localStorage.getItem('yacht.theme')||'auto';if(_t==='dark'||_t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -35,6 +36,7 @@
 @media (prefers-reduced-motion:reduce){.vipcard.prem::after{animation:none}}
 .card .chip.vipc{background:linear-gradient(90deg,#ffc83d,#ff7ab8,#966eff);color:#fff}
 /* ---- koyu tema ---- */
+html.dark .note.fastnote{background:#3a2f10!important;color:#ffe6a3}html.dark .note.fastnote b{color:#ffd166}html.dark .note.spdnote{background:#0f3a2a!important;color:#b9f5d8}
 html.dark{--ink:#e4eff5;--mute:#93abb8;--line:#29404d;--bg:#0e1b23;color-scheme:dark}
 html.dark .sheet,html.dark .modal>div,html.dark #tabs,html.dark .search,html.dark .crumb,html.dark #results,html.dark .fchip,html.dark #hint,html.dark .chatbar,html.dark .tut-card,html.dark .ilcard,html.dark .fb,html.dark .webbar{background:#14242f;color:var(--ink)}
 html.dark .card,html.dark .meRow,html.dark .stat,html.dark .opt,html.dark .eng,html.dark .note,html.dark .pg,html.dark .prices div,html.dark .fcell,html.dark .skd,html.dark .luxrow span,html.dark .luxtier{background:#1b2f3c;color:var(--ink);border-color:var(--line)}
