@@ -203,10 +203,12 @@ async function netInit(){
   Net.state='online';adopt(srv);subBoard();subChat();checkAdmin();subClub();if(V.mode==='marina')subMarina(V.mid);netChanged();
  }catch(e){clearTimeout(timer);if(Net.state==='connecting'){Net.state='offline';netChanged()}}
 }
+const WIPE_T=Date.UTC(2026,11,21,10,30);/* 21 Ara 13:30 TR: bu tarihten önce açılmış ve sunucuda kaydı olmayan telefon kayıtları geri yüklenmez */
 function adopt(srv){
  if(srv&&srv.reset){try{localStorage.removeItem('yacht.v2')}catch(e){}S=null;Net.db.doc('data/users/'+Net.uid+'/save').delete().catch(()=>{}).finally(()=>setTimeout(()=>location.reload(),300));return}
  let sv=null;try{sv=srv&&srv.s?fixSave(JSON.parse(srv.s)):null}catch(e){}
  if(sv){if(S&&S.uid===Net.uid&&S.t>sv.t){saveServer()}else{const was=!!S;S=sv;S.uid=Net.uid;afterLoad(was,true)}}
+ else if(S&&(S.created||0)<WIPE_T&&!(S.uid===Net.uid)){/* sunucuda silinmiş eski hesap: telefondaki eski kaydı geri yükleme, sıfırdan başlat */try{localStorage.removeItem(LSK)}catch(e){}S=null;setTimeout(()=>location.reload(),200);return}
  else if(S){S.uid=Net.uid;saveServer();publish();for(const b of S.boats)if(b.loc)syncSlot(b)}
  setTimeout(netExtras,1500);
 }
