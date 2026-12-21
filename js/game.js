@@ -149,7 +149,8 @@ const heliOn=b=>!!(b.heli&&HELI[b.heli]&&(b.amen||[]).includes('helipad'));
 function boatGross(b){let g=boatBase(b),pct=heliOn(b)?HELI[b.heli].pct:0;for(const a of b.amen)pct+=AMEN[a].pct;for(const st of b.staff)if(STAFF[st].inc&&staffOn(b,st))pct+=STAFF[st].inc;return g*(1+pct)*condMul(condOf(b))*tUp('stab')}
 function salOf(b){const g=boatGross(b);return b.staff.reduce((a,st)=>a+g*STAFF[st].sal,0)*tDn('otomasyon')*ECO}
 const boatSal=b=>(b.loc&&!b.trip)?salOf(b):0;
-function boatPos(b,assume){if(!assume&&(!b.loc||b.trip))return 0;if(needCap(b)||needHeli(b))return 0;const mid=b.loc?b.loc.mid:b.home;return ECO*nbMul()*fishMul(b)*boatGross(b)*TIER_INC[MARINA[mid].tier]*fameMul()}
+function boatPos(b,assume){if(!assume&&(!b.loc||b.trip))return 0;if(needCap(b)||needHeli(b))return 0;const mid=b.loc?b.loc.mid:b.home;return ECO*nbMul()*fishMul(b)*boatGross(b)*TIER_INC[MARINA[mid].tier]*fameMul()*DOCK_K}
+const DOCK_K=1.85;/* marinada bağlıyken kazanç %85 artırıldı */
 function boatNet(b){return boatPos(b)*(boostOn()?2:1)-boatSal(b)}
 function boatNetIf(b){return boatPos(b,1)*(boostOn()?2:1)-salOf(b)}
 function wearMul(b){let m=tDn('malzeme');if(heliOn(b))m*=.7;for(const st of b.staff)if(STAFF[st].wear)m*=STAFF[st].wear;return m}
