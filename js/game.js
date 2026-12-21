@@ -174,7 +174,7 @@ function nbMul(){if(!S)return 1;const t=performance.now();if(t-NBC.t<1500)return
 const FISH_SEA=1.2,fishSea=mid=>{const m=MARINA[mid];return!!m&&m.lat>41&&m.lon>29};
 const fishMul=b=>(KINDS[b.kind].trips==='fish'&&fishSea(b.loc?b.loc.mid:b.home))?FISH_SEA:1;
 function baseP(b){if(b.p0)return b.p0;let p=b.paid||50000;const n=((b.up&&b.up.motor)||0)+((b.up&&b.up.gear)||0);for(let i=0;i<n;i++)p/=1.12;return p}
-const upCost=(b,k)=>{const p=baseP(b),f=clamp(.1+.075*Math.log10(Math.max(1,p/2e5)),.1,.25);return Math.round(Math.max(15000,p*f)*Math.pow(((b.up[k]||0)+1),1.6)/1000)*1000};
+const upCost=(b,k)=>{const p=baseP(b),f=clamp(.1+.075*Math.log10(Math.max(1,p/2e5)),.1,.25);return Math.round(.55*Math.max(15000,p*f)*Math.pow(((b.up[k]||0)+1),1.6)/1000)*1000};/* .55: motor ve ekipman geliştirmeleri %45 ucuz */
 const usedCap=b=>b.amen.reduce((a,x)=>a+AMEN[x].size,0);
 function locText(loc){if(!loc)return'';const L=lay(loc.mid,loc.sec),sl=L.byId[loc.slot];const pier=sl?(sl.pier==='R'?'Mega rıhtım':sl.pier+' iskelesi'):'';return`${MARINA[loc.mid].short} · Bölüm ${loc.sec} · ${pier} ${sl?sl.num:''}`}
 function statusOf(b){if(b.trip){if(now()>=b.trip.end)return{k:'ready',t:'Döndü, kazanç hazır'};return{k:'trip',t:b.trip.name}}if(b.loc)return{k:'moor',t:locText(b.loc)};return{k:'anchor',t:'Açıkta · '+MARINA[b.home].short+' açıkları'}}
