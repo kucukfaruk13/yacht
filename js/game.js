@@ -162,7 +162,8 @@ function totalIpm(){let p=shareIpm()*fameMul(),n=0;for(const b of S.boats){p+=bo
 function boatValue(b){return(b.paid||0)*(.55+.3*condOf(b)/100)}
 function wealth(){if(!S)return 0;let w=S.cash;for(const b of S.boats){w+=boatValue(b);if(b.loc)w+=(b.loc.price||0)*.5}for(const k in S.shares){const n=S.shares[k];if(!n)continue;const[mid,zid]=k.split('|');const z=bizOf(mid,zid);if(z&&!z.empty)w+=n*z.price}for(const p of S.prod)w+=(p.price||0)*.85;w+=luxValue();return Math.round(w)}
 const tripsOf=b=>TRIPS[KINDS[b.kind].trips];
-function tripPay(b,tr){/* küçük tekne desteği sadece başlangıç teknesinde: ucuz balıkçılar yatlardan kârlı olmasın */const sb=b.st?clamp(Math.pow(Math.max(1,b.paid||2e6)/2e6,-.5),1,3.5):1;let p=boatGross(b)*(tr.dur/TSCALE)*tr.mult*sb*(b.pm||1);p*=ECO*nbMul()*fishMul(b)*(1+.08*(b.up.gear||0));for(const st of b.staff)if(STAFF[st].trip&&staffOn(b,st))p*=1+STAFF[st].trip;p*=fameMul()*tUp('tahrik');return Math.round(p*(boostOn()?2:1))}
+function tripPay(b,tr){/* küçük tekne desteği sadece başlangıç teknesinde: ucuz balıkçılar yatlardan kârlı olmasın */const sb=b.st?clamp(Math.pow(Math.max(1,b.paid||2e6)/2e6,-.5),1,3.5):1;let p=boatGross(b)*(tr.dur/TSCALE)*tr.mult*sb*(b.pm||1);p*=ECO*nbMul()*fishMul(b)*(1+.08*(b.up.gear||0));for(const st of b.staff)if(STAFF[st].trip&&staffOn(b,st))p*=1+STAFF[st].trip;p*=fameMul()*tUp('tahrik')*TRIP_K;return Math.round(p*(boostOn()?2:1))}
+const TRIP_K=1.85;/* sefer kazançları %85 artırıldı */
 const FAST_S=20*60,SPEED_K=.7,SPEED_PACKS=[[3,'₺59,99'],[7,'₺119,99'],[30,'₺299,99']];function speedOn(){return!!(S&&S.speedUntil&&S.speedUntil>now())}
 function fastOn(){return!!(S&&S.created&&(S.playS||0)<FAST_S)}
 function tripGems(b,tr){const g=Math.max(1,Math.ceil(tripDur(b,tr)/60));if(tr.id==='acik'){if(!S.freeRush)return 0;if((S.rushN||0)<5)return Math.min(g,14)}return g}
