@@ -2041,20 +2041,20 @@ function goalGo(){const g=goalCur();closeModal();if(!g)return;const tab=t=>{cons
   case'club':LBT='kulup';SOCT='kulup';openSheet(sBoard,[],{size:'full'});break;default:toast('Haritadan bir marinaya dokun')}}
 /* başarımlar: çoğu 1-3 elmas, büyükler 5; para dakikalık kazanca göre, alt sınırlı */
 const ACH=[
- ['sefer1','İlk seferler','10 sefer yap',()=>S.stats.trips,10,1,15,20000],['sefer2','Deniz kurdu','100 sefer yap',()=>S.stats.trips,100,2,30,60000],['sefer3','Yaşlı kaptan','500 sefer yap',()=>S.stats.trips,500,3,60,200000],['sefer4','Efsane kaptan','2.000 sefer yap',()=>S.stats.trips,2000,5,120,500000],
- ['kazanc1','İlk milyon','Toplam ₺1 Mn kazan',()=>S.stats.earned,1e6,1,15,20000],['kazanc2','Yüz milyon','Toplam ₺100 Mn kazan',()=>S.stats.earned,1e8,2,30,100000],['kazanc3','Milyarder','Toplam ₺10 Mr kazan',()=>S.stats.earned,1e10,3,60,300000],
- ['servet1','Servet sahibi','₺10 Mn servete ulaş',()=>wealth(),1e7,1,15,30000],['servet2','Büyük servet','₺1 Mr servete ulaş',()=>wealth(),1e9,3,30,150000],['servet3','Denizlerin efendisi','₺100 Mr servete ulaş',()=>wealth(),1e11,5,60,500000],
- ['balik1','Oltacı','10 balık tut',()=>fstat().total,10,1,15,20000],['balik2','Usta balıkçı','100 balık tut',()=>fstat().total,100,2,30,60000],['balik3','Balık reisi','500 balık tut',()=>fstat().total,500,3,60,200000],
- ['nadir','Nadir avcısı','10 nadir balık tut',()=>fstat().r[1],10,2,20,40000],['epik','Epik av','5 epik balık tut',()=>fstat().r[2],5,3,30,80000],['efsane','Efsaneyi gördüm','1 efsanevi balık tut',()=>fstat().r[3],1,3,30,100000],
- ['album1','Koleksiyoncu','Albümde 10 tür topla',()=>FISH.filter(x=>(S.fish||{})[x.id]).length,10,1,15,20000],['album2','Meraklı','Albümde 25 tür topla',()=>FISH.filter(x=>(S.fish||{})[x.id]).length,25,2,30,60000],['album3','Tam koleksiyon','Albümde 40 tür topla',()=>FISH.filter(x=>(S.fish||{})[x.id]).length,40,3,45,150000],
- ['sat','Balıkçı dostu','Balıkçıya 50 balık sat',()=>fstat().sold,50,1,15,20000],
- ['filo1','Küçük filo','3 tekne sahibi ol',()=>S.boats.length,3,1,15,30000],['filo2','Filo patronu','6 tekne sahibi ol',()=>S.boats.length,6,2,30,80000],['filo3','Armada','12 tekne sahibi ol',()=>S.boats.length,12,3,60,250000],
- ['tur','Her telden','4 farklı tekne türüne sahip ol',()=>new Set(S.boats.map(b=>b.kind)).size,4,2,30,60000],['superyat','Süper yat sahibi','Bir süper yat edin',()=>S.boats.filter(b=>b.kind==='superyat').length,1,3,60,200000],
- ['marina1','Liman liman','3 farklı marinada tekne bağla',()=>new Set(S.boats.filter(b=>b.loc).map(b=>b.loc.mid)).size,3,1,15,30000],['marina2','Kıyı kıyı','7 farklı marinada tekne bağla',()=>new Set(S.boats.filter(b=>b.loc).map(b=>b.loc.mid)).size,7,2,30,80000],
- ['hisse1','Ortak','10 hisse sahibi ol',()=>Object.values(S.shares||{}).reduce((a,n)=>a+(+n||0),0),10,1,15,30000],['hisse2','Yatırımcı','100 hisse sahibi ol',()=>Object.values(S.shares||{}).reduce((a,n)=>a+(+n||0),0),100,2,30,100000],
- ['un1','Tanınan kaptan','Ün seviyesi 5 ol',()=>fameLevel(totalFame()),5,1,15,30000],['un2','Ünlü kaptan','Ün seviyesi 12 ol',()=>fameLevel(totalFame()),12,3,45,150000],
- ['yaris1','İlk yarış','Yelken yarışını 1 kez bitir',()=>rstat().fin,1,1,15,20000],['yaris2','Rüzgâr ustası','Yelken yarışını 10 kez bitir',()=>rstat().fin,10,2,30,60000],['yaris3','Şampiyon','Yelken yarışını 3 kez kazan',()=>rstat().win,3,3,45,100000],
- ['seri','Sadık kaptan','7 günlük giriş serisini tamamla',()=>S.stk7||0,1,2,30,60000],
+ ['sefer1','İlk seferler','10 sefer yap',()=>S.stats.trips,10,1,15,30000],['sefer2','Deniz kurdu','100 sefer yap',()=>S.stats.trips,100,2,30,200000],['sefer3','Yaşlı kaptan','500 sefer yap',()=>S.stats.trips,500,3,60,1000000],['sefer4','Efsane kaptan','2.000 sefer yap',()=>S.stats.trips,2000,5,120,5000000],
+ ['kazanc1','İlk milyon','Toplam ₺1 Mn kazan',()=>S.stats.earned,1e6,1,15,50000],['kazanc2','Yüz milyon','Toplam ₺100 Mn kazan',()=>S.stats.earned,1e8,2,30,2000000],['kazanc3','Milyarder','Toplam ₺10 Mr kazan',()=>S.stats.earned,1e10,3,60,100000000],
+ ['servet1','Servet sahibi','₺10 Mn servete ulaş',()=>wealth(),1e7,1,15,300000],['servet2','Büyük servet','₺1 Mr servete ulaş',()=>wealth(),1e9,3,30,20000000],['servet3','Denizlerin efendisi','₺100 Mr servete ulaş',()=>wealth(),1e11,5,60,1000000000],
+ ['balik1','Oltacı','10 balık tut',()=>fstat().total,10,1,15,30000],['balik2','Usta balıkçı','100 balık tut',()=>fstat().total,100,2,30,300000],['balik3','Balık reisi','500 balık tut',()=>fstat().total,500,3,60,2000000],
+ ['nadir','Nadir avcısı','10 nadir balık tut',()=>fstat().r[1],10,2,20,150000],['epik','Epik av','5 epik balık tut',()=>fstat().r[2],5,3,30,300000],['efsane','Efsaneyi gördüm','1 efsanevi balık tut',()=>fstat().r[3],1,3,30,500000],
+ ['album1','Koleksiyoncu','Albümde 10 tür topla',()=>FISH.filter(x=>(S.fish||{})[x.id]).length,10,1,15,30000],['album2','Meraklı','Albümde 25 tür topla',()=>FISH.filter(x=>(S.fish||{})[x.id]).length,25,2,30,300000],['album3','Tam koleksiyon','Albümde 40 tür topla',()=>FISH.filter(x=>(S.fish||{})[x.id]).length,40,3,45,2000000],
+ ['sat','Balıkçı dostu','Balıkçıya 50 balık sat',()=>fstat().sold,50,1,15,50000],
+ ['filo1','Küçük filo','3 tekne sahibi ol',()=>S.boats.length,3,1,15,50000],['filo2','Filo patronu','6 tekne sahibi ol',()=>S.boats.length,6,2,30,500000],['filo3','Armada','12 tekne sahibi ol',()=>S.boats.length,12,3,60,5000000],
+ ['tur','Her telden','4 farklı tekne türüne sahip ol',()=>new Set(S.boats.map(b=>b.kind)).size,4,2,30,300000],['superyat','Süper yat sahibi','Bir süper yat edin',()=>S.boats.filter(b=>b.kind==='superyat').length,1,3,60,20000000],
+ ['marina1','Liman liman','3 farklı marinada tekne bağla',()=>new Set(S.boats.filter(b=>b.loc).map(b=>b.loc.mid)).size,3,1,15,50000],['marina2','Kıyı kıyı','7 farklı marinada tekne bağla',()=>new Set(S.boats.filter(b=>b.loc).map(b=>b.loc.mid)).size,7,2,30,1000000],
+ ['hisse1','Ortak','10 hisse sahibi ol',()=>Object.values(S.shares||{}).reduce((a,n)=>a+(+n||0),0),10,1,15,100000],['hisse2','Yatırımcı','100 hisse sahibi ol',()=>Object.values(S.shares||{}).reduce((a,n)=>a+(+n||0),0),100,2,30,1000000],
+ ['un1','Tanınan kaptan','Ün seviyesi 5 ol',()=>fameLevel(totalFame()),5,1,15,100000],['un2','Ünlü kaptan','Ün seviyesi 12 ol',()=>fameLevel(totalFame()),12,3,45,3000000],
+ ['yaris1','İlk yarış','Yelken yarışını 1 kez bitir',()=>rstat().fin,1,1,15,30000],['yaris2','Rüzgâr ustası','Yelken yarışını 10 kez bitir',()=>rstat().fin,10,2,30,300000],['yaris3','Şampiyon','Yelken yarışını 3 kez kazan',()=>rstat().win,3,3,45,500000],
+ ['seri','Sadık kaptan','7 günlük giriş serisini tamamla',()=>S.stk7||0,1,2,30,300000],
 ].map(([id,t,d,v,n,g,m,min])=>({id,t,d,v,n,g,m,min}));
 function achVal(a){try{return+a.v()||0}catch(e){return 0}}
 function achCash(a){return Math.max(a.min,Math.round(perMinEarn()*a.m/1000)*1000)}
