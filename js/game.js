@@ -147,7 +147,8 @@ function fameMul(){return 1+.02*fameLevel(totalFame())}
 function boatBase(b){const p=b.paid||0;return p*sizeK(p)*KINDS[b.kind].rate*(1+.08*((b.decks||1)-1))}
 const heliOn=b=>!!(b.heli&&HELI[b.heli]&&(b.amen||[]).includes('helipad'));
 function boatGross(b){let g=boatBase(b),pct=heliOn(b)?HELI[b.heli].pct:0;for(const a of b.amen)pct+=AMEN[a].pct;for(const st of b.staff)if(STAFF[st].inc&&staffOn(b,st))pct+=STAFF[st].inc;return g*(1+pct)*condMul(condOf(b))*tUp('stab')}
-function salOf(b){const g=boatGross(b);return b.staff.reduce((a,st)=>a+g*STAFF[st].sal,0)*tDn('otomasyon')*ECO}
+/* maaş: bağlıyken gelir %85 arttığı için maaşlar %50 arttı (gelirin ~%5-9'u); tekne kaptansız/pilotsuz gelir getiremiyorsa maaş da kesilmez */
+const SAL_K=1.5;function salOf(b){if(needCap(b)||needHeli(b))return 0;const g=boatGross(b);return b.staff.reduce((a,st)=>a+g*STAFF[st].sal,0)*tDn('otomasyon')*ECO*SAL_K}
 const boatSal=b=>(b.loc&&!b.trip)?salOf(b):0;
 function boatPos(b,assume){if(!assume&&(!b.loc||b.trip))return 0;if(needCap(b)||needHeli(b))return 0;const mid=b.loc?b.loc.mid:b.home;return ECO*nbMul()*fishMul(b)*boatGross(b)*TIER_INC[MARINA[mid].tier]*fameMul()*DOCK_K}
 const DOCK_K=1.85;/* marinada bağlıyken kazanç %85 artırıldı */
