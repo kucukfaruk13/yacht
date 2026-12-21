@@ -203,6 +203,10 @@ async function netInit(){
   Net.state='online';adopt(srv);subBoard();subChat();checkAdmin();subClub();if(V.mode==='marina')subMarina(V.mid);netChanged();
  }catch(e){clearTimeout(timer);if(Net.state==='connecting'){Net.state='offline';netChanged()}}
 }
+/* yeni sürüm yayınlanınca telefonda eski dosyalar kalmasın: version.txt değişince sayfayı kendiliğinden yenile */
+let verNew=false;function verCheck(){if(!window.YACHT_V||location.protocol==='file:')return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==window.YACHT_V)verNew=true;verGo()}).catch(()=>{})}
+function verGo(){if(!verNew)return;const busy=(typeof SV!=='undefined'&&SV&&SV.raf)||($('#modal')&&!$('#modal').hidden);if(busy&&!document.hidden)return;try{if(S)saveLocal()}catch(e){}location.reload()}
+setInterval(verCheck,90000);setTimeout(verCheck,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
 const WIPE_T=Date.UTC(2026,11,21,10,30);/* 21 Ara 13:30 TR: bu tarihten önce açılmış ve sunucuda kaydı olmayan telefon kayıtları geri yüklenmez */
 function adopt(srv){
  if(srv&&srv.reset){try{localStorage.removeItem('yacht.v2')}catch(e){}S=null;Net.db.doc('data/users/'+Net.uid+'/save').delete().catch(()=>{}).finally(()=>setTimeout(()=>location.reload(),300));return}
