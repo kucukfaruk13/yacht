@@ -1,0 +1,32 @@
+GOOGLE PLAY CONSOLE: KOPYALA YAPIŞTIR
+======================================
+
+Uygulama adı
+YACHT: Yatların Kaptanı!
+
+Kısa açıklama (en fazla 80 karakter)
+Balıkçı teknesiyle başla, marinaları gez, süper yat filonu kur!
+
+Tam açıklama
+APP_STORE.txt dosyasındaki "Açıklama" metninin aynısını kullan.
+
+Uygulama mı oyun mu: Oyun · Kategori: Simülasyon · Ücretsiz
+E-posta: littlebeegames@gmail.com
+Gizlilik politikası: https://kucukfaruk13.github.io/yacht/gizlilik.html
+Hesap silme adresi: https://kucukfaruk13.github.io/yacht/destek.html
+
+Görseller
+Simge: simge-512.png
+Öne çıkan görsel: google/tanitim-1024x500.png
+Telefon ekran görüntüleri: google/1.png - 6.png
+
+Uygulama içeriği soruları
+• Reklam var mı: EVET
+• Hedef yaş: 13 ve üzeri
+• Sohbet / kullanıcı içeriği: EVET (bildirme ve engelleme var)
+• Dijital ürün satışı: EVET
+• Rastgele ürün satışı: EVET (elmasla çevrilen çark, oranları oyunda yazıyor)
+• Haber, sağlık, finans, devlet uygulaması: HAYIR
+
+Uygulama içi ürünler (Tek seferlik ürün)
+Kimlikler ve fiyatlar APP_STORE.txt ile aynı: g80, g500, g1200, g3000, vip30, uvip30, spd3, spd7, spd30

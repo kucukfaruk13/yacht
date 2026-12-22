@@ -1,0 +1,98 @@
+APP STORE CONNECT: KOPYALA YAPIŞTIR
+====================================
+
+Ad (Name)
+YACHT: Yatların Kaptanı!
+
+Alt başlık (Subtitle)
+Tekneni al, filonu büyüt
+
+Birincil dil: Turkish
+Kategori: Games → Simulation (ikinci: Strategy)
+Fiyat: Free
+
+Tanıtım metni (Promotional Text)
+Küçük bir balıkçı teknesiyle başla, süper yatlara kadar yüksel! 56 marina, yelken yarışları ve kendi tasarladığın yatlar seni bekliyor.
+
+Açıklama (Description)
+Küçük bir balıkçı teknesiyle denize açıl, Türkiye kıyılarının en büyük filosunu kur!
+
+YACHT'ta her şey senin elinde: tekne al, seferlere çık, marinalara bağla, kazandığın parayla kendi yatını tasarla.
+
+FİLONU BÜYÜT
+• Balıkçı teknesinden 180 metrelik süper yatlara
+• Motor, güverte, havuz, sinema, spa ve daha fazlası
+• Kaptan, makinist, hostes ve aşçı işe al
+
+56 MARİNAYI GEZ
+• Karadeniz'den Akdeniz'e gerçek kıyı haritası
+• Tekneni iskeleye bağla, pasif gelir kazan
+• Marinalardaki işletmelere hissedar ol
+
+DENİZE ÇIK
+• Balık avı, gezi turu ve mavi yolculuk seferleri
+• 50 balık türüyle koleksiyonunu tamamla
+• Üç saatte bir yelken yarışı
+
+BİRLİKTE OYNA
+• Kulüp kur, arkadaşlarını ekle, sohbet et
+• Servet ve ün sıralamasında zirveye tırman
+
+Oyun ücretsizdir. İsteğe bağlı uygulama içi satın alma ve isteğe bağlı ödüllü reklam içerir. Çevrim içi özellikler için internet gerekir. Dünyadaki bazı kaptanlar bilgisayar tarafından yönetilir.
+
+Anahtar kelimeler (Keywords)
+tekne,yat,gemi,marina,kaptan,deniz,balık,tycoon,simülasyon,yelken,liman,denizcilik,zengin,filo
+
+Support URL
+https://kucukfaruk13.github.io/yacht/destek.html
+
+Privacy Policy URL
+https://kucukfaruk13.github.io/yacht/gizlilik.html
+
+Copyright
+2026 LittleBee Games
+
+------------------------------------
+UYGULAMA İÇİ SATIN ALMALAR (hepsi: Consumable)
+Product ID | Ad                        | Fiyat
+g80        | 80 Elmas                  | 49,99 TL
+g500       | 500 Elmas                 | 249,99 TL
+g1200      | 1200 Elmas                | 499,99 TL
+g3000      | 3000 Elmas                | 999,99 TL
+vip30      | YACHT VIP 30 Gün          | 399 TL
+uvip30     | Ultra VIP 30 Gün          | 1.199 TL
+spd3       | Hızlı Kaptan 3 Gün        | 59,99 TL
+spd7       | Hızlı Kaptan 7 Gün        | 119,99 TL
+spd30      | Hızlı Kaptan 30 Gün       | 299,99 TL
+Product ID harfi harfine aynı olmalı, sonradan değiştirilemez.
+Apple tam bu fiyatı sunmazsa en yakınını seç.
+
+------------------------------------
+YAŞ SORULARI (Age Rating), doğru cevaplar
+• Kullanıcı mesajlaşması / sohbet: EVET
+• Kullanıcıların oluşturduğu içerik: EVET
+• Reklam: EVET
+• Rastgele ödül (çark, elmasla da çevrilebilir): EVET
+• Kumar, simüle kumar sorusunda: çark ödülünü soruyorsa ekran görüntüsünü bana at, birlikte bakalım
+• Şiddet, cinsellik, uyuşturucu, korku: HAYIR
+
+------------------------------------
+GİZLİLİK SORULARI (App Privacy), doğru cevaplar
+Topluyor musun: EVET
+• User ID → App Functionality, kimliğe bağlı, takip için DEĞİL
+• Gameplay Content → App Functionality, kimliğe bağlı, takip için DEĞİL
+• Emails or Text Messages / Other User Content (sohbet) → App Functionality, kimliğe bağlı
+• Customer Support (öneri, şikayet) → App Functionality, kimliğe bağlı
+• Purchase History → App Functionality, kimliğe bağlı
+• Reklam (AdMob) için: Device ID, Coarse Location, Product Interaction, Advertising Data, Crash Data, Performance Data → Third-Party Advertising / Analytics. AdMob açılınca Google'ın güncel listesiyle son kez kontrol edeceğiz.
+
+------------------------------------
+İNCELEME NOTU (App Review Notes), İngilizce kalsın
+YACHT is a free boat and yacht management game. No login is required: a guest account is created automatically on first launch, so no demo account is needed.
+How to test: tap "Başlat", accept the terms, pick a captain name and start. Tap a boat and "Sefere gönder" to start a trip.
+In-app purchases: "Mağaza" tab. All products are consumable and do not renew.
+Rewarded ads: optional, offered while a boat is on a trip.
+Account deletion: Profile > "Hesabımı kalıcı olarak sil".
+User content: chat has a word filter, report and block. Reports are reviewed within 24 hours.
+Daily wheel: odds are listed under "Çıkma oranları" on the wheel screen.
+Some captains are computer controlled; this is stated in the terms and the description.
