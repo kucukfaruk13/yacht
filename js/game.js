@@ -212,12 +212,12 @@ async function netInit(){
 let verNew=false;function verCheck(){if(!window.YACHT_V||location.protocol==='file:')return;fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{t=(t||'').trim();if(t&&t!==window.YACHT_V)verNew=true;verGo()}).catch(()=>{})}
 function verGo(){if(!verNew)return;const busy=(typeof SV!=='undefined'&&SV&&SV.raf)||($('#modal')&&!$('#modal').hidden);if(busy&&!document.hidden)return;try{if(S)saveLocal()}catch(e){}location.reload()}
 setInterval(verCheck,90000);setTimeout(verCheck,8000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)verCheck()});
-const WIPE_T=Date.UTC(2026,11,21,10,30);/* 21 Ara 13:30 TR: bu tarihten önce açılmış ve sunucuda kaydı olmayan telefon kayıtları geri yüklenmez */
+const WIPE_T=1797972900000;/* 22 Ara 2026 yayın öncesi tam sıfırlama: bu tarihten önce açılmış ve sunucuda kaydı olmayan telefon kayıtları geri yüklenmez */
 function adopt(srv){
  if(srv&&srv.reset){try{localStorage.removeItem('yacht.v2')}catch(e){}S=null;Net.db.doc('data/users/'+Net.uid+'/save').delete().catch(()=>{}).finally(()=>setTimeout(()=>location.reload(),300));return}
  let sv=null;try{sv=srv&&srv.s?fixSave(JSON.parse(srv.s)):null}catch(e){}
  if(sv){if(S&&S.uid===Net.uid&&S.t>sv.t){saveServer()}else{const was=!!S;S=sv;S.uid=Net.uid;afterLoad(was,true)}}
- else if(S&&(S.created||0)<WIPE_T&&!(S.uid===Net.uid)){/* sunucuda silinmiş eski hesap: telefondaki eski kaydı geri yükleme, sıfırdan başlat */try{localStorage.removeItem(LSK)}catch(e){}S=null;setTimeout(()=>location.reload(),200);return}
+ else if(S&&(S.created||0)<WIPE_T){/* sunucuda silinmiş eski hesap: telefondaki eski kaydı geri yükleme, sıfırdan başlat */const same=S.uid===Net.uid;S=null;try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('yacht')===0&&(same||k!=='yacht.sb')&&k!=='yacht.theme'&&k!=='yacht.lang'&&k!=='yacht.newTok')ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(e){}setTimeout(()=>location.reload(),200);return}
  else if(S){S.uid=Net.uid;saveServer();publish();for(const b of S.boats)if(b.loc)syncSlot(b)}
  setTimeout(netExtras,1500);
 }
