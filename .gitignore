@@ -1,0 +1,6 @@
+node_modules/
+store/i.png
+store/t.png
+.DS_Store
+ios/App/App/public/
+android/app/src/main/assets/public/

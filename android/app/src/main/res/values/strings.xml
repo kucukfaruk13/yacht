@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">YACHT</string>
+    <string name="title_activity_main">YACHT</string>
+    <string name="package_name">com.littlebeegames.yacht</string>
+    <string name="custom_url_scheme">com.littlebeegames.yacht</string>
+</resources>

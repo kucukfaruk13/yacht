@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5fd0"/><stop offset=".62" stop-color="#36b3ff"/><stop offset="1" stop-color="#9fe0ff"/></linearGradient>
+<linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12a6d6"/><stop offset="1" stop-color="#05609f"/></linearGradient>
+<linearGradient id="h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe9f5"/></linearGradient>
+<radialGradient id="g"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient></defs>
+<rect width="1024" height="1024" fill="url(#s)"/>
+<circle cx="742" cy="262" r="250" fill="url(#g)"/><circle cx="742" cy="262" r="116" fill="#ffd23f"/>
+<g fill="#fff" opacity=".92"><ellipse cx="208" cy="226" rx="112" ry="32"/><ellipse cx="250" cy="200" rx="60" ry="36"/></g>
+<rect y="704" width="1024" height="320" fill="url(#w)"/>
+<g stroke-linejoin="round">
+<path d="M392 336h196l58 82H352z" fill="#fff"/><path d="M420 362h150l30 40H398z" fill="#163a66"/>
+<rect x="470" y="262" width="16" height="78" rx="8" fill="#fff"/><path d="M486 268l74 22-74 24z" fill="#ff5a4e"/>
+<path d="M262 418h452l84 104H214z" fill="#fff"/><path d="M296 446h392l46 52H262z" fill="#163a66"/>
+<g fill="#5fc4f5" opacity=".8"><rect x="372" y="446" width="10" height="52"/><rect x="478" y="446" width="10" height="52"/><rect x="584" y="446" width="10" height="52"/></g>
+<path d="M88 520h864c-34 118-104 214-214 262H214C142 740 100 640 88 520z" fill="url(#h)"/>
+<path d="M112 628h802c-40 72-96 122-176 154H214c-50-30-82-86-102-154z" fill="#12355f"/>
+<path d="M106 604h820l-12 26H112z" fill="#ffc83d"/>
+<g fill="#12355f"><circle cx="300" cy="566" r="19"/><circle cx="396" cy="566" r="19"/><circle cx="492" cy="566" r="19"/><circle cx="588" cy="566" r="19"/><circle cx="684" cy="566" r="19"/></g></g>
+<path d="M0 760q64-46 128 0t128 0 128 0 128 0 128 0 128 0 128 0 128 0v264H0z" fill="#0b86c4"/>
+<path d="M0 760q64-46 128 0t128 0 128 0 128 0 128 0 128 0 128 0 128 0" fill="none" stroke="#fff" stroke-width="18" opacity=".9"/>
+<path d="M0 872q64-40 128 0t128 0 128 0 128 0 128 0 128 0 128 0 128 0v152H0z" fill="#075b98"/>
+</svg>
