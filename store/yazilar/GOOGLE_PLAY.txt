@@ -25,7 +25,7 @@ Uygulama içeriği soruları
 • Hedef yaş: 13 ve üzeri
 • Sohbet / kullanıcı içeriği: EVET (bildirme ve engelleme var)
 • Dijital ürün satışı: EVET
-• Rastgele ürün satışı: EVET (elmasla çevrilen çark)
+• Rastgele ürün satışı: EVET (elmasla çevrilen çark, oranları oyunda yazıyor)
 • Haber, sağlık, finans, devlet uygulaması: HAYIR
 
 Uygulama içi ürünler (Tek seferlik ürün)
