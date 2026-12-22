@@ -19,7 +19,7 @@ const sheetFor=boom=>clamp((boom-5)/80,0,1);
 /* Yanal kuvvet: orsada en çok, pupada yok */
 const sideF=deg=>Math.max(0,Math.cos(deg*.75*D));
 
-const SPEED=3.9;        // knot → oyun içi m/sn çarpanı (yarış temposu)
+const SPEED=5.07;       // knot → oyun içi m/sn çarpanı (yarış temposu)
 const HIKE=17;           // tam ağırlık verince azalan yatma (derece)
 const CAPSIZE=999;       // sade sürüm: alabora yok
 
