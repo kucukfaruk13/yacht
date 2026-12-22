@@ -94,5 +94,4 @@ In-app purchases: "Mağaza" tab. All products are consumable and do not renew.
 Rewarded ads: optional, offered while a boat is on a trip.
 Account deletion: Profile > "Hesabımı kalıcı olarak sil".
 User content: chat has a word filter, report and block. Reports are reviewed within 24 hours.
-Daily wheel: odds are listed under "Çıkma oranları" on the wheel screen.
 Some captains are computer controlled; this is stated in the terms and the description.
