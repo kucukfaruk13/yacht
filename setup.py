@@ -21,7 +21,7 @@ s=re.sub(r'TARGETED_DEVICE_FAMILY = [^;]*;','TARGETED_DEVICE_FAMILY = 1;',s);ope
 p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
 s=s.replace('android:exported="true">','android:exported="true"\n            android:screenOrientation="portrait">',1).replace('    </application>','''        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>
     </application>''').replace('android:allowBackup="true"','android:allowBackup="false"');open(p,'w').write(s)
-p='android/app/build.gradle';s=open(p).read();s,n=re.subn(r'versionCode \d+','versionCode (System.getenv("BUILD_NO") ?: "1").toInteger()',s);print('vc',n);open(p,'w').write(s)
+p='android/app/build.gradle';s=open(p).read();s,n=re.subn(r'versionCode \d+','versionCode = Integer.parseInt(System.getenv("BUILD_NO") ?: "1")',s);print('vc',n);open(p,'w').write(s)
 ic=Image.open('store/icon-1024.png').convert('RGB');ic.save('ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png')
 def rnd(im,r):
     m=Image.new('L',im.size,0);ImageDraw.Draw(m).rounded_rectangle((0,0,im.width-1,im.height-1),r,fill=255);o=im.convert('RGBA');o.putalpha(m);return o
